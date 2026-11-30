@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs & OS noise
+npm-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# Partial browser downloads
+*.crdownload
+
+# Temporary backup of the old nested repository
+.git-backup/

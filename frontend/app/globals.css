@@ -1,0 +1,337 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #06050a;
+  --color-ink-900: #0a0910;
+  --color-ink-800: #121019;
+  --color-ink-700: #1b1824;
+
+  --color-flame-300: #ffb27a;
+  --color-flame-400: #ff8f45;
+  --color-flame-500: #ff6a12;
+  --color-flame-600: #e2540a;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-oswald), "Oswald", ui-sans-serif, sans-serif;
+
+  --animate-rise: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade: fade 1400ms ease-out both;
+  --animate-glow: glow 8s ease-in-out infinite;
+  --animate-sweep: sweep 7.5s ease-in-out infinite;
+  --animate-scan: scan 6s ease-in-out infinite;
+  --animate-orbit: orbit 34s linear infinite;
+  --animate-orbit-slow: orbit 52s linear infinite;
+  --animate-floaty: floaty 7s ease-in-out infinite;
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-marquee-reverse: marquee-reverse 46s linear infinite;
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+  --animate-beam: orbit 5.5s linear infinite;
+  --animate-beam-slow: orbit 9s linear infinite;
+  --animate-bracket: bracket 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-drift: drift 9s linear infinite;
+  --animate-line-grow: line-grow 1100ms cubic-bezier(0.16, 1, 0.3, 1) 900ms both;
+  --animate-line-rise: line-rise 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-scroll-line: scroll-line 2.6s ease-in-out infinite;
+  --animate-curtain: curtain 1500ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+  --animate-car-in: car-in 1900ms cubic-bezier(0.45, 0.1, 0.35, 1) 120ms both;
+  --animate-tile-glow: tile-glow 13s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes glow {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.85;
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes sweep {
+    0% {
+      transform: translateX(-45%) rotate(9deg);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.85;
+    }
+    70% {
+      opacity: 0.45;
+    }
+    100% {
+      transform: translateX(430%) rotate(9deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes scan {
+    0%,
+    100% {
+      top: 8%;
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.7;
+    }
+    85% {
+      opacity: 0.5;
+    }
+    95% {
+      top: 88%;
+      opacity: 0;
+    }
+  }
+
+  @keyframes orbit {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes floaty {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes marquee-reverse {
+    from {
+      transform: translateX(-50%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+      box-shadow: 0 0 0 0 rgba(255, 106, 18, 0.55);
+    }
+    50% {
+      opacity: 0.65;
+      box-shadow: 0 0 0 6px rgba(255, 106, 18, 0);
+    }
+  }
+
+  @keyframes bracket {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes drift {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 30px, 0) scale(0.7);
+    }
+    18% {
+      opacity: 0.7;
+    }
+    70% {
+      opacity: 0.35;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(16px, -170px, 0) scale(1.15);
+    }
+  }
+
+  @keyframes line-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Vertical hairline that draws downward */
+  @keyframes line-rise {
+    from {
+      transform: scaleY(0);
+      opacity: 0;
+    }
+    to {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes scroll-line {
+    0% {
+      transform: translateY(-110%);
+    }
+    60%,
+    100% {
+      transform: translateY(280%);
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: 180% 0;
+    }
+    55%,
+    100% {
+      background-position: -80% 0;
+    }
+  }
+
+  @keyframes curtain {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes car-in {
+    from {
+      opacity: 0;
+      transform: translate3d(46%, 0, 0);
+    }
+    32% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Spotlight that walks across the brand wall, one tile at a time */
+  @keyframes tile-glow {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    3% {
+      opacity: 1;
+    }
+    10% {
+      opacity: 0.5;
+    }
+    14% {
+      opacity: 0;
+    }
+  }
+}
+
+:root {
+  --background: #06050a;
+  --foreground: #ffffff;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: #ff6a12;
+  color: #06050a;
+}
+
+/* Animated highlight that sweeps across display type */
+@utility text-shimmer {
+  background-image: linear-gradient(100deg, #ffffff 22%, #ffd2b4 44%, #ffffff 64%);
+  background-size: 220% 100%;
+  background-position: 180% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7s ease-in-out infinite;
+}
+
+/* Scroll-scrubbed layers (--sp is written on the section by JS) */
+.scroll-car {
+  transform: translate3d(0, calc(var(--sp, 0) * -70px), 0) scale(calc(1 + var(--sp, 0) * 0.16));
+  will-change: transform;
+}
+
+.scroll-rings {
+  transform: translate3d(0, calc(var(--sp, 0) * -90px), 0) rotate(calc(var(--sp, 0) * 14deg));
+  will-change: transform;
+}
+
+.scroll-grid {
+  transform: translate3d(0, calc(var(--sp, 0) * 70px), 0);
+}
+
+.scroll-content {
+  transform: translate3d(0, calc(var(--sp, 0) * -48px), 0);
+  opacity: calc(1 - var(--sp, 0) * 0.9);
+}
+
+/* Rotating conic hairline used on pills and the monogram */
+.beam-ring {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 106, 18, 0.95) 46deg,
+    transparent 118deg,
+    transparent 360deg
+  );
+}
+
+/* Every anchor jump clears the fixed 68px navbar, leaving breathing room */
+html {
+  scroll-padding-top: 88px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
