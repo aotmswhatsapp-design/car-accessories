@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 const links = [
@@ -145,23 +146,21 @@ export default function Navbar() {
         <a
           href="#top"
           onClick={goTo("top")}
-          className="group flex shrink-0 items-center gap-3"
+          className="group relative flex shrink-0 items-center"
           aria-label="Hunterz Car Accessories — back to top"
         >
-          <span className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-lg border border-flame-500/40 bg-flame-500/10">
-            <span aria-hidden className="beam-ring absolute inset-[-130%] animate-beam-slow opacity-50" />
-            <span className="font-display relative text-[11px] font-bold tracking-tight text-flame-400">
-              HZ
-            </span>
-          </span>
-          <span className="leading-tight">
-            <span className="font-display block text-[13px] font-medium tracking-[0.22em] text-white">
-              HUNTERZ
-            </span>
-            <span className="block text-[7px] font-medium tracking-[0.28em] text-white/40">
-              CAR ACCESSORIES
-            </span>
-          </span>
+          <span
+            aria-hidden
+            className="absolute inset-x-1 bottom-0.5 h-6 rounded-full bg-flame-500/25 opacity-70 blur-xl transition-opacity duration-500 group-hover:opacity-100"
+          />
+          <Image
+            src="/hunterz-logo.png"
+            alt="Hunterz Car Accessories"
+            width={882}
+            height={784}
+            priority
+            className="relative h-11 w-auto object-contain"
+          />
         </a>
 
         {/* ── Desktop links ─────────────────────────────────────── */}

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 const explore = [
@@ -139,21 +140,18 @@ export default async function Footer() {
         <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* brand */}
           <div className="lg:col-span-4">
-            <a href="#top" className="group inline-flex items-center gap-3" aria-label="Hunterz Car Accessories">
-              <span className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-lg border border-flame-500/40 bg-flame-500/10">
-                <span aria-hidden className="beam-ring absolute inset-[-130%] animate-beam-slow opacity-50" />
-                <span className="font-display relative text-[12px] font-bold tracking-tight text-flame-400">
-                  HZ
-                </span>
-              </span>
-              <span className="leading-tight">
-                <span className="font-display block text-[15px] font-medium tracking-[0.22em]">
-                  HUNTERZ
-                </span>
-                <span className="block text-[7px] font-medium tracking-[0.28em] text-white/40">
-                  CAR ACCESSORIES
-                </span>
-              </span>
+            <a href="#top" className="group relative inline-flex items-center" aria-label="Hunterz Car Accessories">
+              <span
+                aria-hidden
+                className="absolute inset-x-2 bottom-1 h-7 rounded-full bg-flame-500/20 opacity-80 blur-xl transition-opacity duration-500 group-hover:opacity-100"
+              />
+              <Image
+                src="/hunterz-logo.png"
+                alt="Hunterz Car Accessories"
+                width={882}
+                height={784}
+                className="relative h-20 w-auto object-contain"
+              />
             </a>
 
             <p className="mt-5 max-w-xs text-[12px] leading-relaxed text-white/40">

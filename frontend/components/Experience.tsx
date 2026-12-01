@@ -173,11 +173,11 @@ export default function Experience() {
                 />
 
                 <Image
-                  src="/hunterz-crest.png"
-                  alt="Hunterz Car Accessories crest"
+                  src="/hunterz-logo.png"
+                  alt="Hunterz Car Accessories logo"
                   fill
                   sizes="(max-width: 1024px) 70vw, 34vw"
-                  className="object-contain mix-blend-screen [mask-image:radial-gradient(closest-side,black_64%,transparent_98%)]"
+                  className="object-contain"
                 />
 
                 {/* light sweep across the crest */}

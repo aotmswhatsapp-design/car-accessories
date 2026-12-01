@@ -27,7 +27,7 @@ const rings = [
 
 /**
  * Brand statement block — the store's positioning copy beside a framed crest.
- * The crest is reused from `public/hunterz-crest.png` so the identity stays
+ * The logo is reused from `public/hunterz-logo.png` so the identity stays
  * consistent with the Experience and Commitment panels.
  */
 export default function Statement() {
@@ -155,13 +155,13 @@ export default function Statement() {
 
                 {/* crest */}
                 <div className="relative flex flex-1 items-center justify-center px-10 py-12">
-                  <div className="relative aspect-square w-[74%] max-w-[330px]">
+                  <div className="relative aspect-square w-[80%] max-w-[360px]">
                     <Image
-                      src="/hunterz-crest.png"
-                      alt="Hunterz Car Accessories crest logo"
+                      src="/hunterz-logo.png"
+                      alt="Hunterz Car Accessories logo"
                       fill
                       sizes="(max-width: 1024px) 55vw, 24vw"
-                      className="object-contain mix-blend-screen [mask-image:radial-gradient(closest-side,black_64%,transparent_98%)]"
+                      className="object-contain"
                     />
 
                     <span
