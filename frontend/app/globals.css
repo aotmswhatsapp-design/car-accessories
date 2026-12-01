@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/*
+ * Scan the source directories explicitly. Automatic detection can miss a file
+ * added while the dev server is running, which leaves its utilities out of the
+ * dev stylesheet even though the production build emits them.
+ */
+@source "../app";
+@source "../components";
+@source "../lib";
+
 @theme {
   --color-ink-950: #06050a;
   --color-ink-900: #0a0910;

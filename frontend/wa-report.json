@@ -1,0 +1,305 @@
+{
+  "desktopTop": {
+    "found": true,
+    "href": "https://wa.me/919959895500?text=Hi%20Hunterz!%20I%20saw%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20car%20accessories%20and%20services.",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "ariaHidden": null,
+    "tabIndex": null,
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "zIndex": "30",
+    "position": "fixed",
+    "box": {
+      "left": 1362,
+      "top": 822,
+      "right": 1416,
+      "bottom": 876,
+      "width": 54,
+      "height": 54
+    },
+    "offsets": {
+      "fromRight": 24,
+      "fromBottom": 24
+    },
+    "labelOpacity": "0",
+    "hitIsButton": true,
+    "hitLeftOfCircle": false,
+    "hitChain": "a",
+    "hitInsidePanel": false,
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "scrollWidth": 1440
+  },
+  "fabDom": {
+    "anchor": {
+      "cls": "group fixed bottom-4 right-4 z-30 flex items-center transition-[opacity,transform] duration-500 sm:bottom-6 sm:right-6 translate-y-0 opacity-100",
+      "display": "flex",
+      "w": "54px",
+      "h": "54px",
+      "radius": "0px"
+    },
+    "circle": {
+      "cls": "relative grid h-12 w-12 shrink-0 place-items-center sm:h-[54px] sm:w-[54px]",
+      "display": "grid",
+      "w": "54px",
+      "h": "54px",
+      "radius": "0px"
+    },
+    "inner": {
+      "cls": "relative grid h-full w-full place-items-center rounded-full bg-flame-500 text-ink-950 shadow-[0_16px_38px_-14px_rgba(255,106,18,0.9)] ring-1 ring-white/25 transition-[transform,background-color] duration-300 group-hover:scale-105 group-hover:bg-flame-400 group-active:scale-95",
+      "display": "grid",
+      "w": "54px",
+      "h": "54px",
+      "radius": "3.35544e+07px"
+    },
+    "probeBox": {
+      "w": 48,
+      "h": 48
+    }
+  },
+  "desktopHover": {
+    "found": true,
+    "href": "https://wa.me/919959895500?text=Hi%20Hunterz!%20I%20saw%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20car%20accessories%20and%20services.",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "ariaHidden": null,
+    "tabIndex": null,
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "zIndex": "30",
+    "position": "fixed",
+    "box": {
+      "left": 1362,
+      "top": 822,
+      "right": 1416,
+      "bottom": 876,
+      "width": 54,
+      "height": 54
+    },
+    "offsets": {
+      "fromRight": 24,
+      "fromBottom": 24
+    },
+    "labelOpacity": "1",
+    "hitIsButton": true,
+    "hitLeftOfCircle": false,
+    "hitChain": "a",
+    "hitInsidePanel": false,
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "scrollWidth": 1440
+  },
+  "desktopHoverLabelText": "Chat on WhatsApp",
+  "desktopBottom": {
+    "found": true,
+    "href": "https://wa.me/919959895500?text=Hi%20Hunterz!%20I%20saw%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20car%20accessories%20and%20services.",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "ariaHidden": "true",
+    "tabIndex": "-1",
+    "opacity": "0",
+    "pointerEvents": "none",
+    "zIndex": "30",
+    "position": "fixed",
+    "box": {
+      "left": 1362,
+      "top": 834,
+      "right": 1416,
+      "bottom": 888,
+      "width": 54,
+      "height": 54
+    },
+    "offsets": {
+      "fromRight": 24,
+      "fromBottom": 12
+    },
+    "labelOpacity": "0",
+    "hitIsButton": false,
+    "hitLeftOfCircle": false,
+    "hitChain": "footer",
+    "hitInsidePanel": false,
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "scrollWidth": 1440
+  },
+  "desktopBackUp": {
+    "found": true,
+    "href": "https://wa.me/919959895500?text=Hi%20Hunterz!%20I%20saw%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20car%20accessories%20and%20services.",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "ariaHidden": null,
+    "tabIndex": null,
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "zIndex": "30",
+    "position": "fixed",
+    "box": {
+      "left": 1362,
+      "top": 822,
+      "right": 1416,
+      "bottom": 876,
+      "width": 54,
+      "height": 54
+    },
+    "offsets": {
+      "fromRight": 24,
+      "fromBottom": 24
+    },
+    "labelOpacity": "1",
+    "hitIsButton": true,
+    "hitLeftOfCircle": false,
+    "hitChain": "a",
+    "hitInsidePanel": false,
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "scrollWidth": 1440
+  },
+  "desktopServicePage": {
+    "found": true,
+    "href": "https://wa.me/919959895500?text=Hi%20Hunterz!%20I%20saw%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20car%20accessories%20and%20services.",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "ariaHidden": null,
+    "tabIndex": null,
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "zIndex": "30",
+    "position": "fixed",
+    "box": {
+      "left": 1362,
+      "top": 822,
+      "right": 1416,
+      "bottom": 876,
+      "width": 54,
+      "height": 54
+    },
+    "offsets": {
+      "fromRight": 24,
+      "fromBottom": 24
+    },
+    "labelOpacity": "1",
+    "hitIsButton": true,
+    "hitLeftOfCircle": false,
+    "hitChain": "a",
+    "hitInsidePanel": false,
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "scrollWidth": 1440
+  },
+  "servicePath": "/services/thar-mods",
+  "desktopServiceBottom": {
+    "found": true,
+    "href": "https://wa.me/919959895500?text=Hi%20Hunterz!%20I%20saw%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20car%20accessories%20and%20services.",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "ariaHidden": "true",
+    "tabIndex": "-1",
+    "opacity": "0",
+    "pointerEvents": "none",
+    "zIndex": "30",
+    "position": "fixed",
+    "box": {
+      "left": 1362,
+      "top": 834,
+      "right": 1416,
+      "bottom": 888,
+      "width": 54,
+      "height": 54
+    },
+    "offsets": {
+      "fromRight": 24,
+      "fromBottom": 12
+    },
+    "labelOpacity": "0",
+    "hitIsButton": false,
+    "hitLeftOfCircle": false,
+    "hitChain": "footer",
+    "hitInsidePanel": false,
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "scrollWidth": 1440
+  },
+  "mobileTop": {
+    "found": true,
+    "href": "https://wa.me/919959895500?text=Hi%20Hunterz!%20I%20saw%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20car%20accessories%20and%20services.",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "ariaHidden": null,
+    "tabIndex": null,
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "zIndex": "30",
+    "position": "fixed",
+    "box": {
+      "left": 326,
+      "top": 780,
+      "right": 374,
+      "bottom": 828,
+      "width": 48,
+      "height": 48
+    },
+    "offsets": {
+      "fromRight": 16,
+      "fromBottom": 16
+    },
+    "labelOpacity": "0",
+    "hitIsButton": true,
+    "hitLeftOfCircle": false,
+    "hitChain": "a",
+    "hitInsidePanel": false,
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "scrollWidth": 390
+  },
+  "mobileMenuOpen": {
+    "found": true,
+    "href": "https://wa.me/919959895500?text=Hi%20Hunterz!%20I%20saw%20your%20website%20and%20would%20like%20to%20know%20more%20about%20your%20car%20accessories%20and%20services.",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "ariaHidden": null,
+    "tabIndex": null,
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "zIndex": "30",
+    "position": "fixed",
+    "box": {
+      "left": 326,
+      "top": 780,
+      "right": 374,
+      "bottom": 828,
+      "width": 48,
+      "height": 48
+    },
+    "offsets": {
+      "fromRight": 16,
+      "fromBottom": 16
+    },
+    "labelOpacity": "0",
+    "hitIsButton": false,
+    "hitLeftOfCircle": false,
+    "hitChain": "p",
+    "hitInsidePanel": true,
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "scrollWidth": 390
+  },
+  "mobileCount": 1,
+  "consoleErrors": []
+}

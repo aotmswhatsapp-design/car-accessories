@@ -289,7 +289,10 @@ export default async function Footer() {
         </div>
 
         {/* ── Bottom bar ────────────────────────────────────────── */}
-        <div className="relative flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] py-5 text-[8.5px] font-semibold uppercase tracking-[0.24em] text-white/25 sm:flex-row">
+        <div
+          data-whatsapp-clear
+          className="relative flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] py-5 text-[8.5px] font-semibold uppercase tracking-[0.24em] text-white/25 sm:flex-row"
+        >
           <p>© {year} Hunterz Car Accessories</p>
           <p className="hidden sm:block">Vijayawada · Andhra Pradesh</p>
           <a href="/#top" className="group flex items-center gap-2 transition-colors duration-300 hover:text-flame-300">
