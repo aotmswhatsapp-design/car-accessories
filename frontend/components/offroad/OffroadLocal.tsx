@@ -7,12 +7,12 @@ const related = [
   { label: "Paint Protection Film", href: "/services/paint-protection-film", internal: true },
   { label: "Ceramic Coating", href: "/services/ceramic-coating", internal: true },
   { label: "Alloy Wheels & Tyres", href: "/services/alloy-wheels-tyres", internal: true },
-  { label: "Thar Mods", href: "/#services", internal: false },
+  { label: "Thar Mods", href: "/services/thar-mods", internal: true },
   { label: "Car Detailing", href: "/#services", internal: false },
-  { label: "Premium Car Accessories", href: "/#services", internal: false },
+  { label: "Car Accessories", href: "/services/car-accessories", internal: true },
   { label: "Car Audio", href: "/#services", internal: false },
   { label: "Lighting Upgrades", href: "/#services", internal: false },
-  { label: "Interior Customization", href: "/#services", internal: false },
+  { label: "Interior Upgrades", href: "/services/interior-upgrades", internal: true },
   { label: "Performance Upgrades", href: "/#services", internal: false },
 ];
 

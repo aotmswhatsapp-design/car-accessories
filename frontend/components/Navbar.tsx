@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { serviceLinks } from "@/lib/services";
 
 const links = [
   { id: "brands", label: "Brands" },
@@ -14,16 +16,38 @@ const links = [
 ];
 
 /**
+ * Route transitions leave the outgoing page in the document behind a
+ * `display: none` wrapper, so a bare `getElementById` can hand back the hidden
+ * copy of a section and scroll nowhere. Only the copy that lays out belongs to
+ * the page the visitor is actually looking at.
+ */
+function findSection(id: string) {
+  const candidates = document.querySelectorAll<HTMLElement>(`[id="${id}"]`);
+
+  for (const element of candidates) {
+    if (element.getClientRects().length > 0) return element;
+  }
+
+  return null;
+}
+
+/**
  * Fixed primary navigation. Transparent over the hero, then settles into a
- * blurred ink bar once the page scrolls. The bar deliberately does not
- * highlight the section in view — links only respond to hover. The mobile
- * panel locks body scroll.
+ * blurred ink bar once the page scrolls. On the landing page the link for the
+ * section in view lights up; "Services" opens a dropdown of the eight service
+ * pages and stays marked while one of them is open. The mobile panel carries
+ * the same list as an inline accordion. The panel locks body scroll.
  */
 export default function Navbar() {
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement | null>(null);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
 
   /* settle the bar into its solid state once the page scrolls */
   useEffect(() => {
@@ -79,7 +103,114 @@ export default function Navbar() {
     return () => media.removeEventListener("change", onChange);
   }, []);
 
+  /* light up whichever section is in view — landing page only */
+  useEffect(() => {
+    if (pathname !== "/") return;
+
+    let frame = 0;
+    const ids = links.map((link) => link.id);
+
+    const update = () => {
+      frame = 0;
+      const headerH = headerRef.current?.offsetHeight ?? 68;
+      const probe = window.scrollY + headerH + 32;
+      let current: string | null = null;
+
+      for (const id of ids) {
+        const el = findSection(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top + window.scrollY <= probe) current = id;
+      }
+
+      const atBottom =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 8;
+      if (atBottom) current = ids[ids.length - 1];
+
+      setActiveId((previous) => (previous === current ? previous : current));
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
+
+  /* services dropdown: hover opens, a short delay closes so the panel is reachable */
+  const openServices = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setServicesOpen(true);
+  };
+
+  const closeServices = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setServicesOpen(false), 180);
+  };
+
+  useEffect(() => {
+    if (!servicesOpen) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setServicesOpen(false);
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!dropdownRef.current?.contains(event.target as Node)) setServicesOpen(false);
+    };
+
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [servicesOpen]);
+
+  /* a finished route change closes every menu and starts the new page at its top */
+  useEffect(() => {
+    if (!pathname) return;
+    const timer = setTimeout(() => {
+      setServicesOpen(false);
+      setOpen(false);
+      // a hash link owns its own landing spot; everything else opens at the top.
+      // the document scrolls smoothly, so ask for an instant jump explicitly.
+      if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [pathname]);
+
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
   const solid = scrolled || open;
+  const onServiceRoute = pathname?.startsWith("/services/") ?? false;
+  const inView = pathname === "/" ? activeId : null;
+  const servicesActive = onServiceRoute || inView === "services" || servicesOpen;
+
+  const linkClass = (active: boolean) =>
+    `group font-display relative text-[10.5px] uppercase tracking-[0.2em] transition-colors duration-300 ${
+      active ? "text-white" : "text-white/45 hover:text-white/90"
+    }`;
+
+  const underlineClass = (active: boolean) =>
+    `absolute -bottom-2 left-0 h-px w-full origin-left bg-flame-500 transition-transform duration-300 ${
+      active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+    }`;
 
   /**
    * Anchor navigation with an exact offset. Doing this ourselves (instead of
@@ -91,7 +222,8 @@ export default function Navbar() {
     // leave modified clicks (new tab / new window) to the browser
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-    const target = document.getElementById(id);
+    // no such section on the current page: let the link change route instead
+    const target = findSection(id);
     if (!target) return;
 
     event.preventDefault();
@@ -145,7 +277,7 @@ export default function Navbar() {
 
       <div className="mx-auto flex h-[68px] w-full max-w-7xl items-center justify-between gap-6 px-6 lg:px-10">
         {/* ── Brand ─────────────────────────────────────────────── */}
-        <a
+        <Link
           href="/"
           onClick={goHome}
           className="group relative flex shrink-0 items-center"
@@ -163,24 +295,142 @@ export default function Navbar() {
             priority
             className="relative h-11 w-auto object-contain"
           />
-        </a>
+        </Link>
 
         {/* ── Desktop links ─────────────────────────────────────── */}
         <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
-          {links.map((link) => (
-            <a
-              key={link.id}
-              href={`/#${link.id}`}
-              onClick={goTo(link.id)}
-              className="group font-display relative text-[10.5px] uppercase tracking-[0.2em] text-white/45 transition-colors duration-300 hover:text-white/90"
-            >
-              {link.label}
-              <span
-                aria-hidden
-                className="absolute -bottom-2 left-0 h-px w-full origin-left scale-x-0 bg-flame-500 transition-transform duration-300 group-hover:scale-x-100"
-              />
-            </a>
-          ))}
+          {links.map((link) =>
+            link.id === "services" ? (
+              <div
+                key={link.id}
+                ref={dropdownRef}
+                className="relative"
+                onPointerEnter={openServices}
+                onPointerLeave={closeServices}
+              >
+                <button
+                  type="button"
+                  aria-expanded={servicesOpen}
+                  aria-controls="services-menu"
+                  onClick={openServices}
+                  onFocus={openServices}
+                  className={`${linkClass(servicesActive)} flex items-center gap-1.5`}
+                >
+                  {link.label}
+                  <span
+                    aria-hidden
+                    className={`text-[7px] leading-none transition-transform duration-300 ${
+                      servicesOpen ? "rotate-180" : ""
+                    } ${servicesActive ? "text-flame-400" : "text-white/30"}`}
+                  >
+                    ▼
+                  </span>
+                  <span aria-hidden className={underlineClass(servicesActive)} />
+                </button>
+
+                <div
+                  id="services-menu"
+                  inert={!servicesOpen}
+                  className={`absolute left-1/2 top-full z-50 mt-5 w-[470px] -translate-x-1/2 origin-top rounded-xl border border-white/10 bg-ink-950/95 p-2 shadow-[0_36px_90px_-40px_rgba(0,0,0,0.95)] backdrop-blur-xl transition-[opacity,transform] duration-300 ${
+                    servicesOpen
+                      ? "translate-y-0 opacity-100"
+                      : "pointer-events-none -translate-y-1 opacity-0"
+                  }`}
+                >
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-flame-400/70 to-transparent"
+                  />
+
+                  <div className="flex items-center justify-between px-3 pb-2 pt-2.5">
+                    <p className="text-[8px] font-semibold uppercase tracking-[0.3em] text-flame-400/90">
+                      Our Services
+                    </p>
+                    <span className="text-[8px] font-semibold uppercase tracking-[0.24em] text-white/25">
+                      08 categories
+                    </span>
+                  </div>
+
+                  <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-white/[0.06]">
+                    {serviceLinks.map((service) => {
+                      const current = pathname === service.href;
+
+                      return (
+                        <li key={service.href}>
+                          <Link
+                            href={service.href}
+                            aria-current={current ? "page" : undefined}
+                            onClick={() => setServicesOpen(false)}
+                            className={`group/item flex h-full flex-col justify-between gap-3 p-3 transition-colors duration-300 ${
+                              current
+                                ? "bg-flame-500/[0.09]"
+                                : "bg-ink-950 hover:bg-flame-500/[0.06]"
+                            }`}
+                          >
+                            <span className="flex items-start justify-between gap-2">
+                              <span
+                                className={`font-display text-[10.5px] font-medium uppercase leading-snug tracking-[0.06em] transition-colors duration-300 ${
+                                  current
+                                    ? "text-flame-300"
+                                    : "text-white/75 group-hover/item:text-white"
+                                }`}
+                              >
+                                {service.label}
+                              </span>
+                              <span
+                                aria-hidden
+                                className="text-[9px] text-white/20 transition-[transform,color] duration-300 group-hover/item:-translate-y-0.5 group-hover/item:translate-x-0.5 group-hover/item:text-flame-400"
+                              >
+                                ↗
+                              </span>
+                            </span>
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-[7px] font-semibold uppercase tracking-[0.2em] text-white/30">
+                                {service.category}
+                              </span>
+                              <span className="font-display text-[8px] tracking-[0.2em] text-white/20">
+                                {service.index}
+                              </span>
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/[0.07] px-3 pb-1 pt-2.5">
+                    <span className="text-[8px] font-semibold uppercase tracking-[0.24em] text-white/25">
+                      All under one roof
+                    </span>
+                    <Link
+                      href="/#services"
+                      onClick={(event) => {
+                        setServicesOpen(false);
+                        if (pathname === "/") goTo("services")(event);
+                      }}
+                      className="group/all inline-flex items-center gap-1.5 font-display text-[9px] font-medium uppercase tracking-[0.2em] text-flame-400 transition-colors duration-300 hover:text-flame-300"
+                    >
+                      View all services
+                      <span className="transition-transform duration-300 group-hover/all:translate-x-0.5 group-hover/all:-translate-y-0.5">
+                        ↗
+                      </span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <Link
+                key={link.id}
+                href={`/#${link.id}`}
+                onClick={goTo(link.id)}
+                aria-current={inView === link.id ? "location" : undefined}
+                className={linkClass(inView === link.id)}
+              >
+                {link.label}
+                <span aria-hidden className={underlineClass(inView === link.id)} />
+              </Link>
+            ),
+          )}
         </nav>
 
         {/* ── Actions ───────────────────────────────────────────── */}
@@ -208,7 +458,10 @@ export default function Navbar() {
 
           <button
             type="button"
-            onClick={() => setOpen((value) => !value)}
+            onClick={() => {
+              setServicesOpen(false);
+              setOpen((value) => !value);
+            }}
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -249,26 +502,125 @@ export default function Navbar() {
         </div>
 
         <nav aria-label="Mobile" className="relative mx-auto flex min-h-full w-full max-w-7xl flex-col px-6 pb-8 pt-2">
-          {links.map((link, index) => (
-            <a
-              key={link.id}
-              href={`/#${link.id}`}
-              onClick={goTo(link.id)}
-              className="group flex items-center justify-between border-b border-white/[0.07] py-4 text-white/80 transition-colors duration-300 hover:text-white"
-            >
-              <span className="flex items-baseline gap-4">
-                <span className="font-display text-[9px] tracking-[0.2em] text-white/25">
-                  0{index + 1}
+          {links.map((link, index) =>
+            link.id === "services" ? (
+              <div key={link.id} className="border-b border-white/[0.07]">
+                <button
+                  type="button"
+                  aria-expanded={mobileServicesOpen}
+                  aria-controls="mobile-services"
+                  onClick={() => setMobileServicesOpen((value) => !value)}
+                  className="group flex w-full items-center justify-between py-4 text-white/80 transition-colors duration-300 hover:text-white"
+                >
+                  <span className="flex items-baseline gap-4">
+                    <span
+                      className={`font-display text-[9px] tracking-[0.2em] ${
+                        onServiceRoute ? "text-flame-400" : "text-white/25"
+                      }`}
+                    >
+                      0{index + 1}
+                    </span>
+                    <span className="font-display text-[19px] uppercase tracking-[0.08em]">
+                      {link.label}
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-3">
+                    {onServiceRoute && (
+                      <span className="text-[8px] font-semibold uppercase tracking-[0.2em] text-flame-400/80">
+                        Viewing
+                      </span>
+                    )}
+                    <span
+                      aria-hidden
+                      className={`text-[10px] transition-transform duration-300 ${
+                        mobileServicesOpen ? "rotate-180 text-flame-400" : "text-white/25"
+                      }`}
+                    >
+                      ▼
+                    </span>
+                  </span>
+                </button>
+
+                <div
+                  id="mobile-services"
+                  inert={!mobileServicesOpen}
+                  className={`grid transition-all duration-500 ease-out ${
+                    mobileServicesOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <ul className="space-y-1.5 pb-4">
+                      {serviceLinks.map((service) => {
+                        const current = pathname === service.href;
+
+                        return (
+                          <li key={service.href}>
+                            <Link
+                              href={service.href}
+                              aria-current={current ? "page" : undefined}
+                              onClick={() => setOpen(false)}
+                              className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-[11.5px] transition-colors duration-300 ${
+                                current
+                                  ? "border-flame-500/40 bg-flame-500/[0.08] text-flame-300"
+                                  : "border-white/[0.06] text-white/60 hover:border-flame-500/30 hover:text-white"
+                              }`}
+                            >
+                              <span className="flex items-center gap-3">
+                                <span aria-hidden className="h-1 w-1 rotate-45 bg-flame-500/60" />
+                                {service.label}
+                              </span>
+                              <span aria-hidden className="text-[9px] text-white/25">
+                                ↗
+                              </span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                      <li>
+                        <Link
+                          href="/#services"
+                          onClick={(event) => {
+                            setOpen(false);
+                            if (pathname === "/") goTo("services")(event);
+                          }}
+                          className="flex items-center justify-between gap-3 px-3 py-2.5 font-display text-[9px] font-medium uppercase tracking-[0.2em] text-flame-400"
+                        >
+                          View all services
+                          <span aria-hidden>↗</span>
+                        </Link>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <Link
+                key={link.id}
+                href={`/#${link.id}`}
+                onClick={goTo(link.id)}
+                aria-current={inView === link.id ? "location" : undefined}
+                className={`group flex items-center justify-between border-b border-white/[0.07] py-4 transition-colors duration-300 hover:text-white ${
+                  inView === link.id ? "text-white" : "text-white/80"
+                }`}
+              >
+                <span className="flex items-baseline gap-4">
+                  <span
+                    className={`font-display text-[9px] tracking-[0.2em] ${
+                      inView === link.id ? "text-flame-400" : "text-white/25"
+                    }`}
+                  >
+                    0{index + 1}
+                  </span>
+                  <span className="font-display text-[19px] uppercase tracking-[0.08em]">
+                    {link.label}
+                  </span>
                 </span>
-                <span className="font-display text-[19px] uppercase tracking-[0.08em]">
-                  {link.label}
+                <span className="text-white/25 transition-transform duration-300 group-hover:translate-x-1">
+                  →
                 </span>
-              </span>
-              <span className="text-white/25 transition-transform duration-300 group-hover:translate-x-1">
-                →
-              </span>
-            </a>
-          ))}
+              </Link>
+            ),
+          )}
 
           <div className="mt-6 space-y-2.5 border-t border-white/[0.07] pt-5">
             <a

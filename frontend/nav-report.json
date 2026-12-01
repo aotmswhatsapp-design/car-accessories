@@ -1,0 +1,137 @@
+{
+  "spy": {
+    "brands": {
+      "scrollY": 890,
+      "anchor": "Brands",
+      "servicesActive": false
+    },
+    "experience": {
+      "scrollY": 1653,
+      "anchor": "Experience",
+      "servicesActive": false
+    },
+    "services": {
+      "scrollY": 2421,
+      "anchor": null,
+      "servicesActive": true
+    },
+    "why": {
+      "scrollY": 3624,
+      "anchor": "Why Hunterz",
+      "servicesActive": false
+    },
+    "reach": {
+      "scrollY": 5197,
+      "anchor": "Reach",
+      "servicesActive": false
+    },
+    "enquiry": {
+      "scrollY": 6775,
+      "anchor": "Contact",
+      "servicesActive": false
+    }
+  },
+  "dropdown": {
+    "expanded": "true",
+    "opened": "1",
+    "links": [
+      "/services/paint-protection-film",
+      "/services/ceramic-coating",
+      "/services/alloy-wheels-tyres",
+      "/services/4x4-modification",
+      "/services/interior-upgrades",
+      "/services/car-accessories",
+      "/services/thar-mods",
+      "/services/sound-proofing",
+      "/#services"
+    ],
+    "boxes": {
+      "left": 312,
+      "right": 782,
+      "top": 62,
+      "bottom": 399,
+      "width": 470
+    },
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "currentItem": null
+  },
+  "afterServiceClick": {
+    "waitedMs": 1316,
+    "path": "/services/thar-mods",
+    "h1": "THAR MODS IN VIJAYAWADA.",
+    "menuExpanded": "false",
+    "servicesActive": true,
+    "bodyOverflow": ""
+  },
+  "servicePageMenu": {
+    "currentItem": "THAR MODS ↗ CUSTOM BUILDS 07",
+    "open": "1"
+  },
+  "secondServiceClick": {
+    "waitedMs": 911
+  },
+  "crossRouteAnchor": {
+    "waitedMs": 691,
+    "path": "/",
+    "hash": "#why",
+    "sectionTop": 88,
+    "h1": "PREMIUM CAR ACCESSORIES & MODIFI",
+    "activeAnchor": "Why Hunterz"
+  },
+  "samePageAnchor": {
+    "path": "/",
+    "hash": "#reach",
+    "sectionTop": 89,
+    "activeAnchor": "Reach"
+  },
+  "viewAll": {
+    "waitedMs": 47,
+    "hash": "#services",
+    "servicesTop": 89,
+    "menuExpanded": "false"
+  },
+  "mobile": {
+    "panelOpen": "1",
+    "bodyOverflow": "hidden",
+    "subExpanded": "true",
+    "subHeight": 412,
+    "links": [
+      "/services/paint-protection-film",
+      "/services/ceramic-coating",
+      "/services/alloy-wheels-tyres",
+      "/services/4x4-modification",
+      "/services/interior-upgrades",
+      "/services/car-accessories",
+      "/services/thar-mods",
+      "/services/sound-proofing",
+      "/#services"
+    ],
+    "scrollWidth": 390
+  },
+  "mobileNav": {
+    "waitedMs": 1008,
+    "path": "/services/car-accessories",
+    "h1": "CAR ACCESSORIES IN VIJAYAWADA.",
+    "bodyOverflow": "(empty)",
+    "panelOpacity": "0"
+  },
+  "mobileServicePage": {
+    "viewingBadge": true,
+    "currentItem": "Car Accessories ↗"
+  },
+  "mobileCrossRoute": {
+    "waitedMs": 541,
+    "path": "/",
+    "hash": "#why",
+    "whyTop": 88
+  },
+  "retainedTrees": {
+    "navCount": 2,
+    "visible": 0,
+    "whyCopies": 1
+  },
+  "consoleErrors": []
+}

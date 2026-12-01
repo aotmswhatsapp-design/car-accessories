@@ -43,7 +43,7 @@ const services = [
     category: "Comfort",
     image: "/services/interior-upgrades.png",
     alt: "Premium car dashboard with leather and wood trim",
-    href: "#enquiry",
+    href: "/services/interior-upgrades",
   },
   {
     index: "06",
@@ -51,7 +51,7 @@ const services = [
     category: "Accessories",
     image: "/services/car-accessories.png",
     alt: "Quilted tan leather seats in a customized cabin",
-    href: "#enquiry",
+    href: "/services/car-accessories",
   },
   {
     index: "07",
@@ -59,7 +59,7 @@ const services = [
     category: "Custom Builds",
     image: "/services/thar-mods.png",
     alt: "Black Thar-styled off-roader in a workshop",
-    href: "#enquiry",
+    href: "/services/thar-mods",
   },
   {
     index: "08",
@@ -67,7 +67,7 @@ const services = [
     category: "Acoustics",
     image: "/services/sound-proofing.png",
     alt: "Sound deadening mats installed inside a car door panel",
-    href: "#enquiry",
+    href: "/services/sound-proofing",
   },
 ];
 

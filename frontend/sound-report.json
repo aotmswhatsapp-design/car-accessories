@@ -1,0 +1,149 @@
+{
+  "desktop": {
+    "innerWidth": 1440,
+    "scrollWidth": 1440,
+    "scrollHeight": 11410,
+    "title": "Sound Proofing in Vijayawada | Car Sound Deadening | Hunterz Car Accessories",
+    "h1": "SOUND PROOFING IN VIJAYAWADA.",
+    "missingSections": [],
+    "sectionCount": 13,
+    "faqTriggers": 8,
+    "firstFaqExpanded": "true",
+    "serviceField": "Sound Proofing",
+    "breadcrumb": "HOME SERVICES SOUND PROOFING",
+    "ariaCurrent": "Sound Proofing",
+    "schemaType": [
+      "Service"
+    ],
+    "heroImageWidth": 475,
+    "tel": 6,
+    "wa": 3,
+    "phones": [
+      "tel:+919959895500"
+    ],
+    "serviceLinks": [
+      "/services/interior-upgrades",
+      "/services/4x4-modification",
+      "/services/thar-mods",
+      "/services/car-accessories",
+      "/services/alloy-wheels-tyres",
+      "/services/paint-protection-film",
+      "/services/ceramic-coating",
+      "/services/sound-proofing"
+    ],
+    "h2s": [
+      {
+        "text": "NOISE HAS MORE THAN ONE PATH.",
+        "lines": 2
+      },
+      {
+        "text": "WHAT DOES IT ACTUALLY QUIET?",
+        "lines": 2
+      },
+      {
+        "text": "LESS NOISE. MORE OF THE DRIVE.",
+        "lines": 3
+      },
+      {
+        "text": "WHERE THE QUIET ACTUALLY COMES FROM.",
+        "lines": 2
+      },
+      {
+        "text": "QUIET, WITHOUT THE COMPROMISES.",
+        "lines": 2
+      },
+      {
+        "text": "SIX STEPS. NO SHORTCUTS.",
+        "lines": 2
+      },
+      {
+        "text": "A MAT FITTED VS A CABIN TREATED.",
+        "lines": 2
+      },
+      {
+        "text": "RIGHT FOR YOUR KIND OF DRIVING.",
+        "lines": 2
+      },
+      {
+        "text": "KEEPING IT QUIET.",
+        "lines": 2
+      },
+      {
+        "text": "EVERYTHING YOU ASKED.",
+        "lines": 2
+      },
+      {
+        "text": "A QUIETER CAR, TREATED IN VIJAYAWADA.",
+        "lines": 2
+      },
+      {
+        "text": "QUIETER BY DESIGN.",
+        "lines": 2
+      },
+      {
+        "text": "LET'S TALK ABOUT YOUR CAR.",
+        "lines": 3
+      }
+    ]
+  },
+  "visual": {
+    "fitTiles": [
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      }
+    ],
+    "zoneCount": 6,
+    "zoneOpacity": "1",
+    "careRows": 5,
+    "standardsCells": 5,
+    "benefitCards": 6,
+    "compareCards": 2
+  },
+  "accordion": {
+    "fourthExpanded": "true",
+    "firstExpanded": "false",
+    "fourthPanelHeight": 87
+  },
+  "home": {
+    "serviceLinks": [
+      "/services/paint-protection-film",
+      "/services/ceramic-coating",
+      "/services/alloy-wheels-tyres",
+      "/services/4x4-modification",
+      "/services/interior-upgrades",
+      "/services/car-accessories",
+      "/services/thar-mods",
+      "/services/sound-proofing"
+    ],
+    "cardFound": true,
+    "cardText": "08 ACOUSTICS SOUND PROOFING"
+  },
+  "cardClick": "/services/sound-proofing",
+  "afterClick": "/services/sound-proofing | SOUND PROOFING IN VIJAYAWADA.",
+  "mobile": {
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": "SOUND PROOFING IN VIJAYAWADA.",
+    "heroImageWidth": 340,
+    "serviceField": "Sound Proofing",
+    "wideElements": []
+  },
+  "consoleErrors": []
+}

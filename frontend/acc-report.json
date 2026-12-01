@@ -1,0 +1,144 @@
+{
+  "desktop": {
+    "innerWidth": 1440,
+    "scrollWidth": 1440,
+    "scrollHeight": 10810,
+    "title": "Car Accessories in Vijayawada | Hunterz Car Accessories",
+    "h1": "CAR ACCESSORIES IN VIJAYAWADA.",
+    "missingSections": [],
+    "sectionCount": 13,
+    "faqTriggers": 8,
+    "firstFaqExpanded": "true",
+    "serviceField": "Car Accessories",
+    "breadcrumb": "HOME SERVICES CAR ACCESSORIES",
+    "ariaCurrent": "Car Accessories",
+    "schemaType": [
+      "Service"
+    ],
+    "heroImageWidth": 475,
+    "tel": 7,
+    "wa": 4,
+    "phones": [
+      "tel:+919959895500"
+    ],
+    "serviceLinks": [
+      "/services/interior-upgrades",
+      "/services/4x4-modification",
+      "/services/paint-protection-film",
+      "/services/ceramic-coating",
+      "/services/alloy-wheels-tyres",
+      "/services/car-accessories"
+    ],
+    "h2s": [
+      {
+        "text": "THE RIGHT PART IS THE ONE THAT FITS.",
+        "lines": 2
+      },
+      {
+        "text": "WHAT DO CAR ACCESSORIES CHANGE?",
+        "lines": 2
+      },
+      {
+        "text": "SMALL PARTS. DAILY DIFFERENCE.",
+        "lines": 3
+      },
+      {
+        "text": "EVERYTHING FOR THE CAR, FITTED HERE.",
+        "lines": 2
+      },
+      {
+        "text": "AN ACCESSORY IS ONLY AS GOOD AS ITS FIT.",
+        "lines": 2
+      },
+      {
+        "text": "CHOSEN. FITTED. TESTED. HANDED OVER.",
+        "lines": 2
+      },
+      {
+        "text": "BUY ONLINE, OR FIT IT HERE?",
+        "lines": 2
+      },
+      {
+        "text": "FOR EVERY CAR IN THE FAMILY.",
+        "lines": 2
+      },
+      {
+        "text": "FIVE HABITS THAT KEEP IT WORKING.",
+        "lines": 3
+      },
+      {
+        "text": "ACCESSORY QUESTIONS, ANSWERED.",
+        "lines": 3
+      },
+      {
+        "text": "CAR ACCESSORIES, FITTED IN VIJAYAWADA.",
+        "lines": 2
+      },
+      {
+        "text": "MAKE THE CAR YOURS.",
+        "lines": 1
+      },
+      {
+        "text": "LET'S TALK ABOUT YOUR CAR.",
+        "lines": 3
+      }
+    ]
+  },
+  "visual": {
+    "fitTiles": [
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      }
+    ],
+    "plateCount": 6,
+    "plateOpacity": "1",
+    "careRows": 5,
+    "standardsCells": 5,
+    "benefitCards": 6
+  },
+  "accordion": {
+    "fourthExpanded": "true",
+    "firstExpanded": "false",
+    "fourthPanelHeight": 81
+  },
+  "home": {
+    "serviceLinks": [
+      "/services/paint-protection-film",
+      "/services/ceramic-coating",
+      "/services/alloy-wheels-tyres",
+      "/services/4x4-modification",
+      "/services/interior-upgrades",
+      "/services/car-accessories"
+    ],
+    "cardFound": true,
+    "cardText": "06 ACCESSORIES CAR ACCESSORIES"
+  },
+  "cardClick": "/services/car-accessories",
+  "afterClick": "/services/car-accessories | CAR ACCESSORIES IN VIJAYAWADA.",
+  "mobile": {
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": "CAR ACCESSORIES IN VIJAYAWADA.",
+    "heroImageWidth": 340,
+    "serviceField": "Car Accessories",
+    "wideElements": []
+  },
+  "consoleErrors": []
+}

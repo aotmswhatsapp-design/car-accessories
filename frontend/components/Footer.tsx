@@ -18,10 +18,10 @@ const services = [
   { label: "Ceramic Coating", href: "/services/ceramic-coating" },
   { label: "Alloy Wheels & Tyres", href: "/services/alloy-wheels-tyres" },
   { label: "4×4 Modification", href: "/services/4x4-modification" },
-  { label: "Interior Upgrades", href: "/#services" },
-  { label: "Car Accessories", href: "/#services" },
-  { label: "Thar Mods", href: "/#services" },
-  { label: "Sound Proofing", href: "/#services" },
+  { label: "Interior Upgrades", href: "/services/interior-upgrades" },
+  { label: "Car Accessories", href: "/services/car-accessories" },
+  { label: "Thar Mods", href: "/services/thar-mods" },
+  { label: "Sound Proofing", href: "/services/sound-proofing" },
 ];
 
 function Icon({ name }: { name: "phone" | "mail" | "pin" | "instagram" | "facebook" }) {

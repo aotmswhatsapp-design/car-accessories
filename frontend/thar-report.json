@@ -1,0 +1,146 @@
+{
+  "desktop": {
+    "innerWidth": 1440,
+    "scrollWidth": 1440,
+    "scrollHeight": 10885,
+    "title": "Thar Mods in Vijayawada | Custom Thar Builds | Hunterz Car Accessories",
+    "h1": "THAR MODS IN VIJAYAWADA.",
+    "missingSections": [],
+    "sectionCount": 13,
+    "faqTriggers": 8,
+    "firstFaqExpanded": "true",
+    "serviceField": "Thar Mods",
+    "breadcrumb": "HOME SERVICES THAR MODS",
+    "ariaCurrent": "Thar Mods",
+    "schemaType": [
+      "Service"
+    ],
+    "heroImageWidth": 475,
+    "tel": 7,
+    "wa": 4,
+    "phones": [
+      "tel:+919959895500"
+    ],
+    "serviceLinks": [
+      "/services/4x4-modification",
+      "/services/alloy-wheels-tyres",
+      "/services/paint-protection-film",
+      "/services/ceramic-coating",
+      "/services/interior-upgrades",
+      "/services/car-accessories",
+      "/services/thar-mods"
+    ],
+    "h2s": [
+      {
+        "text": "STOCK IS A STARTING POINT.",
+        "lines": 2
+      },
+      {
+        "text": "WHAT DOES A BUILD CHANGE?",
+        "lines": 2
+      },
+      {
+        "text": "PARTS BOLT ON. A BUILD HAS TO WORK TOGETHER.",
+        "lines": 3
+      },
+      {
+        "text": "SIX STAGES OF A THAR BUILD.",
+        "lines": 2
+      },
+      {
+        "text": "A BUILD IS ONLY AS GOOD AS ITS SETUP.",
+        "lines": 2
+      },
+      {
+        "text": "PLANNED. BUILT. DRIVEN. HANDED OVER.",
+        "lines": 2
+      },
+      {
+        "text": "BOLT-ON KIT, OR A PLANNED BUILD?",
+        "lines": 2
+      },
+      {
+        "text": "ONE VEHICLE, MANY BRIEFS.",
+        "lines": 2
+      },
+      {
+        "text": "FIVE HABITS THAT KEEP IT SOLID.",
+        "lines": 3
+      },
+      {
+        "text": "THAR BUILD QUESTIONS, ANSWERED.",
+        "lines": 3
+      },
+      {
+        "text": "CUSTOM BUILDS, BUILT IN VIJAYAWADA.",
+        "lines": 2
+      },
+      {
+        "text": "BUILD IT ONCE. BUILD IT RIGHT.",
+        "lines": 2
+      },
+      {
+        "text": "LET'S TALK ABOUT YOUR CAR.",
+        "lines": 3
+      }
+    ]
+  },
+  "visual": {
+    "fitTiles": [
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      },
+      {
+        "opacity": "1",
+        "animation": "rise"
+      }
+    ],
+    "plateCount": 6,
+    "plateOpacity": "1",
+    "careRows": 5,
+    "standardsCells": 5,
+    "benefitCards": 6
+  },
+  "accordion": {
+    "fourthExpanded": "true",
+    "firstExpanded": "false",
+    "fourthPanelHeight": 81
+  },
+  "home": {
+    "serviceLinks": [
+      "/services/paint-protection-film",
+      "/services/ceramic-coating",
+      "/services/alloy-wheels-tyres",
+      "/services/4x4-modification",
+      "/services/interior-upgrades",
+      "/services/car-accessories",
+      "/services/thar-mods"
+    ],
+    "cardFound": true,
+    "cardText": "07 CUSTOM BUILDS THAR MODS"
+  },
+  "cardClick": "/services/thar-mods",
+  "afterClick": "/services/thar-mods | THAR MODS IN VIJAYAWADA.",
+  "mobile": {
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "h1": "THAR MODS IN VIJAYAWADA.",
+    "heroImageWidth": 340,
+    "serviceField": "Thar Mods",
+    "wideElements": []
+  },
+  "consoleErrors": []
+}
