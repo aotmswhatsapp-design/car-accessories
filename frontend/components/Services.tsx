@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useReveal } from "@/components/useReveal";
 
 const services = [
@@ -10,6 +11,7 @@ const services = [
     category: "Protection",
     image: "/services/paint-protection-film.png",
     alt: "Paint protection film being applied to a black car bonnet",
+    href: "/services/paint-protection-film",
   },
   {
     index: "02",
@@ -17,6 +19,7 @@ const services = [
     category: "Detailing",
     image: "/services/ceramic-coating.png",
     alt: "Ceramic coating being applied to deep red car paint",
+    href: "/services/ceramic-coating",
   },
   {
     index: "03",
@@ -24,6 +27,7 @@ const services = [
     category: "Wheel & Tyre",
     image: "/services/alloy-wheels-tyres.png",
     alt: "Display wall of premium alloy wheels and tyres",
+    href: "/services/alloy-wheels-tyres",
   },
   {
     index: "04",
@@ -31,6 +35,7 @@ const services = [
     category: "Off-Road",
     image: "/services/four-by-four-modification.png",
     alt: "Modified 4x4 pickup truck on a muddy off-road trail",
+    href: "/services/4x4-modification",
   },
   {
     index: "05",
@@ -38,6 +43,7 @@ const services = [
     category: "Comfort",
     image: "/services/interior-upgrades.png",
     alt: "Premium car dashboard with leather and wood trim",
+    href: "#enquiry",
   },
   {
     index: "06",
@@ -45,6 +51,7 @@ const services = [
     category: "Accessories",
     image: "/services/car-accessories.png",
     alt: "Quilted tan leather seats in a customized cabin",
+    href: "#enquiry",
   },
   {
     index: "07",
@@ -52,6 +59,7 @@ const services = [
     category: "Custom Builds",
     image: "/services/thar-mods.png",
     alt: "Black Thar-styled off-roader in a workshop",
+    href: "#enquiry",
   },
   {
     index: "08",
@@ -59,6 +67,7 @@ const services = [
     category: "Acoustics",
     image: "/services/sound-proofing.png",
     alt: "Sound deadening mats installed inside a car door panel",
+    href: "#enquiry",
   },
 ];
 
@@ -126,80 +135,100 @@ export default function Services() {
 
         {/* ── Service wall ─────────────────────────────────────────── */}
         <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
-          {services.map((service, i) => (
-            <a
-              key={service.title}
-              href="#enquiry"
-              aria-label={`${service.title} — enquire now`}
-              {...reveal(
-                120 + i * 70,
-                "group relative flex flex-col overflow-hidden border border-white/10 bg-ink-900/40 transition-colors duration-500 hover:border-flame-500/40",
-              )}
-            >
-              {/* ignition line */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px origin-center scale-x-0 bg-gradient-to-r from-transparent via-flame-400 to-transparent transition-transform duration-700 group-hover:scale-x-100"
-              />
+          {services.map((service, i) => {
+            const isServicePage = service.href.startsWith("/");
+            const revealProps = reveal(
+              120 + i * 70,
+              "group relative flex flex-col overflow-hidden border border-white/10 bg-ink-900/40 transition-colors duration-500 hover:border-flame-500/40",
+            );
 
-              <div className="relative aspect-[4/3] overflow-hidden">
-                <Image
-                  src={service.image}
-                  alt={service.alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover opacity-85 transition-[scale,opacity,transform] duration-[1200ms] ease-out group-hover:scale-[1.06] group-hover:opacity-100"
-                />
-
-                {/* legibility + hover bloom */}
-                <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/25 to-ink-950/10" />
-                <div className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100 [background:radial-gradient(120%_100%_at_50%_120%,rgba(255,106,18,0.35),transparent_70%)]" />
-
-                {/* shine wipe */}
+            const card = (
+              <>
+                {/* ignition line */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-[1200ms] group-hover:translate-x-full"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px origin-center scale-x-0 bg-gradient-to-r from-transparent via-flame-400 to-transparent transition-transform duration-700 group-hover:scale-x-100"
                 />
 
-                {/* index chip */}
-                <span className="font-display absolute left-3 top-3 rounded-full border border-white/15 bg-ink-950/55 px-2 py-0.5 text-[9px] tracking-[0.22em] text-white/55 backdrop-blur-sm transition-colors duration-500 group-hover:border-flame-500/50 group-hover:text-flame-300">
-                  {service.index}
-                </span>
-              </div>
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <Image
+                    src={service.image}
+                    alt={service.alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover opacity-85 transition-[scale,opacity,transform] duration-[1200ms] ease-out group-hover:scale-[1.06] group-hover:opacity-100"
+                  />
 
-              <div className="relative flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3.5">
-                <div className="min-w-0">
-                  <p className="text-[8px] font-semibold uppercase tracking-[0.28em] text-flame-400/90">
-                    {service.category}
-                  </p>
-                  <h3 className="font-display mt-1 truncate text-[13px] font-medium uppercase tracking-[0.05em] text-white/85 transition-colors duration-500 group-hover:text-white">
-                    {service.title}
-                  </h3>
-                </div>
+                  {/* legibility + hover bloom */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/25 to-ink-950/10" />
+                  <div className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100 [background:radial-gradient(120%_100%_at_50%_120%,rgba(255,106,18,0.35),transparent_70%)]" />
 
-                <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full border border-flame-500/40 text-flame-400 transition-all duration-500 group-hover:border-flame-400 group-hover:bg-flame-500 group-hover:text-ink-950">
+                  {/* shine wipe */}
                   <span
                     aria-hidden
-                    className="absolute inset-0 rounded-full border border-dashed border-flame-500/30 animate-orbit-slow"
+                    className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-[1200ms] group-hover:translate-x-full"
                   />
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden
-                    className="relative h-3.5 w-3.5 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  >
-                    <path
-                      d="M7 17 17 7M9 7h8v8"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+
+                  {/* index chip */}
+                  <span className="font-display absolute left-3 top-3 rounded-full border border-white/15 bg-ink-950/55 px-2 py-0.5 text-[9px] tracking-[0.22em] text-white/55 backdrop-blur-sm transition-colors duration-500 group-hover:border-flame-500/50 group-hover:text-flame-300">
+                    {service.index}
+                  </span>
+                </div>
+
+                <div className="relative flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3.5">
+                  <div className="min-w-0">
+                    <p className="text-[8px] font-semibold uppercase tracking-[0.28em] text-flame-400/90">
+                      {service.category}
+                    </p>
+                    <h3 className="font-display mt-1 truncate text-[13px] font-medium uppercase tracking-[0.05em] text-white/85 transition-colors duration-500 group-hover:text-white">
+                      {service.title}
+                    </h3>
+                  </div>
+
+                  <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full border border-flame-500/40 text-flame-400 transition-all duration-500 group-hover:border-flame-400 group-hover:bg-flame-500 group-hover:text-ink-950">
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 rounded-full border border-dashed border-flame-500/30 animate-orbit-slow"
                     />
-                  </svg>
-                </span>
-              </div>
-            </a>
-          ))}
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden
+                      className="relative h-3.5 w-3.5 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    >
+                      <path
+                        d="M7 17 17 7M9 7h8v8"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+              </>
+            );
+
+            return isServicePage ? (
+              <Link
+                key={service.title}
+                href={service.href}
+                aria-label={`${service.title} — view service`}
+                {...revealProps}
+              >
+                {card}
+              </Link>
+            ) : (
+              <a
+                key={service.title}
+                href={service.href}
+                aria-label={`${service.title} — enquire now`}
+                {...revealProps}
+              >
+                {card}
+              </a>
+            );
+          })}
         </div>
 
         {/* ── Footer link ──────────────────────────────────────────── */}

@@ -1,26 +1,27 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 const explore = [
-  { label: "Home", href: "#top" },
-  { label: "Brands", href: "#brands" },
-  { label: "The Experience", href: "#experience" },
-  { label: "Services", href: "#services" },
-  { label: "Why Hunterz", href: "#why" },
-  { label: "Our Commitment", href: "#commitment" },
-  { label: "Our Reach", href: "#reach" },
-  { label: "About Us", href: "#about" },
+  { label: "Home", href: "/#top" },
+  { label: "Brands", href: "/#brands" },
+  { label: "The Experience", href: "/#experience" },
+  { label: "Services", href: "/#services" },
+  { label: "Why Hunterz", href: "/#why" },
+  { label: "Our Commitment", href: "/#commitment" },
+  { label: "Our Reach", href: "/#reach" },
+  { label: "About Us", href: "/#about" },
 ];
 
 const services = [
-  "Paint Protection Film",
-  "Ceramic Coating",
-  "Alloy Wheels & Tyres",
-  "4×4 Modification",
-  "Interior Upgrades",
-  "Car Accessories",
-  "Thar Mods",
-  "Sound Proofing",
+  { label: "Paint Protection Film", href: "/services/paint-protection-film" },
+  { label: "Ceramic Coating", href: "/services/ceramic-coating" },
+  { label: "Alloy Wheels & Tyres", href: "/services/alloy-wheels-tyres" },
+  { label: "4×4 Modification", href: "/services/4x4-modification" },
+  { label: "Interior Upgrades", href: "/#services" },
+  { label: "Car Accessories", href: "/#services" },
+  { label: "Thar Mods", href: "/#services" },
+  { label: "Sound Proofing", href: "/#services" },
 ];
 
 function Icon({ name }: { name: "phone" | "mail" | "pin" | "instagram" | "facebook" }) {
@@ -140,7 +141,7 @@ export default async function Footer() {
         <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* brand */}
           <div className="lg:col-span-4">
-            <a href="#top" className="group relative inline-flex items-center" aria-label="Hunterz Car Accessories">
+            <a href="/#top" className="group relative inline-flex items-center" aria-label="Hunterz Car Accessories">
               <span
                 aria-hidden
                 className="absolute inset-x-2 bottom-1 h-7 rounded-full bg-flame-500/20 opacity-80 blur-xl transition-opacity duration-500 group-hover:opacity-100"
@@ -211,11 +212,18 @@ export default async function Footer() {
             <ColumnHeading>Services</ColumnHeading>
             <ul className="mt-5 space-y-2.5">
               {services.map((service) => (
-                <li key={service}>
-                  <a href="#services" className={linkClass}>
-                    <span className="mr-2 h-px w-0 bg-flame-500 transition-all duration-300 group-hover:w-3" />
-                    {service}
-                  </a>
+                <li key={service.label}>
+                  {service.href.startsWith("/") ? (
+                    <Link href={service.href} className={linkClass}>
+                      <span className="mr-2 h-px w-0 bg-flame-500 transition-all duration-300 group-hover:w-3" />
+                      {service.label}
+                    </Link>
+                  ) : (
+                    <a href={service.href} className={linkClass}>
+                      <span className="mr-2 h-px w-0 bg-flame-500 transition-all duration-300 group-hover:w-3" />
+                      {service.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
@@ -284,7 +292,7 @@ export default async function Footer() {
         <div className="relative flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] py-5 text-[8.5px] font-semibold uppercase tracking-[0.24em] text-white/25 sm:flex-row">
           <p>© {year} Hunterz Car Accessories</p>
           <p className="hidden sm:block">Vijayawada · Andhra Pradesh</p>
-          <a href="#top" className="group flex items-center gap-2 transition-colors duration-300 hover:text-flame-300">
+          <a href="/#top" className="group flex items-center gap-2 transition-colors duration-300 hover:text-flame-300">
             Back to top
             <span className="transition-transform duration-300 group-hover:-translate-y-0.5">↑</span>
           </a>

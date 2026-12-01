@@ -74,18 +74,23 @@ const field =
 
 const labelClass = "block text-[8px] font-semibold uppercase tracking-[0.26em] text-white/35";
 
+type EnquiryProps = {
+  /** Preselects the service field, e.g. on a dedicated service page. */
+  defaultService?: string;
+};
+
 /**
  * Enquiry section — the `#enquiry` target used by every CTA on the page.
  * The form has no backend: on submit it composes a prefilled message and
  * hands the conversation to WhatsApp.
  */
-export default function Enquiry() {
+export default function Enquiry({ defaultService = "" }: EnquiryProps) {
   const { ref, reveal: revealed } = useReveal<HTMLElement>(0.1);
   const [form, setForm] = useState({
     name: "",
     phone: "",
     vehicle: "",
-    service: "",
+    service: defaultService,
     requirement: "",
   });
 

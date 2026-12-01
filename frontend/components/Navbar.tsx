@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const links = [
@@ -14,32 +15,23 @@ const links = [
 
 /**
  * Fixed primary navigation. Transparent over the hero, then settles into a
- * blurred ink bar once the page scrolls. The active section is tracked with a
- * single rAF-throttled scroll listener; the mobile panel locks body scroll.
+ * blurred ink bar once the page scrolls. The bar deliberately does not
+ * highlight the section in view — links only respond to hover. The mobile
+ * panel locks body scroll.
  */
 export default function Navbar() {
+  const pathname = usePathname();
   const headerRef = useRef<HTMLElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState("");
   const [open, setOpen] = useState(false);
 
-  /* scroll state + scroll-spy */
+  /* settle the bar into its solid state once the page scrolls */
   useEffect(() => {
     let frame = 0;
 
     const update = () => {
       frame = 0;
       setScrolled(window.scrollY > 24);
-
-      const probe = window.scrollY + 150;
-      let current = "";
-      for (const link of links) {
-        const el = document.getElementById(link.id);
-        if (el && el.getBoundingClientRect().top + window.scrollY <= probe) {
-          current = link.id;
-        }
-      }
-      setActive((prev) => (prev === current ? prev : current));
     };
 
     const onScroll = () => {
@@ -117,12 +109,21 @@ export default function Navbar() {
     // release the mobile panel's scroll lock before scrolling
     document.body.style.overflow = "";
     setOpen(false);
-    setActive(id);
 
     requestAnimationFrame(() => {
       window.scrollTo({ top, behavior });
       window.history.replaceState(null, "", `#${id}`);
     });
+  };
+
+  /**
+   * The brand always points at the home page so it works from a service route.
+   * When the home page is already open we intercept the click and glide back
+   * to the hero instead of forcing a full re-render.
+   */
+  const goHome = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (pathname !== "/") return;
+    goTo("top")(event);
   };
 
   return (
@@ -136,6 +137,7 @@ export default function Navbar() {
     >
       <a
         href="#top"
+        onClick={goTo("top")}
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-flame-500 focus:px-4 focus:py-2 focus:text-[11px] focus:font-semibold focus:uppercase focus:tracking-[0.18em] focus:text-ink-950"
       >
         Skip to content
@@ -144,10 +146,10 @@ export default function Navbar() {
       <div className="mx-auto flex h-[68px] w-full max-w-7xl items-center justify-between gap-6 px-6 lg:px-10">
         {/* ── Brand ─────────────────────────────────────────────── */}
         <a
-          href="#top"
-          onClick={goTo("top")}
+          href="/"
+          onClick={goHome}
           className="group relative flex shrink-0 items-center"
-          aria-label="Hunterz Car Accessories — back to top"
+          aria-label="Hunterz Car Accessories — home"
         >
           <span
             aria-hidden
@@ -165,29 +167,20 @@ export default function Navbar() {
 
         {/* ── Desktop links ─────────────────────────────────────── */}
         <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
-          {links.map((link) => {
-            const isActive = active === link.id;
-
-            return (
-              <a
-                key={link.id}
-                href={`#${link.id}`}
-                onClick={goTo(link.id)}
-                aria-current={isActive ? "true" : undefined}
-                className={`group font-display relative text-[10.5px] uppercase tracking-[0.2em] transition-colors duration-300 ${
-                  isActive ? "text-white" : "text-white/45 hover:text-white/90"
-                }`}
-              >
-                {link.label}
-                <span
-                  aria-hidden
-                  className={`absolute -bottom-2 left-0 h-px w-full origin-left bg-flame-500 transition-transform duration-300 ${
-                    isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                  }`}
-                />
-              </a>
-            );
-          })}
+          {links.map((link) => (
+            <a
+              key={link.id}
+              href={`/#${link.id}`}
+              onClick={goTo(link.id)}
+              className="group font-display relative text-[10.5px] uppercase tracking-[0.2em] text-white/45 transition-colors duration-300 hover:text-white/90"
+            >
+              {link.label}
+              <span
+                aria-hidden
+                className="absolute -bottom-2 left-0 h-px w-full origin-left scale-x-0 bg-flame-500 transition-transform duration-300 group-hover:scale-x-100"
+              />
+            </a>
+          ))}
         </nav>
 
         {/* ── Actions ───────────────────────────────────────────── */}
@@ -259,12 +252,9 @@ export default function Navbar() {
           {links.map((link, index) => (
             <a
               key={link.id}
-              href={`#${link.id}`}
+              href={`/#${link.id}`}
               onClick={goTo(link.id)}
-              aria-current={active === link.id ? "true" : undefined}
-              className={`group flex items-center justify-between border-b border-white/[0.07] py-4 ${
-                active === link.id ? "text-flame-400" : "text-white/80"
-              }`}
+              className="group flex items-center justify-between border-b border-white/[0.07] py-4 text-white/80 transition-colors duration-300 hover:text-white"
             >
               <span className="flex items-baseline gap-4">
                 <span className="font-display text-[9px] tracking-[0.2em] text-white/25">
