@@ -6,8 +6,19 @@ import type { NextConfig } from "next";
  * Express API, which keeps the admin session cookie first-party (so no
  * SameSite=None, no CORS preflight) and means production can put both services
  * behind a single domain without changing a line of client code.
+ *
+ * The destination is baked in at build time, so it has to be knowable then:
+ * `API_PROXY_TARGET` wins when it is set. Otherwise a Vercel build points at
+ * the deployed API — Vercel refuses to proxy to a loopback address and answers
+ * its own 404 (`X-Vercel-Error: DNS_HOSTNAME_RESOLVED_PRIVATE`), which is what
+ * an unset variable used to produce in production — and anything else (local
+ * dev) points at the API on this machine.
  */
-const API_PROXY_TARGET = process.env.API_PROXY_TARGET ?? "http://127.0.0.1:4000";
+const LOCAL_API = "http://127.0.0.1:4000";
+const DEPLOYED_API = "https://car-accessories-b44s.onrender.com";
+
+const API_PROXY_TARGET =
+  process.env.API_PROXY_TARGET ?? (process.env.VERCEL ? DEPLOYED_API : LOCAL_API);
 
 const nextConfig: NextConfig = {
   /* config options here */
