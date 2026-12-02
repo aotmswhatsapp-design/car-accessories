@@ -212,6 +212,18 @@ async function Booking({ params }: { params: Promise<{ code: string }> }) {
                 {order.fitting > 0 ? formatPaise(order.fitting) : "Included"}
               </dd>
             </div>
+            {order.discount > 0 && (
+              <div className="flex justify-between text-emerald-300/85">
+                <dt>Coupon {order.couponCode}</dt>
+                <dd>− {formatPaise(order.discount)}</dd>
+              </div>
+            )}
+            {order.taxRate > 0 && (
+              <div className="flex justify-between text-white/45">
+                <dt>GST {order.taxRate}%</dt>
+                <dd className="text-white/70">{formatPaise(order.tax)}</dd>
+              </div>
+            )}
             <div className="flex items-baseline justify-between border-t border-white/10 pt-2.5">
               <dt className="font-display text-[10px] uppercase tracking-[0.18em] text-white/45">
                 Total payable at store

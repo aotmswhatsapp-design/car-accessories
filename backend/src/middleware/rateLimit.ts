@@ -67,3 +67,13 @@ export const orderLookupLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
   limit: 60,
 });
+
+/**
+ * Coupon previews. A shopper may try two or three codes; the cap keeps the
+ * endpoint from being used to brute-force the code space.
+ */
+export const couponLimiter = rateLimit({
+  ...common,
+  windowMs: 10 * 60 * 1000,
+  limit: 20,
+});

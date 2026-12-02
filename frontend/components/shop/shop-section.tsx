@@ -1,15 +1,19 @@
 import { ShopShowcase } from "@/components/shop/shop-showcase";
-import { getFeaturedProducts } from "@/lib/storefront";
+import { getCatalogue, getFeaturedProducts } from "@/lib/storefront";
 
 /**
  * Server half of the landing shop strip. It streams inside Suspense so the rest
- * of the home page stays prerendered; with no published products it renders
- * nothing rather than an empty shelf.
+ * of the home page stays prerendered.
+ *
+ * The strip is whatever the shop ticked as "landing strip" in the dashboard.
+ * Until something is ticked it falls back to the newest published products, so
+ * the home page never shows an empty shelf.
  */
 export async function ShopSection() {
-  const products = await getFeaturedProducts(4);
+  const featured = (await getFeaturedProducts(4)) ?? [];
+  const products = featured.length > 0 ? featured : ((await getCatalogue(4)) ?? []);
 
-  if (!products || products.length === 0) return null;
+  if (products.length === 0) return null;
 
   return <ShopShowcase products={products} />;
 }

@@ -16,10 +16,8 @@ const iconProps = {
 
 type NavItem = {
   label: string;
-  href?: string;
+  href: string;
   icon: ReactNode;
-  /** Rendered as a muted chip when the screen does not exist yet. */
-  soon?: boolean;
   badge?: number;
 };
 
@@ -84,7 +82,7 @@ export function AdminNav({
     },
     {
       label: "Categories",
-      soon: true,
+      href: "/admin/categories",
       icon: (
         <svg viewBox="0 0 24 24" aria-hidden {...iconProps}>
           <path d="M4 6.5h16M4 12h16M4 17.5h10" />
@@ -92,8 +90,18 @@ export function AdminNav({
       ),
     },
     {
+      label: "Coupons",
+      href: "/admin/coupons",
+      icon: (
+        <svg viewBox="0 0 24 24" aria-hidden {...iconProps}>
+          <path d="M3.5 8.5V6.5h17v2a2 2 0 0 0 0 4v2h-17v-2a2 2 0 0 0 0-4Z" />
+          <path d="M9.5 9.5v5" strokeDasharray="1 2.4" />
+        </svg>
+      ),
+    },
+    {
       label: "Settings",
-      soon: true,
+      href: "/admin/settings",
       icon: (
         <svg viewBox="0 0 24 24" aria-hidden {...iconProps}>
           <circle cx="12" cy="12" r="3" />
@@ -107,20 +115,6 @@ export function AdminNav({
     <nav aria-label="Admin sections" className="px-3 pb-4 lg:px-3">
       <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
         {items.map((item) => {
-          if (!item.href) {
-            return (
-              <li key={item.label} className="shrink-0">
-                <span className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[12.5px] text-white/30">
-                  {item.icon}
-                  {item.label}
-                  <span className="ml-auto hidden rounded border border-white/10 px-1.5 py-0.5 text-[8px] uppercase tracking-[0.12em] text-white/30 lg:inline">
-                    Soon
-                  </span>
-                </span>
-              </li>
-            );
-          }
-
           // "/admin" would otherwise match every page as a prefix.
           const active =
             item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);

@@ -25,6 +25,11 @@ export const placeOrderSchema = z
     email: z.string().trim().toLowerCase().email("Check the email address.").max(160).optional(),
     vehicle: z.string().trim().max(80, "Keep the vehicle under 80 characters.").optional(),
     notes: z.string().trim().max(1000, "Keep it under 1000 characters.").optional(),
+    /**
+     * Optional discount code. The amount is never sent by the browser — the
+     * server re-prices the coupon when the booking is written.
+     */
+    couponCode: z.string().trim().toUpperCase().max(24, "That code is too long.").optional(),
     items: z
       .array(
         z.object({

@@ -183,6 +183,11 @@ function OrderCard({ order }: { order: Order }) {
             · handled by {order.handledBy}
           </span>
         )}
+        {order.stockReduced && (
+          <span className="rounded border border-amber-400/30 bg-amber-400/[0.08] px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-amber-200/85">
+            stock held
+          </span>
+        )}
       </div>
 
       <ul className="mt-3 space-y-1.5 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5">
@@ -198,6 +203,21 @@ function OrderCard({ order }: { order: Order }) {
           </li>
         ))}
       </ul>
+
+      {(order.discount > 0 || order.taxRate > 0) && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-white/35">
+          {order.discount > 0 && (
+            <span className="text-emerald-300/80">
+              Coupon {order.couponCode}: − {formatPaise(order.discount)}
+            </span>
+          )}
+          {order.taxRate > 0 && (
+            <span>
+              GST {order.taxRate}%: <span className="text-white/55">{formatPaise(order.tax)}</span>
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <p className="text-[11px] uppercase tracking-[0.14em] text-white/35">

@@ -3,6 +3,8 @@ import { randomInt } from "node:crypto";
 import { audit, type AuditMeta } from "../../lib/audit";
 import { ApiError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
+import { priceCoupon, redeemCoupon, releaseCoupon } from "../coupons/coupons.service";
+import { getTaxRatePercent } from "../settings/settings.service";
 import type { PlaceOrderInput } from "./orders.schema";
 
 export type OrderItemDto = {
@@ -25,8 +27,15 @@ export type OrderDto = {
   notes: string | null;
   subtotal: number;
   fitting: number;
+  couponCode: string | null;
+  discount: number;
+  /** Whole percent applied to this booking when it was placed. */
+  taxRate: number;
+  tax: number;
   total: number;
   status: OrderStatus;
+  /** Units of this booking are currently held out of stock. */
+  stockReduced: boolean;
   handledBy: string | null;
   createdAt: string;
   updatedAt: string;
@@ -46,8 +55,13 @@ export function toOrderDto(row: OrderRow): OrderDto {
     notes: row.notes,
     subtotal: row.subtotal,
     fitting: row.fitting,
+    couponCode: row.couponCode,
+    discount: row.discount,
+    taxRate: row.taxRate,
+    tax: row.tax,
     total: row.total,
     status: row.status,
+    stockReduced: row.stockReduced,
     handledBy: row.handledBy?.name ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -124,27 +138,57 @@ export async function placeOrder(input: PlaceOrderInput, meta: AuditMeta): Promi
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const fitting = items.reduce((sum, item) => sum + item.fittingCharge * item.quantity, 0);
+  const base = subtotal + fitting;
+
+  // The coupon is re-priced here from its own row: the cart only ever sent a
+  // code, so a tampered request cannot invent a discount.
+  const applied = input.couponCode ? await priceCoupon(input.couponCode, base) : null;
+  const discount = applied?.discount ?? 0;
+
+  const taxRate = await getTaxRatePercent();
+  const taxable = base - discount;
+  const tax = Math.round((taxable * taxRate) / 100);
 
   for (let attempt = 0; attempt < 6; attempt += 1) {
     try {
-      const order = await prisma.order.create({
-        data: {
-          code: newCode(),
-          name: input.name,
-          phone: input.phone,
-          email: input.email ?? null,
-          vehicle: input.vehicle ?? null,
-          notes: input.notes ?? null,
-          subtotal,
-          fitting,
-          total: subtotal + fitting,
-          items: { create: items },
+      const order = await prisma.$transaction(
+        async (tx) => {
+          if (applied) await redeemCoupon(tx, applied.id);
+
+          return tx.order.create({
+            data: {
+              code: newCode(),
+              name: input.name,
+              phone: input.phone,
+              email: input.email ?? null,
+              vehicle: input.vehicle ?? null,
+              notes: input.notes ?? null,
+              subtotal,
+              fitting,
+              couponCode: applied?.code ?? null,
+              discount,
+              taxRate,
+              tax,
+              total: taxable + tax,
+              items: { create: items },
+            },
+            include: { items: true },
+          });
         },
-        include: { items: true },
-      });
+        // The API talks to a pooled Postgres over the internet; the default 5s
+        // interactive-transaction budget is not enough for two round trips.
+        { maxWait: 15_000, timeout: 30_000 },
+      );
 
       await audit("order.placed", meta, {
-        detail: { orderId: order.id, code: order.code, total: order.total, items: items.length },
+        detail: {
+          orderId: order.id,
+          code: order.code,
+          total: order.total,
+          discount,
+          tax,
+          items: items.length,
+        },
       });
 
       return toOrderDto(order);
@@ -180,6 +224,69 @@ export async function listOrders(filter: {
   return rows.map(toOrderDto);
 }
 
+/** Statuses that physically hold the booked units out of stock. */
+const STOCK_HOLDING: OrderStatus[] = ["CONFIRMED", "READY", "COMPLETED"];
+
+/**
+ * Takes the booked units out of stock.
+ *
+ * A stock of 0 means "not tracked" in this shop — paint protection and ceramic
+ * coating are booked, not counted — so those lines are skipped instead of being
+ * driven negative. Every line that was counted is flagged, which is what lets a
+ * later cancel put back exactly what was removed.
+ */
+async function holdStock(tx: Prisma.TransactionClient, orderId: string): Promise<void> {
+  // The product is joined in rather than fetched per line: every extra round
+  // trip counts against the interactive-transaction budget.
+  const items = await tx.orderItem.findMany({
+    where: { orderId, productId: { not: null } },
+    select: {
+      id: true,
+      productId: true,
+      quantity: true,
+      product: { select: { name: true, stock: true } },
+    },
+  });
+
+  for (const item of items) {
+    if (!item.productId || !item.product) continue;
+    if (item.product.stock === 0) continue;
+
+    if (item.product.stock < item.quantity) {
+      throw ApiError.conflict(
+        "INSUFFICIENT_STOCK",
+        `Only ${item.product.stock} × ${item.product.name} left, but this booking needs ${item.quantity}. Restock the product, then confirm again.`,
+      );
+    }
+
+    await tx.product.update({
+      where: { id: item.productId },
+      data: { stock: { decrement: item.quantity } },
+    });
+
+    await tx.orderItem.update({ where: { id: item.id }, data: { stockCounted: true } });
+  }
+}
+
+/** The mirror of `holdStock`: only lines that were actually counted go back. */
+async function releaseStock(tx: Prisma.TransactionClient, orderId: string): Promise<void> {
+  const items = await tx.orderItem.findMany({
+    where: { orderId, stockCounted: true, productId: { not: null } },
+    select: { id: true, productId: true, quantity: true },
+  });
+
+  for (const item of items) {
+    if (!item.productId) continue;
+
+    await tx.product.update({
+      where: { id: item.productId },
+      data: { stock: { increment: item.quantity } },
+    });
+
+    await tx.orderItem.update({ where: { id: item.id }, data: { stockCounted: false } });
+  }
+}
+
 export async function updateOrderStatus(
   id: string,
   status: OrderStatus,
@@ -190,15 +297,49 @@ export async function updateOrderStatus(
 
   if (!existing) throw ApiError.notFound("That booking no longer exists.");
 
-  const order = await prisma.order.update({
-    where: { id },
-    data: { status, handledById: staffId },
-    include: { items: true, handledBy: { select: { name: true } } },
-  });
+  const nowHoldsStock = STOCK_HOLDING.includes(status);
+  const stockChanges = nowHoldsStock !== existing.stockReduced;
+  const cancelling = status === "CANCELLED" && existing.status !== "CANCELLED";
+  const reopening =
+    status !== "CANCELLED" && existing.status === "CANCELLED" && Boolean(existing.couponCode);
+
+  const order = await prisma.$transaction(
+    async (tx) => {
+      if (stockChanges) {
+        if (nowHoldsStock) await holdStock(tx, id);
+        else await releaseStock(tx, id);
+      }
+
+      // Cancelling frees the coupon use below; re-opening the booking takes it back.
+      if (reopening && existing.couponCode) {
+        await tx.coupon.updateMany({
+          where: { code: existing.couponCode },
+          data: { usedCount: { increment: 1 } },
+        });
+      }
+
+      return tx.order.update({
+        where: { id },
+        data: { status, handledById: staffId, stockReduced: nowHoldsStock },
+        include: { items: true, handledBy: { select: { name: true } } },
+      });
+    },
+    // Confirming a multi-line booking walks each line; against this pooled
+    // Postgres the default 5s budget closes the transaction mid-loop.
+    { maxWait: 15_000, timeout: 30_000 },
+  );
+
+  if (cancelling && existing.couponCode) await releaseCoupon(existing.couponCode);
 
   await audit("order.status_changed", meta, {
     userId: staffId,
-    detail: { orderId: id, code: order.code, from: existing.status, to: status },
+    detail: {
+      orderId: id,
+      code: order.code,
+      from: existing.status,
+      to: status,
+      stockReduced: order.stockReduced,
+    },
   });
 
   return toOrderDto(order);

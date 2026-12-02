@@ -67,6 +67,44 @@ export type Product = {
 
 /* ------------------------------------------------------------------- shop */
 
+/** Mirrors `CategoryDto` in backend/src/modules/categories/categories.service.ts. */
+export type Category = {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+  /** Products currently carrying this category name. */
+  productCount: number;
+};
+
+export type DiscountType = "PERCENT" | "FLAT";
+
+/** Mirrors `CouponDto` in backend/src/modules/coupons/coupons.service.ts. */
+export type Coupon = {
+  id: string;
+  code: string;
+  description: string | null;
+  type: DiscountType;
+  /** Whole percent, only meaningful when `type` is PERCENT. */
+  percentOff: number | null;
+  /** Paise, only meaningful when `type` is FLAT. */
+  amountOff: number | null;
+  /** Minimum subtotal + fitting, in paise. */
+  minSubtotal: number;
+  maxRedemptions: number | null;
+  usedCount: number;
+  startsAt: string | null;
+  expiresAt: string | null;
+  active: boolean;
+  createdAt: string;
+};
+
+/** Mirrors `SettingsDto` in backend/src/modules/settings/settings.service.ts. */
+export type StoreSettings = {
+  tax: { enabled: boolean; ratePercent: number };
+  store: { name: string; phone: string; email: string; gstin: string };
+};
+
 export const ORDER_STATUSES = [
   "NEW",
   "CONFIRMED",
@@ -100,8 +138,18 @@ export type Order = {
   notes: string | null;
   subtotal: number;
   fitting: number;
+  /** Code that was applied, if any. */
+  couponCode: string | null;
+  /** Paise taken off (subtotal + fitting). */
+  discount: number;
+  /** Whole GST percent used for this booking. */
+  taxRate: number;
+  /** Paise of GST. */
+  tax: number;
   total: number;
   status: OrderStatus;
+  /** Units of this booking are currently held out of stock. */
+  stockReduced: boolean;
   handledBy: string | null;
   createdAt: string;
   updatedAt: string;

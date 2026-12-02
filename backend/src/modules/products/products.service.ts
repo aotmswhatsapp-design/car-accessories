@@ -2,6 +2,7 @@ import type { Product, ProductStatus } from "@prisma/client";
 import { audit, type AuditMeta } from "../../lib/audit";
 import { ApiError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
+import { ensureCategory } from "../categories/categories.service";
 import type { ProductInput, ProductUpdateInput } from "./products.schema";
 
 export type ProductDto = {
@@ -80,11 +81,17 @@ async function uniqueSlug(name: string): Promise<string> {
 
 export async function listProducts(filter: {
   status?: ProductStatus | undefined;
+  category?: string | undefined;
+  featured?: boolean | undefined;
   take: number;
 }): Promise<ProductDto[]> {
   const rows = await prisma.product.findMany({
-    where: filter.status ? { status: filter.status } : {},
-    orderBy: { createdAt: "desc" },
+    where: {
+      ...(filter.status ? { status: filter.status } : {}),
+      ...(filter.category ? { category: filter.category } : {}),
+      ...(filter.featured ? { featured: true } : {}),
+    },
+    orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
     take: filter.take,
     include: { createdBy: { select: { name: true } } },
   });
@@ -97,6 +104,10 @@ export async function createProduct(
   staffId: string,
   meta: AuditMeta,
 ): Promise<ProductDto> {
+  // Typing a category the shop has not used before creates it; the dropdown is
+  // a convenience, not a gate.
+  if (input.category) await ensureCategory(input.category);
+
   const product = await prisma.product.create({
     data: {
       slug: await uniqueSlug(input.name),
@@ -109,6 +120,7 @@ export async function createProduct(
       stock: input.stock,
       images: input.images,
       status: input.status,
+      featured: input.featured,
       createdById: staffId,
     },
     include: { createdBy: { select: { name: true } } },
@@ -136,6 +148,8 @@ export async function updateProduct(
 
   if (!existing) throw ApiError.notFound("That product no longer exists.");
 
+  if (input.category) await ensureCategory(input.category);
+
   const product = await prisma.product.update({
     where: { id },
     data: {
@@ -148,6 +162,7 @@ export async function updateProduct(
       ...(input.stock !== undefined ? { stock: input.stock } : {}),
       ...(input.images !== undefined ? { images: input.images } : {}),
       ...(input.status !== undefined ? { status: input.status } : {}),
+      ...(input.featured !== undefined ? { featured: input.featured } : {}),
     },
     include: { createdBy: { select: { name: true } } },
   });
@@ -161,19 +176,38 @@ export async function updateProduct(
 }
 
 /**
- * Deletes the row only. The stored WebP objects stay in the bucket: they are
+ * Deletes rows only. The stored WebP objects stay in the bucket: they are
  * cheap, referenced by nothing once the row is gone, and removing them would
  * turn a recoverable mistake into a permanent one.
+ *
+ * Used by both the single delete and the bulk delete in the products table, so
+ * the audit trail reads the same either way.
  */
-export async function deleteProduct(id: string, staffId: string, meta: AuditMeta): Promise<void> {
-  const existing = await prisma.product.findUnique({ where: { id }, select: { name: true } });
-
-  if (!existing) throw ApiError.notFound("That product no longer exists.");
-
-  await prisma.product.delete({ where: { id } });
-
-  await audit("product.deleted", meta, {
-    userId: staffId,
-    detail: { productId: id, name: existing.name },
+export async function deleteProducts(
+  ids: string[],
+  staffId: string,
+  meta: AuditMeta,
+): Promise<{ deleted: number }> {
+  const rows = await prisma.product.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, name: true },
   });
+
+  if (rows.length === 0) throw ApiError.notFound("Those products no longer exist.");
+
+  const result = await prisma.product.deleteMany({ where: { id: { in: rows.map((row) => row.id) } } });
+
+  await audit(rows.length === 1 ? "product.deleted" : "product.bulk_deleted", meta, {
+    userId: staffId,
+    detail: {
+      count: result.count,
+      products: rows.map((row) => ({ id: row.id, name: row.name })),
+    },
+  });
+
+  return { deleted: result.count };
+}
+
+export async function deleteProduct(id: string, staffId: string, meta: AuditMeta): Promise<void> {
+  await deleteProducts([id], staffId, meta);
 }

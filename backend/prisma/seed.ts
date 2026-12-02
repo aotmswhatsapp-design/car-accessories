@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { env } from "../src/config/env";
 import { prisma } from "../src/lib/prisma";
 import { hashPassword } from "../src/lib/password";
+import { listCategories, ensureCategory } from "../src/modules/categories/categories.service";
 
 /**
  * Idempotent: safe to run repeatedly. It ensures the operator can always get
@@ -14,6 +15,7 @@ const DEFAULT_SETTINGS: Record<string, Prisma.InputJsonValue> = {
   "store.email": "hunterzvijaywada@gmail.com",
   "store.address": "Siddhartha Nagar, Vijayawada, Andhra Pradesh 520010",
   "store.gstin": "",
+  "tax.enabled": true,
   "tax.ratePercent": 18,
   "tax.split": "intra",
   "order.invoicePrefix": "HZ",
@@ -184,13 +186,28 @@ async function main(): Promise<void> {
     });
   }
 
+  // Categories are the vocabulary every dropdown and filter reads. The seed
+  // only ever adds names; anything the shop renamed stays renamed.
+  for (const product of PRODUCT_SEED) {
+    await ensureCategory(product.category);
+  }
+
+  const productCategories = await prisma.product.findMany({ select: { category: true } });
+
+  for (const row of productCategories) {
+    if (row.category) await ensureCategory(row.category);
+  }
+
+  const categories = await listCategories();
+
   console.log(
     [
       "",
       "Seed complete.",
-      `  admin:    ${admin.email} (${existing ? "password reset" : "created"})`,
-      `  settings: ${Object.keys(DEFAULT_SETTINGS).length} keys ensured`,
-      `  products: ${PRODUCT_SEED.length} catalogue entries ensured`,
+      `  admin:      ${admin.email} (${existing ? "password reset" : "created"})`,
+      `  settings:   ${Object.keys(DEFAULT_SETTINGS).length} keys ensured`,
+      `  products:   ${PRODUCT_SEED.length} catalogue entries ensured`,
+      `  categories: ${categories.length} (${categories.map((row) => row.name).join(", ")})`,
       "",
     ].join("\n"),
   );

@@ -26,9 +26,15 @@ export const PRODUCT_STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 export const productInputSchema = z
   .object({
     name: z.string().trim().min(2, "Give the product a name.").max(120),
-    summary: z.string().trim().max(200, "Keep the summary under 200 characters.").optional(),
-    description: z.string().trim().max(4000, "Keep the description under 4000 characters.").optional(),
-    category: z.string().trim().max(60, "Keep the category under 60 characters.").optional(),
+    /** Null clears the field, so the edit dialog can strip a stale line. */
+    summary: z.string().trim().max(200, "Keep the summary under 200 characters.").nullable().optional(),
+    description: z
+      .string()
+      .trim()
+      .max(4000, "Keep the description under 4000 characters.")
+      .nullable()
+      .optional(),
+    category: z.string().trim().max(60, "Keep the category under 60 characters.").nullable().optional(),
     /** Paise. The form converts rupees before submitting. */
     price: z
       .number()
@@ -38,16 +44,34 @@ export const productInputSchema = z
     fittingCharge: z.number().int().min(0).max(10_000_000).default(0),
     stock: z.number().int().min(0).max(100_000).default(0),
     status: z.enum(PRODUCT_STATUSES).default("DRAFT"),
+    /** Chosen by the shop: these products lead the landing-page shop strip. */
+    featured: z.boolean().default(false),
     images: z.array(imageUrl).max(8, "Up to 8 photos per product.").default([]),
   })
   .strict();
 
+/**
+ * `images` is an ordered list where the first entry is the cover, so reordering
+ * photos is just a resubmission of the same field.
+ */
 export const productUpdateSchema = productInputSchema.partial();
 
 export const productListQuerySchema = z.object({
   status: z.enum(PRODUCT_STATUSES).optional(),
+  category: z.string().trim().max(60).optional(),
+  featured: z.literal("true").optional(),
   take: z.coerce.number().int().min(1).max(200).default(100),
 });
+
+/** Bulk delete from the products table; ids only. */
+export const productBulkDeleteSchema = z
+  .object({
+    ids: z
+      .array(z.string().uuid("Unknown product."))
+      .min(1, "Select at least one product.")
+      .max(100, "Delete at most 100 products at a time."),
+  })
+  .strict();
 
 export const productIdParamsSchema = z.object({
   id: z.string().uuid("Unknown product."),

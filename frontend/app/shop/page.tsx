@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import Footer from "@/components/Footer";
 import SiteNavbar from "@/components/SiteNavbar";
 import { ShopGrid } from "@/components/shop/shop-grid";
-import { getCatalogue } from "@/lib/storefront";
+import { getCatalogue, getCategories } from "@/lib/storefront";
 
 export const metadata: Metadata = {
   title: "Shop Car Accessories & Upgrades | Hunterz Car Accessories",
@@ -77,7 +77,8 @@ export default function ShopPage() {
               style={{ animationDelay: "260ms" }}
             >
               Add what you need to the cart, tell us your car, and we confirm the fitment slot
-              before anything is opened. Prices include GST; fitting is shown on every product.
+              before anything is opened. Fitting is shown on every product and GST is added at
+              checkout.
             </p>
           </div>
         </section>
@@ -97,7 +98,7 @@ export default function ShopPage() {
 }
 
 async function Catalogue() {
-  const products = await getCatalogue();
+  const [products, categories] = await Promise.all([getCatalogue(), getCategories()]);
 
   if (!products) {
     return (
@@ -124,7 +125,7 @@ async function Catalogue() {
     );
   }
 
-  return <ShopGrid products={products} />;
+  return <ShopGrid products={products} categories={categories ?? []} />;
 }
 
 function GridSkeleton() {

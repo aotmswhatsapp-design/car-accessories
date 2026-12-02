@@ -24,6 +24,13 @@ export function rupeesToPaise(value: string): number | null {
 }
 
 /**
+ * 449900 → "4499" for a rupees input prefilled from stored paise.
+ */
+export function paiseToRupeesInput(paise: number): string {
+  return String(Math.round(paise) / 100);
+}
+
+/**
  * Admin timestamps are shown in store time (IST) and formatted on the server,
  * so a server in UTC and a browser in IST cannot disagree during hydration.
  */

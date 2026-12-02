@@ -4,6 +4,7 @@ import { metaOf } from "../../lib/request";
 import { adminOnly } from "../../middleware/auth";
 import { validate, validatedQuery } from "../../middleware/validate";
 import {
+  productBulkDeleteSchema,
   productIdParamsSchema,
   productInputSchema,
   productListQuerySchema,
@@ -14,6 +15,7 @@ import {
 import {
   createProduct,
   deleteProduct,
+  deleteProducts,
   listProducts,
   updateProduct,
 } from "./products.service";
@@ -29,8 +31,19 @@ adminProductsRouter.get(
   adminOnly,
   validate(productListQuerySchema, "query"),
   async (req, res) => {
-    const query = validatedQuery<{ status?: ProductStatus; take: number }>(req);
-    const products = await listProducts(query);
+    const query = validatedQuery<{
+      status?: ProductStatus;
+      category?: string;
+      featured?: "true";
+      take: number;
+    }>(req);
+
+    const products = await listProducts({
+      status: query.status,
+      category: query.category,
+      featured: query.featured === "true",
+      take: query.take,
+    });
 
     res.json({ products });
   },
@@ -78,5 +91,26 @@ adminProductsRouter.delete(
     await deleteProduct(id, staffId, metaOf(req));
 
     res.status(204).end();
+  },
+);
+
+/**
+ * Bulk delete from the products table. Declared after `/:id` so a stray id can
+ * never be read as this path, and ids are validated as uuids before anything is
+ * removed.
+ */
+adminProductsRouter.post(
+  "/bulk-delete",
+  adminOnly,
+  validate(productBulkDeleteSchema),
+  async (req, res) => {
+    const staffId = req.user?.sub;
+
+    if (!staffId) throw new Error("adminOnly ran without a session");
+
+    const { ids } = req.body as { ids: string[] };
+    const result = await deleteProducts(ids, staffId, metaOf(req));
+
+    res.json(result);
   },
 );

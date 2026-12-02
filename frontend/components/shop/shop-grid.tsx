@@ -2,24 +2,48 @@
 
 import { useMemo, useState } from "react";
 import { ProductCard } from "@/components/shop/product-card";
-import type { Product } from "@/lib/types";
+import type { Category, Product } from "@/lib/types";
 
 /**
- * Filterable catalogue. Categories come from the products themselves, so a new
- * category typed into the admin form appears here without a deploy.
+ * Filterable catalogue. The chips follow the category list the shop manages in
+ * the dashboard — order included — and anything a product carries that is not
+ * in that list is appended alphabetically, so a freshly typed category is never
+ * silently dropped from the filter bar.
  */
-export function ShopGrid({ products }: { products: Product[] }) {
+export function ShopGrid({
+  products,
+  categories: managed,
+}: {
+  products: Product[];
+  categories?: Category[];
+}) {
   const [category, setCategory] = useState<string | null>(null);
 
   const categories = useMemo(() => {
-    const seen = new Set<string>();
+    const counts = new Map<string, number>();
 
     for (const product of products) {
-      if (product.category) seen.add(product.category);
+      if (!product.category) continue;
+      counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
     }
 
-    return [...seen].sort((a, b) => a.localeCompare(b));
-  }, [products]);
+    const ordered: { name: string; count: number }[] = [];
+    const seen = new Set<string>();
+
+    for (const entry of managed ?? []) {
+      const count = counts.get(entry.name);
+      if (count === undefined) continue;
+
+      ordered.push({ name: entry.name, count });
+      seen.add(entry.name);
+    }
+
+    for (const [name, count] of [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+      if (!seen.has(name)) ordered.push({ name, count });
+    }
+
+    return ordered;
+  }, [products, managed]);
 
   const visible = category ? products.filter((product) => product.category === category) : products;
 
@@ -31,16 +55,16 @@ export function ShopGrid({ products }: { products: Product[] }) {
             All
             <span className="ml-1.5 text-[8.5px] text-white/35">{products.length}</span>
           </FilterChip>
-          {categories.map((value) => {
-            const count = products.filter((product) => product.category === value).length;
-
-            return (
-              <FilterChip key={value} active={category === value} onClick={() => setCategory(value)}>
-                {value}
-                <span className="ml-1.5 text-[8.5px] text-white/35">{count}</span>
-              </FilterChip>
-            );
-          })}
+          {categories.map((entry) => (
+            <FilterChip
+              key={entry.name}
+              active={category === entry.name}
+              onClick={() => setCategory(entry.name)}
+            >
+              {entry.name}
+              <span className="ml-1.5 text-[8.5px] text-white/35">{entry.count}</span>
+            </FilterChip>
+          ))}
         </div>
       )}
 

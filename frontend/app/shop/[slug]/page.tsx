@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Footer from "@/components/Footer";
 import SiteNavbar from "@/components/SiteNavbar";
 import { AddToCartButton } from "@/components/shop/add-to-cart";
+import { ProductGallery } from "@/components/shop/product-gallery";
 import { formatPaise } from "@/lib/format";
 import { getProduct } from "@/lib/storefront";
 
@@ -53,7 +53,6 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
 
   if (!product) notFound();
 
-  const cover = product.images[0];
   const madeToOrder = product.stock === 0;
 
   const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
@@ -82,44 +81,11 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
 
       <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
-          <div className="relative aspect-[4/3] overflow-hidden border border-white/10 bg-ink-900/60">
-            {cover ? (
-              <Image
-                src={cover}
-                alt={product.name}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover"
-              />
-            ) : (
-              <span className="absolute inset-0 grid place-items-center">
-                <Image
-                  src="/hunterz-logo.png"
-                  alt=""
-                  width={882}
-                  height={784}
-                  className="h-16 w-auto opacity-25"
-                />
-              </span>
-            )}
-            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-950/60 via-transparent to-transparent" />
-            {product.category && (
-              <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-ink-950/60 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.2em] text-white/65 backdrop-blur-sm">
-                {product.category}
-              </span>
-            )}
-          </div>
-
-          {product.images.length > 1 && (
-            <div className="mt-3 grid grid-cols-4 gap-2">
-              {product.images.slice(1, 5).map((image) => (
-                <div key={image} className="relative aspect-square overflow-hidden border border-white/10">
-                  <Image src={image} alt={product.name} fill sizes="20vw" className="object-cover" />
-                </div>
-              ))}
-            </div>
-          )}
+          <ProductGallery
+            images={product.images}
+            name={product.name}
+            category={product.category}
+          />
         </div>
 
         <div className="lg:col-span-5">
@@ -142,6 +108,7 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
             <div className="text-[10px] uppercase tracking-[0.16em] text-white/35">
               <p>{product.fittingCharge > 0 ? `+ ${formatPaise(product.fittingCharge)} fitting` : "Fitting included"}</p>
               <p className="mt-1">{madeToOrder ? "Made to order" : `${product.stock} in stock`}</p>
+              <p className="mt-1 text-white/25">GST added at checkout</p>
             </div>
           </div>
 

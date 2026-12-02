@@ -100,6 +100,24 @@ enum ProductStatus {
   ARCHIVED
 }
 
+/// The category vocabulary behind `Product.category`.
+///
+/// Products store the category *name* rather than a foreign key on purpose: a
+/// product row (and every order snapshot taken from it) must read correctly
+/// without a join, and renaming a category is a single backfill of that column.
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  /// Used by `/shop?category=<slug>` links.
+  slug      String   @unique
+  /// Manual order for the storefront filter bar and the admin dropdown.
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
 /// A sellable accessory. `price` and `fittingCharge` are paise so no rounding
 /// error can ever reach a payment gateway.
 model Product {
@@ -137,6 +155,38 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum DiscountType {
+  /// `percentOff` (1-90) is read; `amountOff` is ignored.
+  PERCENT
+  /// `amountOff` in paise is read; `percentOff` is ignored.
+  FLAT
+}
+
+/// A code the customer types into the cart. Discounts are always recomputed on
+/// the server when the booking is written, so a browser cannot invent one.
+model Coupon {
+  id             String       @id @default(uuid())
+  /// Stored upper-case and compared that way.
+  code           String       @unique
+  description    String?
+  type           DiscountType
+  /// Whole percent, 1-90.
+  percentOff     Int?
+  /// Paise.
+  amountOff      Int?
+  /// Order subtotal (paise) required before the coupon applies.
+  minSubtotal    Int          @default(0)
+  maxRedemptions Int?
+  usedCount      Int          @default(0)
+  startsAt       DateTime?
+  expiresAt      DateTime?
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([active])
+}
+
 /// One booking placed from the storefront cart. Prices are copied from the
 /// product rows at the moment of booking, so a later edit cannot rewrite what
 /// the customer was quoted.
@@ -151,8 +201,19 @@ model Order {
   notes       String?
   subtotal    Int
   fitting     Int
+  /// Coupon code that was applied, copied from the coupon row at booking time.
+  couponCode  String?
+  /// Paise taken off (subtotal + fitting) by the coupon.
+  discount    Int         @default(0)
+  /// Whole percent of GST used for this booking, e.g. 18. Copied, not joined.
+  taxRate     Int         @default(0)
+  /// Paise of GST, computed on (subtotal + fitting - discount).
+  tax         Int         @default(0)
   total       Int
   status      OrderStatus @default(NEW)
+  /// True once confirming this booking has taken its units out of stock, so a
+  /// second confirm cannot decrement twice and a cancel knows what to restore.
+  stockReduced Boolean    @default(false)
   handledById String?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
@@ -175,6 +236,9 @@ model OrderItem {
   price         Int
   fittingCharge Int     @default(0)
   quantity      Int
+  /// True once this line's units were taken out of stock by confirming the
+  /// booking, so a later cancel restores exactly what was removed.
+  stockCounted  Boolean @default(false)
 
   order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)

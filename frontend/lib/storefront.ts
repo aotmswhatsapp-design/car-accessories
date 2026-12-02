@@ -1,4 +1,4 @@
-import type { Order, Product } from "./types";
+import type { Category, Order, Product } from "./types";
 import { internalApi } from "./api-origin";
 
 /**
@@ -24,6 +24,13 @@ export async function getCatalogue(take = 60): Promise<Product[] | null> {
   const data = await getJson<{ products: Product[] }>(`/products?take=${take}`);
 
   return data?.products ?? null;
+}
+
+/** Category vocabulary for the storefront filter bar. */
+export async function getCategories(): Promise<Category[] | null> {
+  const data = await getJson<{ categories: Category[] }>("/categories");
+
+  return data?.categories ?? null;
 }
 
 export async function getFeaturedProducts(take = 4): Promise<Product[] | null> {

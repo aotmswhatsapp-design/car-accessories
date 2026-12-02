@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiRequestError, apiFetch } from "@/lib/api";
 import { useCart } from "@/lib/cart";
 import { formatPaise } from "@/lib/format";
@@ -15,6 +15,15 @@ const field =
 const labelClass = "block text-[8px] font-semibold uppercase tracking-[0.26em] text-white/35";
 
 const EMPTY_FORM = { name: "", phone: "", email: "", vehicle: "", notes: "" };
+
+/** What the API answered when the cart asked about a code. `base` freezes the
+ * cart total it was priced against, so a quantity change invalidates it. */
+type AppliedCoupon = {
+  code: string;
+  description: string | null;
+  discount: number;
+  base: number;
+};
 
 /**
  * Cart + booking form. The cart lives in localStorage; the order itself is
@@ -30,6 +39,67 @@ export function CartView() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const [taxRate, setTaxRate] = useState(0);
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+
+  // The GST rate lives in the admin settings; the cart only mirrors it so the
+  // customer sees the same total the API will charge.
+  useEffect(() => {
+    let alive = true;
+
+    apiFetch<{ tax: { enabled: boolean; ratePercent: number } }>("/settings/storefront")
+      .then((data) => {
+        if (alive && data.tax.enabled) setTaxRate(data.tax.ratePercent);
+      })
+      .catch(() => {
+        // A missing rate shows no GST line; the booking still prices itself.
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const applied = coupon && coupon.base === total ? coupon : null;
+  const discount = applied?.discount ?? 0;
+  const taxable = Math.max(0, total - discount);
+  const tax = taxRate > 0 ? Math.round((taxable * taxRate) / 100) : 0;
+  const payable = taxable + tax;
+
+  const applyCoupon = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (couponBusy) return;
+
+    const code = couponInput.trim();
+    if (!code) return;
+
+    setCouponBusy(true);
+    setCouponError(null);
+
+    try {
+      const data = await apiFetch<{
+        coupon: { code: string; description: string | null; discount: number };
+      }>("/coupons/validate", {
+        method: "POST",
+        body: JSON.stringify({ code, base: total }),
+      });
+
+      setCoupon({ ...data.coupon, base: total });
+      setCouponInput("");
+    } catch (caught) {
+      setCouponError(
+        caught instanceof ApiRequestError
+          ? caught.message
+          : "Could not check that code. Try again.",
+      );
+    } finally {
+      setCouponBusy(false);
+    }
+  };
 
   const update =
     (key: keyof typeof form) =>
@@ -53,6 +123,7 @@ export function CartView() {
           ...(form.email.trim() ? { email: form.email.trim() } : {}),
           ...(form.vehicle.trim() ? { vehicle: form.vehicle.trim() } : {}),
           ...(form.notes.trim() ? { notes: form.notes.trim() } : {}),
+          ...(applied ? { couponCode: applied.code } : {}),
           items: items.map((item) => ({
             productId: item.productId,
             quantity: item.quantity,
@@ -236,19 +307,89 @@ export function CartView() {
                 <dt>Fitting</dt>
                 <dd className="text-white/80">{fitting > 0 ? formatPaise(fitting) : "Included"}</dd>
               </div>
+              {discount > 0 && (
+                <div className="flex items-baseline justify-between gap-3 text-emerald-300/85">
+                  <dt>Coupon {applied?.code}</dt>
+                  <dd>− {formatPaise(discount)}</dd>
+                </div>
+              )}
+              {taxRate > 0 && (
+                <div className="flex items-baseline justify-between gap-3 text-white/55">
+                  <dt>GST {taxRate}%</dt>
+                  <dd className="text-white/80">{formatPaise(tax)}</dd>
+                </div>
+              )}
               <div className="flex items-baseline justify-between gap-3 border-t border-white/10 pt-3">
                 <dt className="font-display text-[10px] uppercase tracking-[0.2em] text-white/45">
                   Total payable
                 </dt>
                 <dd className="font-display text-[20px] leading-none text-flame-300">
-                  {formatPaise(total)}
+                  {formatPaise(payable)}
                 </dd>
               </div>
             </dl>
 
+            {applied ? (
+              <div className="mt-4 flex items-start justify-between gap-3 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.06] px-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-[9.5px] uppercase tracking-[0.16em] text-emerald-200/90">
+                    {applied.code} applied
+                  </p>
+                  {applied.description && (
+                    <p className="mt-1 text-[10.5px] leading-relaxed text-white/40">
+                      {applied.description}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCoupon(null);
+                    setCouponError(null);
+                  }}
+                  className="shrink-0 text-[9px] uppercase tracking-[0.14em] text-white/35 transition-colors hover:text-red-300"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={applyCoupon} className="mt-4">
+                <label htmlFor="cart-coupon" className={labelClass}>
+                  Coupon code
+                </label>
+                <div className="mt-2 flex gap-2">
+                  <input
+                    id="cart-coupon"
+                    value={couponInput}
+                    onChange={(event) => setCouponInput(event.target.value.toUpperCase())}
+                    placeholder="LAUNCH10"
+                    autoComplete="off"
+                    className={`${field} uppercase tracking-[0.12em]`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={couponBusy || !couponInput.trim()}
+                    className="shrink-0 border border-flame-500/45 bg-flame-500/10 px-4 text-[9.5px] font-medium uppercase tracking-[0.14em] text-flame-200 transition-colors duration-300 hover:bg-flame-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {couponBusy ? "…" : "Apply"}
+                  </button>
+                </div>
+                {couponError && (
+                  <p role="alert" className="mt-1.5 text-[9.5px] text-red-300/85">
+                    {couponError}
+                  </p>
+                )}
+                {coupon && !applied && (
+                  <p className="mt-1.5 text-[9.5px] text-amber-200/80">
+                    The cart changed — apply {coupon.code} again to refresh the discount.
+                  </p>
+                )}
+              </form>
+            )}
+
             <p className="mt-3 text-[9.5px] leading-relaxed text-white/30">
-              No online payment — pay at the store after the fitment is confirmed. Prices include
-              GST.
+              No online payment — pay at the store after the fitment is confirmed. GST is added on
+              the amount after any coupon.
             </p>
 
             <form onSubmit={onSubmit} className="mt-6 space-y-4">

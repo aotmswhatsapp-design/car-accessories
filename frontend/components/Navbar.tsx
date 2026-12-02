@@ -10,6 +10,7 @@ const links = [
   { id: "brands", label: "Brands" },
   { id: "experience", label: "Experience" },
   { id: "services", label: "Services" },
+  { id: "shop", label: "Shop" },
   { id: "why", label: "Why Hunterz" },
   { id: "reach", label: "Reach" },
   { id: "enquiry", label: "Contact" },
@@ -34,7 +35,9 @@ function findSection(id: string) {
 /**
  * Fixed primary navigation. Transparent over the hero, then settles into a
  * blurred ink bar once the page scrolls. On the landing page the link for the
- * section in view lights up; "Services" opens a dropdown of the eight service
+ * section in view lights up — including Shop, whose entry sits between Services
+ * and Why Hunterz exactly where the strip sits on the page; on its own route it
+ * answers to the path instead. "Services" opens a dropdown of the eight service
  * pages and stays marked while one of them is open. The mobile panel carries
  * the same list as an inline accordion. The panel locks body scroll.
  *
@@ -219,8 +222,10 @@ export default function Navbar({
 
   const solid = scrolled || open;
   const onServiceRoute = pathname?.startsWith("/services/") ?? false;
-  const shopActive = pathname?.startsWith("/shop") ?? false;
   const inView = pathname === "/" ? activeId : null;
+  // Two owners: the shop route, and the landing-page strip while it is in view.
+  const shopRoute = pathname?.startsWith("/shop") ?? false;
+  const shopActive = shopRoute || inView === "shop";
   const servicesActive = onServiceRoute || inView === "services" || servicesOpen;
 
   const linkClass = (active: boolean) =>
@@ -439,6 +444,18 @@ export default function Navbar({
                   </div>
                 </div>
               </div>
+            ) : link.id === "shop" ? (
+              <Link
+                key={link.id}
+                href="/shop"
+                aria-current={
+                  shopRoute ? "page" : inView === "shop" ? "location" : undefined
+                }
+                className={linkClass(shopActive)}
+              >
+                {link.label}
+                <span aria-hidden className={underlineClass(shopActive)} />
+              </Link>
             ) : (
               <Link
                 key={link.id}
@@ -452,15 +469,6 @@ export default function Navbar({
               </Link>
             ),
           )}
-
-          <Link
-            href="/shop"
-            aria-current={shopActive ? "page" : undefined}
-            className={linkClass(shopActive)}
-          >
-            Shop
-            <span aria-hidden className={underlineClass(shopActive)} />
-          </Link>
         </nav>
 
         {/* ── Actions ───────────────────────────────────────────── */}
@@ -627,6 +635,34 @@ export default function Navbar({
                   </div>
                 </div>
               </div>
+            ) : link.id === "shop" ? (
+              <Link
+                key={link.id}
+                href="/shop"
+                onClick={() => setOpen(false)}
+                aria-current={
+                  shopRoute ? "page" : inView === "shop" ? "location" : undefined
+                }
+                className={`group flex items-center justify-between border-b border-white/[0.07] py-4 transition-colors duration-300 hover:text-white ${
+                  shopActive ? "text-white" : "text-white/80"
+                }`}
+              >
+                <span className="flex items-baseline gap-4">
+                  <span
+                    className={`font-display text-[9px] tracking-[0.2em] ${
+                      shopActive ? "text-flame-400" : "text-white/25"
+                    }`}
+                  >
+                    0{index + 1}
+                  </span>
+                  <span className="font-display text-[19px] uppercase tracking-[0.08em]">
+                    {link.label}
+                  </span>
+                </span>
+                <span className="text-white/25 transition-transform duration-300 group-hover:translate-x-1">
+                  →
+                </span>
+              </Link>
             ) : (
               <Link
                 key={link.id}
@@ -655,29 +691,6 @@ export default function Navbar({
               </Link>
             ),
           )}
-
-          <Link
-            href="/shop"
-            onClick={() => setOpen(false)}
-            aria-current={shopActive ? "page" : undefined}
-            className={`group flex items-center justify-between border-b border-white/[0.07] py-4 transition-colors duration-300 hover:text-white ${
-              shopActive ? "text-white" : "text-white/80"
-            }`}
-          >
-            <span className="flex items-baseline gap-4">
-              <span
-                className={`font-display text-[9px] tracking-[0.2em] ${
-                  shopActive ? "text-flame-400" : "text-white/25"
-                }`}
-              >
-                07
-              </span>
-              <span className="font-display text-[19px] uppercase tracking-[0.08em]">Shop</span>
-            </span>
-            <span className="text-white/25 transition-transform duration-300 group-hover:translate-x-1">
-              →
-            </span>
-          </Link>
 
           <div className="mt-6 space-y-2.5 border-t border-white/[0.07] pt-5">
             <a

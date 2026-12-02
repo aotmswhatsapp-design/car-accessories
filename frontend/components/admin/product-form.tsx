@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch, apiUpload, ApiRequestError } from "@/lib/api";
 import { rupeesToPaise } from "@/lib/format";
-import type { ProductStatus } from "@/lib/types";
+import type { Category, ProductStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const MAX_PHOTOS = 8;
@@ -14,35 +14,42 @@ const field =
 
 const label = "block text-[8px] font-semibold uppercase tracking-[0.26em] text-white/35";
 
-const CATEGORIES = [
-  "Interior",
-  "Exterior",
-  "Lighting",
-  "Audio",
-  "Wheels & Tyres",
-  "PPF & Coating",
-  "4x4 & Off-road",
-  "Thar Mods",
-];
-
 /**
  * Add-product form. Photos are uploaded first through the existing admin media
  * pipeline (WebP + thumbnail on the backend) and only the resulting public URLs
  * are attached to the product, so a failed save never leaves a broken image
  * record behind — at worst an unreferenced object in the bucket.
+ *
+ * The category suggestions come from the managed list, but the field stays free
+ * text: typing a new name adds it to the vocabulary on save.
+ *
+ * The categories screen mounts this same form inside a category, where
+ * `defaultCategory` pre-files the product and `embedded` drops the panel look so
+ * it sits inside the card instead of on top of it.
  */
-export function ProductForm() {
+export function ProductForm({
+  categories,
+  defaultCategory,
+  heading = "Add product",
+  embedded = false,
+}: {
+  categories: Category[];
+  defaultCategory?: string;
+  heading?: string;
+  embedded?: boolean;
+}) {
   const router = useRouter();
 
   const [form, setForm] = React.useState({
     name: "",
-    category: "",
+    category: defaultCategory ?? "",
     price: "",
     fittingCharge: "",
     stock: "0",
     summary: "",
     description: "",
     status: "DRAFT" as ProductStatus,
+    featured: false,
   });
 
   const [files, setFiles] = React.useState<File[]>([]);
@@ -67,13 +74,14 @@ export function ProductForm() {
   const reset = () => {
     setForm({
       name: "",
-      category: "",
+      category: defaultCategory ?? "",
       price: "",
       fittingCharge: "",
       stock: "0",
       summary: "",
       description: "",
       status: "DRAFT",
+      featured: false,
     });
     setFiles([]);
   };
@@ -118,6 +126,7 @@ export function ProductForm() {
           fittingCharge,
           stock: Number.isFinite(stock) ? Math.max(0, stock) : 0,
           status: form.status,
+          featured: form.featured,
           images,
           ...(form.category.trim() ? { category: form.category.trim() } : {}),
           ...(form.summary.trim() ? { summary: form.summary.trim() } : {}),
@@ -150,7 +159,12 @@ export function ProductForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="relative overflow-hidden rounded-xl border border-border bg-ink-900/50 p-4 sm:p-5"
+      className={cn(
+        "relative overflow-hidden rounded-xl border",
+        embedded
+          ? "border-white/10 bg-ink-950/45 p-3.5"
+          : "border-border bg-ink-900/50 p-4 sm:p-5",
+      )}
     >
       <div
         aria-hidden
@@ -159,7 +173,7 @@ export function ProductForm() {
 
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-[12px] uppercase tracking-[0.2em] text-white/80">
-          Add product
+          {heading}
         </h2>
         <span className="rounded border border-white/10 px-1.5 py-0.5 text-[8px] uppercase tracking-[0.14em] text-white/35">
           {form.status === "PUBLISHED" ? "Goes live" : "Draft"}
@@ -244,8 +258,8 @@ export function ProductForm() {
               className={field}
             />
             <datalist id="p-category-options">
-              {CATEGORIES.map((category) => (
-                <option key={category} value={category} />
+              {categories.map((category) => (
+                <option key={category.id} value={category.name} />
               ))}
             </datalist>
           </div>
@@ -345,6 +359,25 @@ export function ProductForm() {
               </label>
             ))}
           </div>
+
+          <label className="mt-2 flex cursor-pointer items-start gap-2.5 rounded-lg border border-white/10 px-3 py-2.5 transition-colors hover:border-white/20">
+            <input
+              type="checkbox"
+              checked={form.featured}
+              onChange={(event) =>
+                setForm((prev) => ({ ...prev, featured: event.target.checked }))
+              }
+              className="mt-0.5 h-3.5 w-3.5 accent-flame-500"
+            />
+            <span>
+              <span className="block text-[10px] uppercase tracking-[0.16em] text-white/70">
+                Landing strip
+              </span>
+              <span className="mt-1 block text-[10px] leading-relaxed text-white/30">
+                Show this product in the shop strip on the home page.
+              </span>
+            </span>
+          </label>
         </fieldset>
       </div>
 

@@ -95,7 +95,7 @@ export function ShopShowcase({ products }: { products: Product[] }) {
           )}
         >
           <span className="text-[9px] uppercase tracking-[0.26em] text-white/30">
-            Prices include GST · fitting charged separately
+            GST added at checkout · fitting charged separately
           </span>
           <span aria-hidden className="hidden h-3 w-px bg-white/15 sm:block" />
           <Link

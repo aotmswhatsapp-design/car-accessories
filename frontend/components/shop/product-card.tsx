@@ -52,10 +52,16 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           </span>
         )}
 
-        {product.stock === 0 && (
+        {product.stock === 0 ? (
           <span className="absolute right-3 top-3 rounded-full border border-flame-500/35 bg-ink-950/70 px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.16em] text-flame-300/90 backdrop-blur-sm">
             Made to order
           </span>
+        ) : (
+          product.stock <= 5 && (
+            <span className="absolute right-3 top-3 rounded-full border border-amber-400/35 bg-ink-950/70 px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.16em] text-amber-200/90 backdrop-blur-sm">
+              Only {product.stock} left
+            </span>
+          )
         )}
       </Link>
 
@@ -80,6 +86,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
               {product.fittingCharge > 0
                 ? `+ ${formatPaise(product.fittingCharge)} fitting`
                 : "Fitting included"}
+              <span className="text-white/20"> · GST extra</span>
             </p>
           </div>
           <AddToCartButton product={product} />

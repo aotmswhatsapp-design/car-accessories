@@ -2,12 +2,15 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import type {
   AdminSummary,
+  Category,
+  Coupon,
   Enquiry,
   EnquiryStatus,
   Order,
   OrderStatus,
   Product,
   ProductStatus,
+  StoreSettings,
 } from "./types";
 import { internalApi } from "./api-origin";
 
@@ -69,4 +72,20 @@ export const getOrders = cache(async (status?: OrderStatus): Promise<Order[] | n
   const data = await getJson<{ orders: Order[] }>(`/admin/orders${query}`);
 
   return data?.orders ?? null;
+});
+
+export const getAdminCategories = cache(async (): Promise<Category[] | null> => {
+  const data = await getJson<{ categories: Category[] }>("/admin/categories");
+
+  return data?.categories ?? null;
+});
+
+export const getAdminCoupons = cache(async (): Promise<Coupon[] | null> => {
+  const data = await getJson<{ coupons: Coupon[] }>("/admin/coupons");
+
+  return data?.coupons ?? null;
+});
+
+export const getAdminSettings = cache(async (): Promise<StoreSettings | null> => {
+  return getJson<StoreSettings>("/admin/settings");
 });
