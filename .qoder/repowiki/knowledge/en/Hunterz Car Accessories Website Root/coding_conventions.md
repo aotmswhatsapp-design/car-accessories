@@ -1,0 +1,1 @@
+- PostCSS configuration is centralized at the repository root and consumed by the Next.js app rather than being duplicated per child.

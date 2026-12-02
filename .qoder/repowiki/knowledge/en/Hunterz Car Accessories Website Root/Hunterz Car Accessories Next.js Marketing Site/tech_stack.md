@@ -1,0 +1,1 @@
+Next.js 16.4.6 App Router with React 19, TypeScript, Tailwind CSS v4 (`@tailwindcss/postcss`), Turbopack (`@tailwindcss/turbopack`), ESLint 9 with `eslint-config-next/core-web-vitals` + typescript, and Google Fonts (Geist, Geist Mono, Oswald).

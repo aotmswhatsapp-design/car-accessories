@@ -1,0 +1,92 @@
+// Hunterz Car Accessories — Prisma schema
+//
+// Datasource: Supabase Postgres.
+//   DATABASE_URL  pooled (pgbouncer, port 6543) — used by the app at runtime
+//   DIRECT_URL    direct (port 5432)            — used by `prisma migrate`
+//
+// Conventions
+//   • ids are uuid strings so rows can be created client-side or backfilled
+//   • timestamps are UTC; presentation is the frontend's job
+//   • money, when it arrives in Phase 2, is Int paise — never Float
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+  CUSTOMER
+}
+
+enum AuthProvider {
+  GOOGLE
+}
+
+/// Anyone who can sign in. A CUSTOMER is a shopper; ADMIN/STAFF reach /admin.
+model User {
+  id              String     @id @default(uuid())
+  email           String     @unique
+  /// null for Google-only accounts that never set a local password
+  passwordHash    String?
+  name            String
+  avatarUrl       String?
+  phone           String?
+  role            Role       @default(CUSTOMER)
+  emailVerifiedAt DateTime?
+  isActive        Boolean    @default(true)
+  /// bumping this invalidates every outstanding JWT for the user
+  tokenVersion    Int        @default(0)
+  lastLoginAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  accounts OAuthAccount[]
+  auditLog AuditLog[]
+
+  @@index([role])
+}
+
+/// A linked external identity. `providerAccountId` is Google's stable `sub`.
+model OAuthAccount {
+  id                String       @id @default(uuid())
+  userId            String
+  provider          AuthProvider
+  providerAccountId String
+  email             String?
+  createdAt         DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+/// Store-level configuration, read by the admin panel and printed on invoices.
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Append-only trail of security-relevant actions.
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  ip        String?
+  userAgent String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+}

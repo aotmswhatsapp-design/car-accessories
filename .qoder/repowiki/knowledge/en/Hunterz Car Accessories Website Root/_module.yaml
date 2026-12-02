@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: ""
+title: Hunterz Car Accessories Website Root
+scope:
+    - docs/
+    - .gitignore
+    - postcss.config.mjs
+    - WhatsApp-Image-2026-07-12-at-17.47.05-e1784463612469.jpeg
+source_files: []
+depends_on: []
+related_to: []

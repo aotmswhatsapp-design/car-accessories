@@ -1,0 +1,6 @@
+- Each service page under `app/services/<slug>/page.tsx` declares its own `Metadata` object (title, description, keywords, OpenGraph) and an inline `<script type="application/ld+json">` block containing a `Service` schema with provider details.
+- Section components within a service folder follow a fixed naming convention — `*Hero`, `*Intro`, `*What`, `*Benefits`, `*Services` or `*Standards`, `*Process`, `*Compare`, `*Fit`, `*Care`, `*Faq`, `*Local` — and are composed in the same order across all service pages.
+- Top-level sections use pure-CSS entrance animations driven by `animate-rise` classes with staggered `animationDelay` inline styles rather than JavaScript observers.
+- Navigation links are centralized in `lib/services.ts` as a typed `ServiceLink[]` array consumed by both the navbar and the home-page Services wall to keep them in sync.
+- Images are loaded through `next/image` with `fill` + `priority` and reference static assets under `public/` (e.g. `/services/*.png`, `/hero-car.png`, `/hunterz-logo.png`).
+- Global typography variables (`--font-geist-sans`, `--font-geist-mono`, `--font-oswald`) are registered once in `app/layout.tsx` and applied on the `<html>` element.

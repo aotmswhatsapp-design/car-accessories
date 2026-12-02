@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { AccountNavDesktop, AccountNavMobile, useAccountUser } from "@/components/auth/account-nav";
 import { serviceLinks } from "@/lib/services";
 
 const links = [
@@ -48,6 +49,7 @@ export default function Navbar() {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const { user, signOut } = useAccountUser();
 
   /* settle the bar into its solid state once the page scrolls */
   useEffect(() => {
@@ -446,6 +448,8 @@ export default function Navbar() {
             +91 99598 95500
           </a>
 
+          <AccountNavDesktop user={user} onSignOut={signOut} />
+
           <a
             href="#enquiry"
             onClick={goTo("enquiry")}
@@ -650,6 +654,14 @@ export default function Navbar() {
               Call +91 99598 95500
               <span className="text-flame-400">↗</span>
             </a>
+            <AccountNavMobile
+              user={user}
+              onSignOut={() => {
+                setOpen(false);
+                void signOut();
+              }}
+              onNavigate={() => setOpen(false)}
+            />
           </div>
 
           <p className="mt-5 text-center text-[8.5px] uppercase tracking-[0.3em] text-white/25">
