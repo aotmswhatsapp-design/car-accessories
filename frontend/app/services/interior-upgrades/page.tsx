@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Enquiry from "@/components/Enquiry";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import SiteNavbar from "@/components/SiteNavbar";
 import InteriorBenefits from "@/components/interior/InteriorBenefits";
 import InteriorCare from "@/components/interior/InteriorCare";
 import InteriorCompare from "@/components/interior/InteriorCompare";
@@ -69,7 +69,7 @@ const serviceSchema = {
 export default function InteriorUpgradesPage() {
   return (
     <>
-      <Navbar />
+      <SiteNavbar currentPath="/services/interior-upgrades" />
       <main className="flex-1">
         <InteriorHero />
         <InteriorIntro />

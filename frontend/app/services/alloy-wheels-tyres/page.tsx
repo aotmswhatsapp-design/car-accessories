@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Enquiry from "@/components/Enquiry";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import SiteNavbar from "@/components/SiteNavbar";
 import WheelsBenefits from "@/components/wheels/WheelsBenefits";
 import WheelsCare from "@/components/wheels/WheelsCare";
 import WheelsCompare from "@/components/wheels/WheelsCompare";
@@ -67,7 +67,7 @@ const serviceSchema = {
 export default function AlloyWheelsTyresPage() {
   return (
     <>
-      <Navbar />
+      <SiteNavbar currentPath="/services/alloy-wheels-tyres" />
 
       <main className="flex-1">
         <WheelsHero />

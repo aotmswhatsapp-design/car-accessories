@@ -1,7 +1,14 @@
 import { Router } from "express";
 import { prisma } from "./lib/prisma";
 import { logger } from "./lib/logger";
+import { adminSummaryRouter } from "./modules/admin/summary.routes";
 import { authRouter } from "./modules/auth/auth.routes";
+import { adminEnquiriesRouter } from "./modules/enquiries/admin-enquiries.routes";
+import { enquiriesRouter } from "./modules/enquiries/enquiries.routes";
+import { adminOrdersRouter } from "./modules/orders/admin-orders.routes";
+import { ordersRouter } from "./modules/orders/orders.routes";
+import { adminProductsRouter } from "./modules/products/admin-products.routes";
+import { productsRouter } from "./modules/products/public-products.routes";
 import { uploadsRouter } from "./modules/uploads/uploads.routes";
 
 export const routes = Router();
@@ -34,8 +41,18 @@ routes.get("/health", async (_req, res) => {
 
 routes.use("/auth", authRouter);
 
+// Public: the landing-page enquiry form.
+routes.use("/enquiries", enquiriesRouter);
+
+// Public: the shop and its checkout. Prices are always read server-side.
+routes.use("/products", productsRouter);
+routes.use("/orders", ordersRouter);
+
+routes.use("/admin", adminSummaryRouter);
+routes.use("/admin/enquiries", adminEnquiriesRouter);
+routes.use("/admin/orders", adminOrdersRouter);
+routes.use("/admin/products", adminProductsRouter);
 routes.use("/admin/uploads", uploadsRouter);
 
-// Phase 2: /admin/categories, /admin/products, /admin/settings
-// Phase 3: /products, /categories      (public catalogue)
-// Phase 4: /orders, /payments/webhook
+// Phase 2: /admin/categories, /admin/settings
+// Phase 4: /payments/webhook

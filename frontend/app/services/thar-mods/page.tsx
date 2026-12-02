@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Enquiry from "@/components/Enquiry";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import SiteNavbar from "@/components/SiteNavbar";
 import TharBenefits from "@/components/thar/TharBenefits";
 import TharCare from "@/components/thar/TharCare";
 import TharCompare from "@/components/thar/TharCompare";
@@ -70,7 +70,7 @@ const serviceSchema = {
 export default function TharModsPage() {
   return (
     <>
-      <Navbar />
+      <SiteNavbar currentPath="/services/thar-mods" />
 
       <main className="flex-1">
         <TharHero />

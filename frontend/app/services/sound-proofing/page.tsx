@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Enquiry from "@/components/Enquiry";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import SiteNavbar from "@/components/SiteNavbar";
 import SoundBenefits from "@/components/sound/SoundBenefits";
 import SoundCare from "@/components/sound/SoundCare";
 import SoundCompare from "@/components/sound/SoundCompare";
@@ -70,7 +70,7 @@ const serviceSchema = {
 export default function SoundProofingPage() {
   return (
     <>
-      <Navbar />
+      <SiteNavbar currentPath="/services/sound-proofing" />
 
       <main className="flex-1">
         <SoundHero />

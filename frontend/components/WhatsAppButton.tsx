@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const WHATSAPP_NUMBER = "919959895500";
@@ -20,9 +19,11 @@ const QUICK_REPLIES = [
  * owns "Back to top", and the footer already carries its own WhatsApp link).
  * Route transitions keep the outgoing page in the document, so the sentinel is
  * resolved to whichever copy actually lays out.
+ *
+ * It is mounted by `SiteNavbar`, so it covers every public page and never the
+ * admin screens — no URL read is needed to decide that.
  */
 export default function WhatsAppButton() {
-  const pathname = usePathname();
   const [clear, setClear] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -47,7 +48,7 @@ export default function WhatsAppButton() {
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [pathname]);
+  }, []);
 
   useEffect(() => {
     if (!open) return;

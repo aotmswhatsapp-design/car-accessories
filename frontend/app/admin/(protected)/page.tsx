@@ -1,63 +1,83 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Notice, PageHeader } from "@/components/admin/panel";
+import { getAdminSummary, getEnquiries, getOrders } from "@/lib/admin-api";
+import { formatPaise, formatStoreTime } from "@/lib/format";
+import type { EnquiryStatus, OrderStatus } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Overview | Hunterz Admin",
   robots: { index: false, follow: false },
 };
 
-const stats = [
-  { label: "Active products", value: "—", note: "Catalogue arrives next" },
-  { label: "Orders today", value: "—", note: "Checkout arrives after catalogue" },
-  { label: "Pending payments", value: "—", note: "Needs Razorpay keys" },
-  { label: "Low stock", value: "—", note: "Tracked per product" },
-];
+const ENQUIRY_TONE: Record<EnquiryStatus, string> = {
+  NEW: "border-flame-500/40 bg-flame-500/10 text-flame-200",
+  CONTACTED: "border-sky-400/35 bg-sky-400/10 text-sky-200",
+  QUOTED: "border-amber-400/35 bg-amber-400/10 text-amber-200",
+  WON: "border-emerald-400/35 bg-emerald-400/10 text-emerald-200",
+  LOST: "border-white/15 bg-white/[0.04] text-white/40",
+};
+
+const ORDER_TONE: Record<OrderStatus, string> = {
+  NEW: "border-flame-500/40 bg-flame-500/10 text-flame-200",
+  CONFIRMED: "border-sky-400/35 bg-sky-400/10 text-sky-200",
+  READY: "border-amber-400/35 bg-amber-400/10 text-amber-200",
+  COMPLETED: "border-emerald-400/35 bg-emerald-400/10 text-emerald-200",
+  CANCELLED: "border-red-400/30 bg-red-400/10 text-red-200",
+};
 
 const live = [
-  "Staff sign-in with a first-party session cookie",
-  "Google sign-in and email + password on one account model",
-  "Role checks: ADMIN, STAFF and CUSTOMER",
-  "Image upload to Supabase Storage, optimised to WebP on the way in",
-  "Requests rate-limited, origin-checked and written to an audit log",
+  "Website enquiries land here the moment the form is sent",
+  "The storefront cart checks out into a real booking",
+  "Bookings queue with items, totals and one-tap call or WhatsApp",
+  "Move each enquiry and each booking through its stages",
+  "Add products with price, fitting charge and up to 8 photos",
+  "Staff sign-in, role checks and an audit trail on every change",
 ];
 
 const next = [
-  "Categories and products with price + fitting charge",
-  "Product photos with reorder and pick-a-primary",
-  "Public shop, cart and checkout",
-  "Razorpay payment and order management",
+  "Edit an existing product and reorder its photos",
+  "Choose which products sit in the landing-page shop strip",
+  "Razorpay online payment on a booking",
+  "Stock countdown as bookings are confirmed",
 ];
 
 export default function AdminOverviewPage() {
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <span className="text-[9px] font-semibold uppercase tracking-[0.32em] text-flame-400">
-          Control panel
-        </span>
-        <h1 className="font-display text-[clamp(1.8rem,3vw,2.4rem)] font-medium uppercase leading-none tracking-[0.01em]">
-          Overview
-        </h1>
-        <p className="max-w-xl text-[13px] leading-relaxed text-muted-foreground">
-          You are signed in. The panel below is the foundation everything else attaches to — the
-          catalogue, orders and payments plug into this same authenticated shell.
-        </p>
-      </header>
-
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-xl border border-border bg-ink-900/50 p-4 transition-colors hover:border-flame-500/25"
-          >
-            <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/35">
-              {stat.label}
-            </p>
-            <p className="mt-3 font-display text-3xl leading-none text-white/85">{stat.value}</p>
-            <p className="mt-2 text-[10px] leading-relaxed text-white/25">{stat.note}</p>
+      <PageHeader
+        eyebrow="Control panel"
+        title="Overview"
+        description="What came in, what sold and what is on the shelf. Website enquiries and storefront bookings land here the moment they are sent."
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/admin/products"
+              className="rounded-full bg-flame-500 px-4 py-2 font-display text-[9.5px] font-semibold uppercase tracking-[0.16em] text-ink-950 transition-colors hover:bg-flame-400"
+            >
+              Add a product
+            </Link>
+            <Link
+              href="/admin/orders"
+              className="rounded-full border border-white/12 px-4 py-2 font-display text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/60 transition-colors hover:border-flame-500/45 hover:text-flame-200"
+            >
+              Bookings
+            </Link>
+            <Link
+              href="/admin/enquiries"
+              className="rounded-full border border-white/12 px-4 py-2 font-display text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/60 transition-colors hover:border-flame-500/45 hover:text-flame-200"
+            >
+              Open inbox
+            </Link>
           </div>
-        ))}
-      </div>
+        }
+      />
+
+      <Suspense fallback={<OverviewSkeleton />}>
+        <Live />
+      </Suspense>
 
       <div className="grid gap-3 lg:grid-cols-2">
         <section className="rounded-xl border border-border bg-ink-900/40 p-5">
@@ -66,7 +86,10 @@ export default function AdminOverviewPage() {
           </h2>
           <ul className="mt-4 space-y-3">
             {live.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-[12.5px] leading-relaxed text-white/65">
+              <li
+                key={item}
+                className="flex items-start gap-2.5 text-[12.5px] leading-relaxed text-white/65"
+              >
                 <span
                   aria-hidden
                   className="mt-1.5 grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border border-emerald-400/50 bg-emerald-500/15 text-[8px] text-emerald-300"
@@ -85,7 +108,10 @@ export default function AdminOverviewPage() {
           </h2>
           <ul className="mt-4 space-y-3">
             {next.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-[12.5px] leading-relaxed text-white/45">
+              <li
+                key={item}
+                className="flex items-start gap-2.5 text-[12.5px] leading-relaxed text-white/45"
+              >
                 <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-white/25" />
                 {item}
               </li>
@@ -93,28 +119,215 @@ export default function AdminOverviewPage() {
           </ul>
         </section>
       </div>
+    </div>
+  );
+}
 
-      <section className="rounded-xl border border-flame-500/20 bg-flame-500/[0.04] p-5">
-        <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-flame-300">
-          First run
-        </h2>
-        <p className="mt-3 max-w-2xl text-[12.5px] leading-relaxed text-white/60">
-          The admin account comes from the seed, not from a sign-up form: run{" "}
-          <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-flame-200">
-            npm run db:seed
-          </code>{" "}
-          in <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-flame-200">backend/</code>{" "}
-          and sign in with the <code className="font-mono text-[11px] text-white/50">SEED_ADMIN_EMAIL</code>{" "}
-          and <code className="font-mono text-[11px] text-white/50">SEED_ADMIN_PASSWORD</code> from your{" "}
-          <code className="font-mono text-[11px] text-white/50">.env</code>.
-        </p>
-        <Link
-          href="/"
-          className="mt-4 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-flame-300 transition-colors hover:text-flame-200"
-        >
-          Open the storefront <span aria-hidden>↗</span>
-        </Link>
-      </section>
+async function Live() {
+  const [summary, enquiries, orders] = await Promise.all([
+    getAdminSummary(),
+    getEnquiries(),
+    getOrders(),
+  ]);
+
+  if (!summary) {
+    return (
+      <Notice>
+        The API did not answer. Check that the backend is running on port 4000, then reload this
+        page.
+      </Notice>
+    );
+  }
+
+  const tiles: {
+    label: string;
+    value: number | string;
+    note: string;
+    href: string;
+    highlight: boolean;
+  }[] = [
+    {
+      label: "New bookings",
+      value: summary.orders.new,
+      note: summary.orders.new > 0 ? "Waiting on a call" : "Nothing to confirm",
+      href: "/admin/orders?status=NEW",
+      highlight: summary.orders.new > 0,
+    },
+    {
+      label: "New enquiries",
+      value: summary.enquiries.new,
+      note: summary.enquiries.new > 0 ? "Not contacted yet" : "Inbox is clear",
+      href: "/admin/enquiries?status=NEW",
+      highlight: summary.enquiries.new > 0,
+    },
+    {
+      label: "Booked value",
+      value: formatPaise(summary.orders.value),
+      note: `${summary.orders.total} booking${summary.orders.total === 1 ? "" : "s"} all-time`,
+      href: "/admin/orders",
+      highlight: false,
+    },
+    {
+      label: "Published products",
+      value: summary.products.published,
+      note: `${summary.products.draft} draft${summary.products.draft === 1 ? "" : "s"} hidden`,
+      href: "/admin/products",
+      highlight: false,
+    },
+  ];
+
+  const recentEnquiries = (enquiries ?? []).slice(0, 4);
+  const recentOrders = (orders ?? []).slice(0, 4);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {tiles.map((tile) => (
+          <Link
+            key={tile.label}
+            href={tile.href}
+            className={cn(
+              "group rounded-xl border bg-ink-900/50 p-4 transition-colors duration-200",
+              tile.highlight
+                ? "border-flame-500/35 hover:border-flame-500/60"
+                : "border-border hover:border-flame-500/25",
+            )}
+          >
+            <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/35">
+              {tile.label}
+            </p>
+            <p
+              className={cn(
+                "mt-3 font-display leading-none",
+                typeof tile.value === "string" ? "text-[22px]" : "text-3xl",
+                tile.highlight ? "text-flame-300" : "text-white/85",
+              )}
+            >
+              {tile.value}
+            </p>
+            <p className="mt-2 text-[10px] leading-relaxed text-white/25">{tile.note}</p>
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-2">
+        <section className="flex flex-col rounded-xl border border-border bg-ink-900/40 p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/45">
+              Latest enquiries
+            </h2>
+            <Link
+              href="/admin/enquiries"
+              className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-flame-300/80 transition-colors hover:text-flame-200"
+            >
+              View all ↗
+            </Link>
+          </div>
+
+          {recentEnquiries.length === 0 ? (
+            <p className="mt-4 text-[12px] leading-relaxed text-white/35">
+              Nothing yet. As soon as someone sends the enquiry form on the website it appears
+              here.
+            </p>
+          ) : (
+            <ul className="mt-3 divide-y divide-white/[0.06]">
+              {recentEnquiries.map((enquiry) => (
+                <li key={enquiry.id} className="flex items-start justify-between gap-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-[12.5px] text-white/80">{enquiry.name}</p>
+                    <p className="truncate text-[10.5px] text-white/35">
+                      {enquiry.service} · {formatStoreTime(enquiry.createdAt)}
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full border px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.12em]",
+                      ENQUIRY_TONE[enquiry.status],
+                    )}
+                  >
+                    {enquiry.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="flex flex-col rounded-xl border border-border bg-ink-900/40 p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/45">
+              Latest bookings
+            </h2>
+            <Link
+              href="/admin/orders"
+              className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-flame-300/80 transition-colors hover:text-flame-200"
+            >
+              View all ↗
+            </Link>
+          </div>
+
+          {recentOrders.length === 0 ? (
+            <p className="mt-4 text-[12px] leading-relaxed text-white/35">
+              Nothing yet. A cart checked out from the shop lands here with its items, total and
+              contact number.
+            </p>
+          ) : (
+            <ul className="mt-3 divide-y divide-white/[0.06]">
+              {recentOrders.map((order) => {
+                const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
+
+                return (
+                  <li key={order.id} className="flex items-start justify-between gap-3 py-2.5">
+                    <div className="min-w-0">
+                      <p className="truncate text-[12.5px] text-white/80">
+                        <span className="mr-1.5 font-display text-[10px] tracking-[0.1em] text-flame-300/85">
+                          {order.code}
+                        </span>
+                        {order.name}
+                      </p>
+                      <p className="truncate text-[10.5px] text-white/35">
+                        {formatPaise(order.total)} · {itemCount} item{itemCount === 1 ? "" : "s"} ·{" "}
+                        {formatStoreTime(order.createdAt)}
+                      </p>
+                    </div>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full border px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.12em]",
+                        ORDER_TONE[order.status],
+                      )}
+                    >
+                      {order.status}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function OverviewSkeleton() {
+  return (
+    <div className="flex flex-col gap-4" aria-hidden>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((tile) => (
+          <div
+            key={tile}
+            className="h-[104px] animate-pulse rounded-xl border border-border bg-ink-900/40"
+          />
+        ))}
+      </div>
+      <div className="grid gap-3 lg:grid-cols-2">
+        {[0, 1].map((panel) => (
+          <div
+            key={panel}
+            className="h-[188px] animate-pulse rounded-xl border border-border bg-ink-900/40"
+          />
+        ))}
+      </div>
     </div>
   );
 }

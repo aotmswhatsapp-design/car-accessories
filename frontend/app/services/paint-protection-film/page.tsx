@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import Enquiry from "@/components/Enquiry";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import SiteNavbar from "@/components/SiteNavbar";
 import PpfCompare from "@/components/ppf/PpfCompare";
 import PpfCoverage from "@/components/ppf/PpfCoverage";
 import PpfFaq from "@/components/ppf/PpfFaq";
@@ -59,7 +59,7 @@ const serviceSchema = {
 export default function PaintProtectionFilmPage() {
   return (
     <>
-      <Navbar />
+      <SiteNavbar currentPath="/services/paint-protection-film" />
       <main className="flex-1">
         <PpfHero />
         <PpfWhy />

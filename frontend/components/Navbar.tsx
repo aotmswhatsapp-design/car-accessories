@@ -2,10 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { AccountNavDesktop, AccountNavMobile, useAccountUser } from "@/components/auth/account-nav";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { serviceLinks } from "@/lib/services";
+import { CartButton } from "@/components/shop/cart-button";
 
 const links = [
   { id: "brands", label: "Brands" },
@@ -38,9 +37,28 @@ function findSection(id: string) {
  * section in view lights up; "Services" opens a dropdown of the eight service
  * pages and stays marked while one of them is open. The mobile panel carries
  * the same list as an inline accordion. The panel locks body scroll.
+ *
+ * The two account nodes are supplied by `SiteNavbar`, which resolves the
+ * session on the server — this component only owns the chrome and its
+ * scroll/menu behaviour.
+ *
+ * `currentPath` is handed in by the page rather than read with `usePathname`:
+ * a URL read blocks prerendering under Cache Components, which left the bar
+ * stuck on its prerendered shell. With the route passed as a prop the active
+ * link is already correct in the static HTML and the whole site stays cached.
  */
-export default function Navbar() {
-  const pathname = usePathname();
+type NavbarProps = {
+  accountDesktop: ReactNode;
+  accountMobile: ReactNode;
+  currentPath?: string;
+};
+
+export default function Navbar({
+  accountDesktop,
+  accountMobile,
+  currentPath,
+}: NavbarProps) {
+  const pathname = currentPath ?? null;
   const headerRef = useRef<HTMLElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -49,7 +67,6 @@ export default function Navbar() {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const { user, signOut } = useAccountUser();
 
   /* settle the bar into its solid state once the page scrolls */
   useEffect(() => {
@@ -178,7 +195,8 @@ export default function Navbar() {
     };
   }, [servicesOpen]);
 
-  /* a finished route change closes every menu and starts the new page at its top */
+  /* a new page starts with every menu closed and, unless a hash link owns the
+     landing spot, scrolled to the top */
   useEffect(() => {
     if (!pathname) return;
     const timer = setTimeout(() => {
@@ -201,6 +219,7 @@ export default function Navbar() {
 
   const solid = scrolled || open;
   const onServiceRoute = pathname?.startsWith("/services/") ?? false;
+  const shopActive = pathname?.startsWith("/shop") ?? false;
   const inView = pathname === "/" ? activeId : null;
   const servicesActive = onServiceRoute || inView === "services" || servicesOpen;
 
@@ -433,6 +452,15 @@ export default function Navbar() {
               </Link>
             ),
           )}
+
+          <Link
+            href="/shop"
+            aria-current={shopActive ? "page" : undefined}
+            className={linkClass(shopActive)}
+          >
+            Shop
+            <span aria-hidden className={underlineClass(shopActive)} />
+          </Link>
         </nav>
 
         {/* ── Actions ───────────────────────────────────────────── */}
@@ -448,7 +476,9 @@ export default function Navbar() {
             +91 99598 95500
           </a>
 
-          <AccountNavDesktop user={user} onSignOut={signOut} />
+          {accountDesktop}
+
+          <CartButton active={pathname === "/cart"} />
 
           <a
             href="#enquiry"
@@ -626,6 +656,29 @@ export default function Navbar() {
             ),
           )}
 
+          <Link
+            href="/shop"
+            onClick={() => setOpen(false)}
+            aria-current={shopActive ? "page" : undefined}
+            className={`group flex items-center justify-between border-b border-white/[0.07] py-4 transition-colors duration-300 hover:text-white ${
+              shopActive ? "text-white" : "text-white/80"
+            }`}
+          >
+            <span className="flex items-baseline gap-4">
+              <span
+                className={`font-display text-[9px] tracking-[0.2em] ${
+                  shopActive ? "text-flame-400" : "text-white/25"
+                }`}
+              >
+                07
+              </span>
+              <span className="font-display text-[19px] uppercase tracking-[0.08em]">Shop</span>
+            </span>
+            <span className="text-white/25 transition-transform duration-300 group-hover:translate-x-1">
+              →
+            </span>
+          </Link>
+
           <div className="mt-6 space-y-2.5 border-t border-white/[0.07] pt-5">
             <a
               href="mailto:hunterzvijaywada@gmail.com"
@@ -654,14 +707,9 @@ export default function Navbar() {
               Call +91 99598 95500
               <span className="text-flame-400">↗</span>
             </a>
-            <AccountNavMobile
-              user={user}
-              onSignOut={() => {
-                setOpen(false);
-                void signOut();
-              }}
-              onNavigate={() => setOpen(false)}
-            />
+            <div className="contents" onClick={() => setOpen(false)}>
+              {accountMobile}
+            </div>
           </div>
 
           <p className="mt-5 text-center text-[8.5px] uppercase tracking-[0.3em] text-white/25">

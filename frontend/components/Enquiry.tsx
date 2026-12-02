@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { apiFetch } from "@/lib/api";
 import { useReveal } from "@/components/useReveal";
 
 const WHATSAPP_NUMBER = "919959895500";
@@ -81,8 +82,10 @@ type EnquiryProps = {
 
 /**
  * Enquiry section — the `#enquiry` target used by every CTA on the page.
- * The form has no backend: on submit it composes a prefilled message and
- * hands the conversation to WhatsApp.
+ *
+ * Submitting records the lead through the API first; the admin dashboard is the
+ * source of truth. WhatsApp and a phone call are then offered as optional
+ * shortcuts on the confirmation, so a blocked popup can never cost a lead.
  */
 export default function Enquiry({ defaultService = "" }: EnquiryProps) {
   const { ref, reveal: revealed } = useReveal<HTMLElement>(0.1);
@@ -99,24 +102,58 @@ export default function Enquiry({ defaultService = "" }: EnquiryProps) {
     (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
       setForm((prev) => ({ ...prev, [key]: event.target.value }));
 
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+
+  /**
+   * The chat text is only used if the visitor asks for WhatsApp afterwards, so
+   * it is built at click time. Nothing is sent automatically.
+   */
+  const whatsappHref = () => {
     const message = [
       "New enquiry — Hunterz Car Accessories",
       "",
       `Name: ${form.name}`,
       `Phone: ${form.phone}`,
       `Vehicle: ${form.vehicle || "—"}`,
-      `Service: ${form.service || "—"}`,
+      `Service: ${form.service || "General enquiry"}`,
       `Requirement: ${form.requirement || "—"}`,
     ].join("\n");
 
-    window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   };
+
+  const resetForm = () => {
+    setForm({ name: "", phone: "", vehicle: "", service: defaultService, requirement: "" });
+    setSaveState("idle");
+  };
+
+  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (saveState === "saving") return;
+
+    // The select is optional on purpose: refusing a lead because the visitor
+    // skipped one dropdown costs more than a vague service name.
+    const service = form.service || "General enquiry";
+
+    // Empty fields are omitted rather than sent as "": the API validates an
+    // optional email only when it is actually present.
+    const payload = {
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      service,
+      ...(form.vehicle.trim() ? { vehicle: form.vehicle.trim() } : {}),
+      ...(form.requirement.trim() ? { requirement: form.requirement.trim() } : {}),
+      source: window.location.pathname,
+    };
+
+    setSaveState("saving");
+
+    apiFetch("/enquiries", { method: "POST", body: JSON.stringify(payload) })
+      .then(() => setSaveState("saved"))
+      .catch(() => setSaveState("failed"));
+  };
+
+  const firstName = form.name.trim().split(/\s+/)[0] ?? "";
 
   const reveal = (delay: number, extra = "") => ({
     className: `${extra} ${revealed ? "animate-rise" : "opacity-0"}`,
@@ -232,6 +269,83 @@ export default function Enquiry({ defaultService = "" }: EnquiryProps) {
                 <span className="block text-flame-500">Your Car Needs.</span>
               </h3>
 
+              {saveState === "saved" ? (
+                <div className="relative mt-7">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      aria-hidden
+                      className="grid h-5 w-5 place-items-center rounded-full border border-emerald-400/50 bg-emerald-500/15 text-[10px] text-emerald-300"
+                    >
+                      ✓
+                    </span>
+                    <p className="text-[8px] font-semibold uppercase tracking-[0.3em] text-emerald-300/90">
+                      Enquiry received
+                    </p>
+                  </div>
+
+                  <h4 className="font-display mt-4 text-[clamp(1.35rem,2.4vw,1.75rem)] font-medium uppercase leading-[0.95] tracking-[0.01em]">
+                    <span className="block text-white">
+                      {firstName ? `Thanks, ${firstName}.` : "Thank you."}
+                    </span>
+                    <span className="block text-flame-500">We&apos;ll Call You.</span>
+                  </h4>
+
+                  <p className="mt-4 text-[12px] leading-relaxed text-white/50">
+                    Your enquiry is on the Hunterz desk — we ring back on{" "}
+                    <span className="text-white/80">{form.phone.trim()}</span> during store
+                    hours. Nothing else is needed from you.
+                  </p>
+
+                  <div className="mt-6 border-t border-white/10 pt-5">
+                    <p className="text-[8px] font-semibold uppercase tracking-[0.26em] text-white/30">
+                      Optional — talk to us now
+                    </p>
+
+                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      <a
+                        href={whatsappHref()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-center justify-between gap-3 rounded-full border border-[#25D366]/35 bg-[#25D366]/10 px-4 py-3 text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#8ff0b7] transition-colors duration-300 hover:border-[#25D366]/60 hover:bg-[#25D366]/20"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Icon name="whatsapp" /> WhatsApp
+                        </span>
+                        <span
+                          aria-hidden
+                          className="text-[11px] transition-transform duration-300 group-hover:translate-x-0.5"
+                        >
+                          ↗
+                        </span>
+                      </a>
+
+                      <a
+                        href="tel:+919959895500"
+                        className="group inline-flex items-center justify-between gap-3 rounded-full border border-white/12 px-4 py-3 text-[10.5px] font-medium uppercase tracking-[0.14em] text-white/65 transition-colors duration-300 hover:border-flame-500/45 hover:text-flame-200"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Icon name="phone" /> Call The Store
+                        </span>
+                        <span aria-hidden className="text-[11px]">
+                          ↗
+                        </span>
+                      </a>
+                    </div>
+
+                    <p className="mt-3 text-[9.5px] leading-relaxed text-white/25">
+                      Skip both if you like — the team already has your enquiry.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="mt-5 font-display text-[9.5px] font-medium uppercase tracking-[0.2em] text-white/40 transition-colors duration-300 hover:text-flame-300"
+                  >
+                    ← Send another enquiry
+                  </button>
+                </div>
+              ) : (
               <form onSubmit={onSubmit} className="relative mt-7 space-y-5">
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
@@ -316,7 +430,8 @@ export default function Enquiry({ defaultService = "" }: EnquiryProps) {
 
                 <div>
                   <label htmlFor="enq-requirement" className={labelClass}>
-                    Tell Us About Your Requirement
+                    Tell Us About Your Requirement{" "}
+                    <span className="normal-case tracking-normal text-white/20">(optional)</span>
                   </label>
                   <textarea
                     id="enq-requirement"
@@ -331,14 +446,15 @@ export default function Enquiry({ defaultService = "" }: EnquiryProps) {
 
                 <button
                   type="submit"
-                  className="group relative flex w-full items-center justify-between overflow-hidden bg-flame-500 px-5 py-3.5 text-left transition-colors duration-300 hover:bg-flame-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flame-300"
+                  disabled={saveState === "saving"}
+                  className="group relative flex w-full items-center justify-between overflow-hidden bg-flame-500 px-5 py-3.5 text-left transition-colors duration-300 hover:bg-flame-400 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flame-300"
                 >
                   <span
                     aria-hidden
                     className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full"
                   />
                   <span className="relative font-display text-[12px] font-medium uppercase tracking-[0.16em] text-ink-950">
-                    Send Enquiry
+                    {saveState === "saving" ? "Sending Enquiry…" : "Send Enquiry"}
                   </span>
                   <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-ink-950/15 text-ink-950 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
                     <svg viewBox="0 0 20 20" aria-hidden className="h-3.5 w-3.5">
@@ -354,10 +470,18 @@ export default function Enquiry({ defaultService = "" }: EnquiryProps) {
                   </span>
                 </button>
 
-                <p className="text-center text-[9px] leading-relaxed text-white/25">
-                  Your enquiry will be sent directly to the Hunterz team via WhatsApp.
+                <p
+                  aria-live="polite"
+                  className="text-center text-[9px] leading-relaxed text-white/25"
+                >
+                  {saveState === "failed"
+                    ? "We couldn't send that just now. Try again — or reach us on WhatsApp or by phone."
+                    : saveState === "saving"
+                      ? "Sending your enquiry to the Hunterz desk…"
+                      : "Goes straight to the Hunterz desk. Only your name and number are required."}
                 </p>
               </form>
+              )}
             </div>
           </div>
         </div>

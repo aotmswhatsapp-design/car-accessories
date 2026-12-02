@@ -37,29 +37,11 @@ export class ApiRequestError extends Error {
  */
 export const API_BASE = "/api/v1";
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const headers = new Headers(init.headers);
-
-  if (init.body && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-
-  let response: Response;
-
-  try {
-    response = await fetch(`${API_BASE}${path}`, {
-      ...init,
-      headers,
-      credentials: "include",
-    });
-  } catch {
-    throw new ApiRequestError(
-      0,
-      "NETWORK_ERROR",
-      "Can't reach the API. Make sure the backend is running on port 4000.",
-    );
-  }
-
+/**
+ * One response reading path for every call: 204, JSON parse, and the shared
+ * error envelope all behave identically for JSON and multipart requests.
+ */
+async function unwrap<T>(response: Response): Promise<T> {
   if (response.status === 204) {
     return undefined as T;
   }
@@ -85,6 +67,72 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   }
 
   return payload as T;
+}
+
+function networkError(): ApiRequestError {
+  return new ApiRequestError(
+    0,
+    "NETWORK_ERROR",
+    "Can't reach the API. Make sure the backend is running on port 4000.",
+  );
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+
+  if (init.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+      credentials: "include",
+    });
+  } catch {
+    throw networkError();
+  }
+
+  return unwrap<T>(response);
+}
+
+/** What `POST /admin/uploads` returns for each stored file. */
+export type UploadedImage = {
+  path: string;
+  url: string;
+  thumbPath: string;
+  thumbUrl: string;
+  width: number;
+  height: number;
+  bytes: number;
+};
+
+/**
+ * Multipart upload: `FormData` sets its own boundary, so no Content-Type is
+ * written by hand here.
+ */
+export async function apiUpload(files: File[], folder = "products"): Promise<UploadedImage[]> {
+  const body = new FormData();
+  for (const file of files) body.append("files", file);
+
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_BASE}/admin/uploads?folder=${encodeURIComponent(folder)}`, {
+      method: "POST",
+      body,
+      credentials: "include",
+    });
+  } catch {
+    throw networkError();
+  }
+
+  const data = await unwrap<{ images: UploadedImage[] }>(response);
+
+  return data.images;
 }
 
 /** Only same-site absolute paths are acceptable post-login destinations. */

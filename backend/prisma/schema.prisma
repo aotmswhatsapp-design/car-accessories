@@ -7,7 +7,7 @@
 // Conventions
 //   • ids are uuid strings so rows can be created client-side or backfilled
 //   • timestamps are UTC; presentation is the frontend's job
-//   • money, when it arrives in Phase 2, is Int paise — never Float
+//   • money is Int paise — never Float
 
 generator client {
   provider = "prisma-client-js"
@@ -49,6 +49,9 @@ model User {
 
   accounts OAuthAccount[]
   auditLog AuditLog[]
+  products Product[]      @relation("ProductAuthor")
+  enquiries Enquiry[]     @relation("EnquiryHandler")
+  orders   Order[]        @relation("OrderHandler")
 
   @@index([role])
 }
@@ -89,4 +92,126 @@ model AuditLog {
 
   @@index([userId, createdAt])
   @@index([action, createdAt])
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+/// A sellable accessory. `price` and `fittingCharge` are paise so no rounding
+/// error can ever reach a payment gateway.
+model Product {
+  id            String        @id @default(uuid())
+  slug          String        @unique
+  name          String
+  summary       String?
+  description   String?
+  category      String?
+  price         Int
+  fittingCharge Int           @default(0)
+  stock         Int           @default(0)
+  /// Public Supabase URLs; the first entry is the cover image.
+  images        String[]      @default([])
+  status        ProductStatus @default(DRAFT)
+  /// Shown in the landing-page shop strip before the rest of the catalogue.
+  featured      Boolean       @default(false)
+  createdById   String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  createdBy  User?       @relation("ProductAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  orderItems OrderItem[]
+
+  @@index([status, createdAt])
+  @@index([category])
+  @@index([featured])
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+/// One booking placed from the storefront cart. Prices are copied from the
+/// product rows at the moment of booking, so a later edit cannot rewrite what
+/// the customer was quoted.
+model Order {
+  id          String      @id @default(uuid())
+  /// Reference the customer sees and quotes on the phone, e.g. `HZ-7K3M9`.
+  code        String      @unique
+  name        String
+  phone       String
+  email       String?
+  vehicle     String?
+  notes       String?
+  subtotal    Int
+  fitting     Int
+  total       Int
+  status      OrderStatus @default(NEW)
+  handledById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  handledBy User?       @relation("OrderHandler", fields: [handledById], references: [id], onDelete: SetNull)
+  items     OrderItem[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id            String  @id @default(uuid())
+  orderId       String
+  /// Kept when the product row is later removed; the snapshot below is what the
+  /// booking is actually made of.
+  productId     String?
+  name          String
+  image         String?
+  price         Int
+  fittingCharge Int     @default(0)
+  quantity      Int
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  QUOTED
+  WON
+  LOST
+}
+
+/// One submission of the landing-page enquiry form. Nobody is required to have
+/// an account, so contact details are copied onto the row rather than joined.
+model Enquiry {
+  id          String        @id @default(uuid())
+  name        String
+  phone       String
+  email       String?
+  vehicle     String?
+  service     String
+  requirement String?
+  /// Route the visitor submitted from, e.g. `/services/ceramic-coating`.
+  source      String?
+  status      EnquiryStatus @default(NEW)
+  notes       String?
+  handledById String?
+  contactedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  handledBy User? @relation("EnquiryHandler", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([createdAt])
 }

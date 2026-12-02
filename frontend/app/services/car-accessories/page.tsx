@@ -13,7 +13,7 @@ import AccessoriesStandards from "@/components/accessories/AccessoriesStandards"
 import AccessoriesWhat from "@/components/accessories/AccessoriesWhat";
 import Enquiry from "@/components/Enquiry";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import SiteNavbar from "@/components/SiteNavbar";
 
 export const metadata: Metadata = {
   title: "Car Accessories in Vijayawada | Hunterz Car Accessories",
@@ -68,7 +68,7 @@ const serviceSchema = {
 export default function CarAccessoriesPage() {
   return (
     <>
-      <Navbar />
+      <SiteNavbar currentPath="/services/car-accessories" />
       <main className="flex-1">
         <AccessoriesHero />
         <AccessoriesIntro />

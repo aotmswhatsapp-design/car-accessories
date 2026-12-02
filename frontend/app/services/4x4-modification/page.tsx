@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Enquiry from "@/components/Enquiry";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import SiteNavbar from "@/components/SiteNavbar";
 import OffroadBenefits from "@/components/offroad/OffroadBenefits";
 import OffroadCare from "@/components/offroad/OffroadCare";
 import OffroadCompare from "@/components/offroad/OffroadCompare";
@@ -68,7 +68,7 @@ const serviceSchema = {
 export default function FourByFourModificationPage() {
   return (
     <>
-      <Navbar />
+      <SiteNavbar currentPath="/services/4x4-modification" />
       <main className="flex-1">
         <OffroadHero />
         <OffroadIntro />

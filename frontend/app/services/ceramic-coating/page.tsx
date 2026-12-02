@@ -13,7 +13,7 @@ import CeramicProcess from "@/components/ceramic/CeramicProcess";
 import CeramicWhat from "@/components/ceramic/CeramicWhat";
 import Enquiry from "@/components/Enquiry";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import SiteNavbar from "@/components/SiteNavbar";
 
 export const metadata: Metadata = {
   title: "Ceramic Coating in Vijayawada | Hunterz Car Accessories",
@@ -67,7 +67,7 @@ const serviceSchema = {
 export default function CeramicCoatingPage() {
   return (
     <>
-      <Navbar />
+      <SiteNavbar currentPath="/services/ceramic-coating" />
 
       <main className="flex-1">
         <CeramicHero />
