@@ -28,22 +28,6 @@ const ORDER_TONE: Record<OrderStatus, string> = {
   CANCELLED: "border-red-400/30 bg-red-400/10 text-red-200",
 };
 
-const live = [
-  "Website enquiries land here the moment the form is sent",
-  "The storefront cart checks out into a real booking",
-  "Bookings queue with items, totals and one-tap call or WhatsApp",
-  "Move each enquiry and each booking through its stages",
-  "Add products with price, fitting charge and up to 8 photos",
-  "Staff sign-in, role checks and an audit trail on every change",
-];
-
-const next = [
-  "Edit an existing product and reorder its photos",
-  "Choose which products sit in the landing-page shop strip",
-  "Razorpay online payment on a booking",
-  "Stock countdown as bookings are confirmed",
-];
-
 export default function AdminOverviewPage() {
   return (
     <div className="flex flex-col gap-8">
@@ -78,47 +62,6 @@ export default function AdminOverviewPage() {
       <Suspense fallback={<OverviewSkeleton />}>
         <Live />
       </Suspense>
-
-      <div className="grid gap-3 lg:grid-cols-2">
-        <section className="rounded-xl border border-border bg-ink-900/40 p-5">
-          <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-emerald-300/80">
-            Working now
-          </h2>
-          <ul className="mt-4 space-y-3">
-            {live.map((item) => (
-              <li
-                key={item}
-                className="flex items-start gap-2.5 text-[12.5px] leading-relaxed text-white/65"
-              >
-                <span
-                  aria-hidden
-                  className="mt-1.5 grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border border-emerald-400/50 bg-emerald-500/15 text-[8px] text-emerald-300"
-                >
-                  ✓
-                </span>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="rounded-xl border border-border bg-ink-900/40 p-5">
-          <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-flame-400/80">
-            Next up
-          </h2>
-          <ul className="mt-4 space-y-3">
-            {next.map((item) => (
-              <li
-                key={item}
-                className="flex items-start gap-2.5 text-[12.5px] leading-relaxed text-white/45"
-              >
-                <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-white/25" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
     </div>
   );
 }

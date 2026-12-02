@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiRequestError, apiFetch } from "@/lib/api";
 import { useCart } from "@/lib/cart";
 import { formatPaise } from "@/lib/format";
-import type { Order } from "@/lib/types";
+import type { Order, PublicUser } from "@/lib/types";
 
 const field =
   "w-full border border-white/10 bg-white/[0.02] px-3.5 py-3 text-[16px] text-white placeholder:text-white/25 outline-none transition-colors duration-300 focus:border-flame-500/60 focus:bg-white/[0.04] sm:text-[12.5px]";
@@ -26,19 +26,30 @@ type AppliedCoupon = {
 };
 
 /**
- * Cart + booking form. The cart lives in localStorage; the order itself is
- * written by the API, which re-reads every price. On success the cart is
- * cleared and the customer lands on `/booking/<code>`, which they can reopen
- * later from the same link.
+ * Cart + booking form. The cart lives in localStorage and stays open to anyone;
+ * placing the order needs an account, which is what files the booking under
+ * "My orders" and tells the shop who to call. The order itself is written by
+ * the API, which re-reads every price. On success the cart is cleared and the
+ * customer lands on `/booking/<code>`.
  */
-export function CartView() {
+export function CartView({ viewer }: { viewer: PublicUser | null }) {
   const router = useRouter();
   const { items, count, subtotal, fitting, total, setQuantity, remove, clear } = useCart();
 
-  const [form, setForm] = useState(EMPTY_FORM);
+  // A signed-in shopper should not retype what the account already knows.
+  const [form, setForm] = useState(() => ({
+    ...EMPTY_FORM,
+    name: viewer?.name ?? "",
+    phone: viewer?.phone ?? "",
+    email: viewer?.email ?? "",
+  }));
+  /** Set when the API refuses the booking: the session ended mid-checkout. */
+  const [needsAuth, setNeedsAuth] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  /** Names of the lines the catalogue dropped; shown, never dropped silently. */
+  const [removed, setRemoved] = useState<string[]>([]);
 
   const [taxRate, setTaxRate] = useState(0);
   const [couponInput, setCouponInput] = useState("");
@@ -63,6 +74,45 @@ export function CartView() {
       alive = false;
     };
   }, []);
+
+  /**
+   * The cart is a copy in localStorage, so a product the shop deletes (or
+   * unpublishes) stays in it until it is compared with the live table. Runs
+   * whenever the line-up changes; an API failure leaves the cart untouched
+   * because checkout re-checks every id before it writes the booking.
+   */
+  const checkedRef = useRef("");
+
+  useEffect(() => {
+    const lineUp = items.map((item) => item.productId).join(",");
+
+    if (!lineUp || checkedRef.current === lineUp) return;
+    checkedRef.current = lineUp;
+
+    let alive = true;
+
+    apiFetch<{ available: string[] }>("/products/availability", {
+      method: "POST",
+      body: JSON.stringify({ ids: lineUp.split(",") }),
+    })
+      .then((data) => {
+        if (!alive) return;
+
+        const available = new Set(data.available);
+        const gone = items.filter((item) => !available.has(item.productId));
+        if (gone.length === 0) return;
+
+        for (const item of gone) remove(item.productId);
+        setRemoved((previous) => [...new Set([...previous, ...gone.map((item) => item.name)])]);
+      })
+      .catch(() => {
+        // Offline or API down: keep the cart as it is.
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [items, remove]);
 
   const applied = coupon && coupon.base === total ? coupon : null;
   const discount = applied?.discount ?? 0;
@@ -134,6 +184,14 @@ export function CartView() {
       clear();
       router.push(`/booking/${order.code}`);
     } catch (caught) {
+      // The cookie expired while the cart sat open. The API is the authority on
+      // who may book, so the fix is to ask them to sign in again, not to retry.
+      if (caught instanceof ApiRequestError && caught.status === 401) {
+        setNeedsAuth(true);
+        setSaving(false);
+        return;
+      }
+
       if (caught instanceof ApiRequestError) {
         setError(caught.message);
         setFieldErrors(caught.fieldErrors());
@@ -147,6 +205,11 @@ export function CartView() {
   if (count === 0) {
     return (
       <div className="rounded-2xl border border-white/10 bg-ink-900/40 p-8 text-center sm:p-12">
+        {removed.length > 0 && (
+          <div className="mb-6 text-left">
+            <RemovedNotice names={removed} />
+          </div>
+        )}
         <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-flame-400/90">
           Your cart is empty
         </p>
@@ -178,6 +241,12 @@ export function CartView() {
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-7">
+        {removed.length > 0 && (
+          <div className="mb-4">
+            <RemovedNotice names={removed} />
+          </div>
+        )}
+
         <ul className="divide-y divide-white/[0.07] border-y border-white/10">
           {items.map((item) => (
             <li key={item.productId} className="flex gap-4 py-4">
@@ -392,6 +461,21 @@ export function CartView() {
               the amount after any coupon.
             </p>
 
+            {viewer && !needsAuth && (
+              <p className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3 text-[9px] uppercase tracking-[0.16em] text-white/30">
+                <span className="min-w-0 truncate">Booking as {viewer.email}</span>
+                <Link
+                  href="/account"
+                  className="shrink-0 text-flame-300/85 transition-colors hover:text-flame-200"
+                >
+                  My orders →
+                </Link>
+              </p>
+            )}
+
+            {!viewer || needsAuth ? (
+              <SignInToOrder expired={needsAuth} />
+            ) : (
             <form onSubmit={onSubmit} className="mt-6 space-y-4">
               <div>
                 <label htmlFor="cart-name" className={labelClass}>
@@ -525,9 +609,74 @@ export function CartView() {
                 One tap books the fitting slot. The Hunterz team calls you back to confirm.
               </p>
             </form>
+            )}
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Where the booking form would be, for a visitor without an account — or a
+ * customer whose session expired while the cart sat open. Filling the cart and
+ * the summary above stay usable; only the last step needs an identity.
+ */
+function SignInToOrder({ expired }: { expired: boolean }) {
+  const next = encodeURIComponent("/cart");
+
+  return (
+    <div className="mt-6 rounded-xl border border-flame-500/30 bg-flame-500/[0.05] p-4">
+      <p className="text-[8.5px] font-semibold uppercase tracking-[0.3em] text-flame-300/90">
+        One step before booking
+      </p>
+      <h3 className="font-display mt-2.5 text-[17px] uppercase leading-none tracking-[0.04em] text-white/90">
+        Sign in to place this order
+      </h3>
+      <p className="mt-3 text-[11.5px] leading-relaxed text-white/45">
+        {expired
+          ? "Your session ended while the cart was open. Sign in again to confirm — nothing in your cart was lost."
+          : "Browse and fill the cart freely. Placing the order needs an account, so the booking follows you into My orders and the shop knows who to call."}
+      </p>
+
+      <div className="mt-4 flex flex-col gap-2">
+        <Link
+          href={`/login?next=${next}`}
+          className="flex items-center justify-between rounded-lg bg-flame-500 px-4 py-3 font-display text-[10.5px] font-medium uppercase tracking-[0.16em] text-ink-950 transition-colors duration-300 hover:bg-flame-400"
+        >
+          Sign in
+          <span aria-hidden>→</span>
+        </Link>
+        <Link
+          href={`/signup?next=${next}`}
+          className="flex items-center justify-between rounded-lg border border-white/12 px-4 py-3 font-display text-[10.5px] font-medium uppercase tracking-[0.16em] text-white/65 transition-colors duration-300 hover:border-flame-500/45 hover:text-flame-200"
+        >
+          Create an account
+          <span aria-hidden>+</span>
+        </Link>
+      </div>
+
+      <p className="mt-3 text-center text-[9px] leading-relaxed text-white/25">
+        Your cart is saved on this device and will still be here afterwards.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Says which lines left the cart and why. A cart that quietly loses an item
+ * reads as a glitch; naming the product reads as the shop being straight.
+ */
+function RemovedNotice({ names }: { names: string[] }) {
+  const single = names.length === 1;
+
+  return (
+    <p
+      role="status"
+      className="rounded-lg border border-amber-400/25 bg-amber-400/[0.07] px-3 py-2.5 text-[11px] leading-relaxed text-amber-100/85"
+    >
+      {names.join(", ")} {single ? "is" : "are"} no longer sold and {single ? "was" : "were"}{" "}
+      removed from your cart.
+    </p>
   );
 }

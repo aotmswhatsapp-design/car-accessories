@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import SiteNavbar from "@/components/SiteNavbar";
 import { CartView } from "@/components/shop/cart-view";
+import { getCurrentUser } from "@/lib/auth-server";
 
 export const metadata: Metadata = {
   title: "Cart & Fitting Slot | Hunterz Car Accessories",
@@ -60,12 +62,39 @@ export default function CartPage() {
 
         <section className="border-t border-white/[0.07] pb-[clamp(3.5rem,8vw,6rem)]">
           <div className="mx-auto w-full max-w-7xl px-6 pt-8 lg:px-10 lg:pt-10">
-            <CartView />
+            <Suspense fallback={<CartSkeleton />}>
+              <CartSlot />
+            </Suspense>
           </div>
         </section>
       </main>
 
       <Footer />
     </>
+  );
+}
+
+/**
+ * Booking needs an account, so the cart is told who is signed in before it
+ * renders: the form is shown to a customer and a sign-in invitation to a
+ * visitor, with no signed-out flash while the cookie is being read.
+ */
+async function CartSlot() {
+  const viewer = await getCurrentUser();
+
+  return <CartView viewer={viewer} />;
+}
+
+/** Shapes of the two real panels, so the swap is not a layout jump. */
+function CartSkeleton() {
+  return (
+    <div className="grid gap-8 lg:grid-cols-12 lg:gap-10" aria-hidden>
+      <div className="lg:col-span-7">
+        <div className="h-64 animate-pulse rounded-xl border border-border bg-ink-900/40" />
+      </div>
+      <div className="lg:col-span-5">
+        <div className="h-80 animate-pulse rounded-2xl border border-border bg-ink-900/40" />
+      </div>
+    </div>
   );
 }

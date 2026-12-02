@@ -93,8 +93,15 @@ function newCode(): string {
  * Writes the booking. The cart only supplies ids and quantities; every rupee on
  * the order comes from the product rows at this moment, so a tampered request
  * cannot change the total and a later price edit cannot change history.
+ *
+ * `customerId` is the signed-in shopper: checkout requires an account, and the
+ * booking is filed under it so it appears under "My orders".
  */
-export async function placeOrder(input: PlaceOrderInput, meta: AuditMeta): Promise<OrderDto> {
+export async function placeOrder(
+  input: PlaceOrderInput,
+  meta: AuditMeta,
+  customerId: string,
+): Promise<OrderDto> {
   const quantities = new Map<string, number>();
 
   for (const item of input.items) {
@@ -158,6 +165,7 @@ export async function placeOrder(input: PlaceOrderInput, meta: AuditMeta): Promi
           return tx.order.create({
             data: {
               code: newCode(),
+              userId: customerId,
               name: input.name,
               phone: input.phone,
               email: input.email ?? null,
@@ -200,6 +208,24 @@ export async function placeOrder(input: PlaceOrderInput, meta: AuditMeta): Promi
   }
 
   throw new Error("could not allocate a unique order code");
+}
+
+/**
+ * The signed-in shopper's own bookings, newest first. Items are included
+ * because the account screen prints exactly what was ordered.
+ */
+export async function listOrdersForCustomer(
+  customerId: string,
+  take: number,
+): Promise<OrderDto[]> {
+  const rows = await prisma.order.findMany({
+    where: { userId: customerId },
+    orderBy: { createdAt: "desc" },
+    take,
+    include: { items: true },
+  });
+
+  return rows.map(toOrderDto);
 }
 
 export async function getOrderByCode(code: string): Promise<OrderDto> {

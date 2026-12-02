@@ -52,6 +52,8 @@ model User {
   products Product[]      @relation("ProductAuthor")
   enquiries Enquiry[]     @relation("EnquiryHandler")
   orders   Order[]        @relation("OrderHandler")
+  /// Bookings this person placed themselves, shown under "My orders".
+  placedOrders Order[]    @relation("OrderCustomer")
 
   @@index([role])
 }
@@ -215,14 +217,19 @@ model Order {
   /// second confirm cannot decrement twice and a cancel knows what to restore.
   stockReduced Boolean    @default(false)
   handledById String?
+  /// The signed-in shopper who placed the booking. Null on rows written
+  /// before checkout required an account, and cleared if the account is removed.
+  userId      String?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
   handledBy User?       @relation("OrderHandler", fields: [handledById], references: [id], onDelete: SetNull)
+  customer  User?       @relation("OrderCustomer", fields: [userId], references: [id], onDelete: SetNull)
   items     OrderItem[]
 
   @@index([status, createdAt])
   @@index([createdAt])
+  @@index([userId, createdAt])
 }
 
 model OrderItem {

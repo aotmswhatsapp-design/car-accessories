@@ -69,7 +69,7 @@ export function ProductsTable({
       setSelected([]);
       setConfirming(false);
       setNotice(
-        `${result.deleted} product${result.deleted === 1 ? "" : "s"} deleted. Their photos stay in storage.`,
+        `${result.deleted} product${result.deleted === 1 ? "" : "s"} deleted permanently. Their photos stay in storage.`,
       );
       router.refresh();
     } catch (caught) {
@@ -99,7 +99,7 @@ export function ProductsTable({
           {confirming ? (
             <>
               <span className="text-[9.5px] uppercase tracking-[0.14em] text-red-200/80">
-                Delete {selected.length}?
+                Delete {selected.length} permanently?
               </span>
               <button
                 type="button"
@@ -321,7 +321,7 @@ function ProductRow({
                 disabled={busy !== null}
                 className={`${button} border-red-400/40 bg-red-400/10 text-red-200 hover:bg-red-400/20`}
               >
-                {busy === "delete" ? "Deleting…" : "Confirm"}
+                {busy === "delete" ? "Deleting…" : "Delete forever"}
               </button>
               <button
                 type="button"

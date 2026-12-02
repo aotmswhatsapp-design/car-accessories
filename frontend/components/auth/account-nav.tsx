@@ -239,7 +239,13 @@ export function AccountNavDesktop({ user }: AccountProps) {
     );
   }
 
-  return <AccountMenu user={user} onSignOut={onSignOut} />;
+  return (
+    <AccountMenu
+      user={user}
+      links={[{ label: "My orders", href: "/account" }]}
+      onSignOut={onSignOut}
+    />
+  );
 }
 
 /* ---------------------------------------------------------------- mobile */
@@ -301,26 +307,43 @@ export function AccountNavMobile({
   }
 
   return (
-    <button
-      type="button"
-      onClick={() => {
-        void onSignOut();
-        onNavigate?.();
-      }}
-      className={MOBILE_ROW}
-    >
-      <span className="flex items-center gap-2.5">
-        <span
-          aria-hidden
-          className="grid h-6 w-6 place-items-center rounded-full bg-flame-500/15 text-[9px] font-semibold text-flame-300"
-        >
-          {initialsOf(user)}
+    <div className="flex flex-col gap-2">
+      <Link href="/account" onClick={onNavigate} className={MOBILE_ROW}>
+        <span className="flex items-center gap-2.5">
+          <span
+            aria-hidden
+            className="grid h-6 w-6 place-items-center rounded-full bg-flame-500/15 text-[9px] font-semibold text-flame-300"
+          >
+            {initialsOf(user)}
+          </span>
+          My orders
         </span>
-        {firstNameOf(user)}
-      </span>
-      <span aria-hidden className="text-[9px] tracking-[0.2em] text-white/40">
-        Sign out
-      </span>
-    </button>
+        <span aria-hidden className="text-flame-400">
+          →
+        </span>
+      </Link>
+
+      <button
+        type="button"
+        onClick={() => {
+          void onSignOut();
+          onNavigate?.();
+        }}
+        className={MOBILE_ROW}
+      >
+        <span className="flex items-center gap-2.5">
+          <span
+            aria-hidden
+            className="grid h-6 w-6 place-items-center rounded-full bg-white/[0.06] text-[9px] font-semibold text-white/45"
+          >
+            {initialsOf(user)}
+          </span>
+          {firstNameOf(user)}
+        </span>
+        <span aria-hidden className="text-[9px] tracking-[0.2em] text-white/40">
+          Sign out
+        </span>
+      </button>
+    </div>
   );
 }

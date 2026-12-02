@@ -84,6 +84,18 @@ export const catalogueQuerySchema = z.object({
   take: z.coerce.number().int().min(1).max(60).default(60),
 });
 
+/**
+ * The cart is a copy in the browser, so its ids are checked against the live
+ * table in one call rather than trusted from storage.
+ */
+export const productAvailabilitySchema = z
+  .object({
+    ids: z
+      .array(z.string().uuid("Unknown product."))
+      .max(60, "Check at most 60 products at a time."),
+  })
+  .strict();
+
 export const productSlugParamsSchema = z.object({
   slug: z.string().trim().min(1).max(80),
 });

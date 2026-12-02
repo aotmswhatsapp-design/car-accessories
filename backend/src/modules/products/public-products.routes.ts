@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { validate, validatedQuery } from "../../middleware/validate";
-import { catalogueQuerySchema, productSlugParamsSchema } from "./products.schema";
+import { catalogueQuerySchema, productAvailabilitySchema, productSlugParamsSchema } from "./products.schema";
 import { toProductDto } from "./products.service";
 
 /**
@@ -27,6 +27,33 @@ productsRouter.get(
     });
 
     res.json({ products: products.map(toProductDto) });
+  },
+);
+
+/**
+ * Answers which of a cart's ids are still buyable. The cart lives in the
+ * browser, so a product deleted (or unpublished) in the dashboard would sit in
+ * it until checkout refused the booking — this is what lets the cart clean
+ * itself the moment the customer opens it.
+ */
+productsRouter.post(
+  "/availability",
+  validate(productAvailabilitySchema),
+  async (req, res) => {
+    const { ids } = req.body as { ids: string[] };
+    const unique = [...new Set(ids)];
+
+    if (unique.length === 0) {
+      res.json({ available: [] });
+      return;
+    }
+
+    const rows = await prisma.product.findMany({
+      where: { id: { in: unique }, status: "PUBLISHED" },
+      select: { id: true },
+    });
+
+    res.json({ available: rows.map((row) => row.id) });
   },
 );
 
