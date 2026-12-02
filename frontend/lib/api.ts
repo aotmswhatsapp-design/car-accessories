@@ -56,7 +56,21 @@ async function unwrap<T>(response: Response): Promise<T> {
   }
 
   if (!response.ok) {
-    const body = (payload ?? {}) as ApiErrorBody;
+    // A non-JSON error body means the request never reached the API: the proxy
+    // target is down, still booting, or a static host answered with its own 404
+    // page. Reporting that as "Something went wrong" hides the one detail that
+    // makes it diagnosable.
+    if (payload === null) {
+      throw new ApiRequestError(
+        response.status,
+        "API_UNREACHABLE",
+        response.status === 404
+          ? "We can't reach our server right now (404). Please try again in a moment."
+          : `Our server is not responding right now (HTTP ${response.status}). Please try again in a moment.`,
+      );
+    }
+
+    const body = payload as ApiErrorBody;
 
     throw new ApiRequestError(
       response.status,
@@ -73,7 +87,7 @@ function networkError(): ApiRequestError {
   return new ApiRequestError(
     0,
     "NETWORK_ERROR",
-    "Can't reach the API. Make sure the backend is running on port 4000.",
+    "Can't reach the server. Check your connection and try again.",
   );
 }
 
