@@ -9,14 +9,13 @@ import type {
   Product,
   ProductStatus,
 } from "./types";
+import { internalApi } from "./api-origin";
 
 /**
  * Server-to-server calls to the API, with the visitor's session cookie
  * forwarded so the same guard that protects the browser protects this fetch.
- * `INTERNAL_API_URL` skips the Next proxy hop and is only ever read on the
- * server.
+ * `internalApi` skips the Next proxy hop and is only ever read on the server.
  */
-const INTERNAL_API_URL = process.env.INTERNAL_API_URL ?? "http://127.0.0.1:4000/api/v1";
 
 /**
  * Returns null instead of throwing: an admin screen with a broken API should
@@ -26,7 +25,7 @@ async function getJson<T>(path: string): Promise<T | null> {
   const cookieHeader = (await cookies()).toString();
 
   try {
-    const response = await fetch(`${INTERNAL_API_URL}${path}`, {
+    const response = await fetch(internalApi(path), {
       headers: { cookie: cookieHeader },
       cache: "no-store",
     });

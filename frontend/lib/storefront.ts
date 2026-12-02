@@ -1,4 +1,5 @@
 import type { Order, Product } from "./types";
+import { internalApi } from "./api-origin";
 
 /**
  * Public catalogue reads for the storefront. Same pattern as the admin reads:
@@ -8,11 +9,9 @@ import type { Order, Product } from "./types";
  * Callers must be inside a `<Suspense>` boundary: `no-store` is what keeps a
  * product added in the dashboard visible on the next page load.
  */
-const INTERNAL_API_URL = process.env.INTERNAL_API_URL ?? "http://127.0.0.1:4000/api/v1";
-
 async function getJson<T>(path: string): Promise<T | null> {
   try {
-    const response = await fetch(`${INTERNAL_API_URL}${path}`, { cache: "no-store" });
+    const response = await fetch(internalApi(path), { cache: "no-store" });
     if (!response.ok) return null;
 
     return (await response.json()) as T;
