@@ -625,31 +625,32 @@
 }
 
 /* ==========================================================================
-   Phone Tiles — four products across, image + name + price only
+   Phone Tiles — three products across, image + name + price only
    --------------------------------------------------------------------------
-   The rich glass card is too tall to stack four of them on a phone, so under
-   640px the wall becomes a compact four-up catalogue: badges, subtitle and
-   fitting note are dropped, and the Buy Now block shrinks to a small but
-   still visible pill under the price.
+   The rich glass card is too tall to stack on a phone, so under 640px the wall
+   becomes a compact three-up catalogue: badges, subtitle and fitting note are
+   dropped, and the Buy Now block shrinks to a small but still visible pill
+   under the price. Three across rather than four leaves each tile wide enough
+   for a 108px visual and a readable title.
    ========================================================================== */
 
 @media (max-width: 639px) {
   .container {
-    padding: 0 0.9rem;
+    padding: 0 0.75rem;
   }
 
   .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.45rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
     margin-top: 1.9rem;
   }
 
   .glassCard {
-    padding: 0.4rem 0.3rem 0.5rem;
-    border-radius: 14px;
+    padding: 0.55rem 0.45rem 0.65rem;
+    border-radius: 16px;
   }
 
-  /* A pill and a bookmark cannot share an 84px tile. */
+  /* A pill and a bookmark cannot share a phone tile. */
   .hotBadge,
   .categoryBadge {
     display: none;
@@ -657,45 +658,45 @@
 
   .cardTop {
     position: absolute;
-    top: 2px;
-    right: 2px;
+    top: 3px;
+    right: 3px;
     z-index: 3;
     min-height: 0;
     padding: 0;
   }
 
   .bookmarkBtn {
-    width: 22px;
-    height: 22px;
-    border-radius: 7px;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
     background: rgba(8, 18, 38, 0.32);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
 
   .bookmarkBtn svg {
-    width: 11px;
-    height: 11px;
+    width: 13px;
+    height: 13px;
   }
 
   .mediaFrame {
-    height: 76px;
-    margin-top: 0.3rem;
+    height: 108px;
+    margin-top: 0.4rem;
     padding: 0;
   }
 
   .productImg {
-    filter: drop-shadow(0 8px 10px rgba(6, 10, 22, 0.34));
+    filter: drop-shadow(0 10px 12px rgba(6, 10, 22, 0.34));
   }
 
   .cardBody {
-    padding: 0.4rem 0 0;
+    padding: 0.55rem 0 0;
   }
 
   /* Two clamped lines keep every tile the same height across the row. */
   .productTitle {
-    font-size: 0.63rem;
-    line-height: 1.25;
+    font-size: 0.78rem;
+    line-height: 1.3;
     letter-spacing: 0;
   }
 
@@ -705,37 +706,37 @@
   }
 
   .priceBlock {
-    margin: 0.28rem 0 0;
+    margin: 0.35rem 0 0;
     gap: 0;
   }
 
   .priceValue {
-    font-size: 0.74rem;
+    font-size: 0.92rem;
     letter-spacing: 0;
   }
 
   /* A real, visible Buy Now pill tucked under the price. */
   .buyButton {
     position: relative;
-    margin: 0.4rem 0 0;
-    height: 22px;
-    padding: 0 3px;
-    border-radius: 7px;
-    gap: 0.18rem;
-    font-size: 0.55rem;
+    margin: 0.5rem 0 0;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 9px;
+    gap: 0.3rem;
+    font-size: 0.66rem;
     letter-spacing: 0;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.36),
-      0 6px 14px -6px rgba(32, 184, 110, 0.52);
+      0 8px 16px -6px rgba(32, 184, 110, 0.52);
   }
 
   .buyButton svg {
-    width: 9px;
-    height: 9px;
+    width: 12px;
+    height: 12px;
     flex-shrink: 0;
   }
 
-  /* The sheen would smear across a 21px pill. */
+  /* The sheen would smear across a 30px pill. */
   .buyButtonSheen {
     display: none;
   }
@@ -751,13 +752,13 @@
   }
 
   .skeletonCard {
-    min-height: 148px;
-    padding: 0.5rem;
-    border-radius: 14px;
-    gap: 0.5rem;
+    min-height: 196px;
+    padding: 0.6rem;
+    border-radius: 16px;
+    gap: 0.6rem;
   }
 
   .skeletonBtn {
-    height: 12px;
+    height: 16px;
   }
 }

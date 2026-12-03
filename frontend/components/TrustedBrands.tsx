@@ -13,10 +13,8 @@ type BrandCard = {
   wordmark: string;
   category: string;
   title: string;
-  products: string[];
   img: string;
   alt: string;
-  href: string;
 };
 
 const BRAND_CARDS: BrandCard[] = [
@@ -26,10 +24,8 @@ const BRAND_CARDS: BrandCard[] = [
     wordmark: "HERTZ",
     category: "Audio",
     title: "Hi-Res Speakers, Amplifiers & Subwoofers",
-    products: ["Component Speakers", "Multi-Channel Amps", "Subwoofers"],
     img: "/brands/hertz-audio.jpg",
     alt: "Matte-black automotive audio amplifier alongside carbon-cone speaker and tweeter",
-    href: "#products",
   },
   {
     idx: 2,
@@ -37,10 +33,8 @@ const BRAND_CARDS: BrandCard[] = [
     wordmark: "BLAUPUNKT",
     category: "Audio & Automotive",
     title: "Smart Head Units, Dash Cams & Safety Tech",
-    products: ["Android Head Units", "360° Dash Cameras", "Coaxial Audio"],
     img: "/brands/BLAUPUNKT.jpeg",
     alt: "Luxury car cabin upgraded with wide touchscreen Android infotainment head unit",
-    href: "#products",
   },
   {
     idx: 3,
@@ -48,10 +42,8 @@ const BRAND_CARDS: BrandCard[] = [
     wordmark: "RHINE PRO",
     category: "Protection",
     title: "Self-Healing PPF & 9H Ceramic Coating",
-    products: ["Gloss & Matte PPF", "9H Ceramic Shield", "Paint Defense"],
     img: "/brands/RHINE PRO.jpg",
     alt: "Technician applying self-healing paint protection film over a glossy black car headlight and fender",
-    href: "#enquiry",
   },
   {
     idx: 4,
@@ -59,10 +51,8 @@ const BRAND_CARDS: BrandCard[] = [
     wordmark: "AOZOOM",
     category: "Automotive Lighting",
     title: "Bi-LED Laser Headlights & Off-Road Pods",
-    products: ["Bi-LED Projectors", "Laser Fog Lamps", "Aux Off-Road LEDs"],
     img: "/brands/AOZOOM.jpeg",
     alt: "Luxury car illuminated in dark studio with bright Bi-LED projector headlight beams",
-    href: "#products",
   },
   {
     idx: 5,
@@ -70,10 +60,8 @@ const BRAND_CARDS: BrandCard[] = [
     wordmark: "audison",
     category: "Premium Audio",
     title: "Reference DSP Amplifiers & Hi-Fi Sound Tuning",
-    products: ["Bit DSP Processors", "Prima Speakers", "Studio Tuning"],
     img: "/brands/Reference DSP Amplifiers & Hi-Fi Sound Tuning car.jpeg",
     alt: "Reference DSP amplifiers, component speakers, and custom subwoofer installed inside a car cabin",
-    href: "#products",
   },
 ];
 
@@ -91,20 +79,6 @@ const ASSURANCES = [
     copy: "Guidance for the right solution",
   },
 ];
-
-const ArrowIcon = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M7 17 17 7M8 7h9v9" />
-  </svg>
-);
 
 /**
  * Authentic partner wordmark lockups shown inside the expanded accordion panel.
@@ -343,9 +317,6 @@ export default function TrustedBrands() {
                   {/* Expanded card overlay */}
                   <div className={styles.accContent}>
                     <div className={styles.accTopRow}>
-                      <span className={styles.accIdx}>
-                        {String(card.idx).padStart(2, "0")} / 05
-                      </span>
                       <span className={styles.accCategoryPill}>{card.category}</span>
                     </div>
 
@@ -355,23 +326,7 @@ export default function TrustedBrands() {
                           <BrandWordmark id={card.id} />
                         </div>
                         <h3 className={styles.accTitle}>{card.title}</h3>
-                        <div className={styles.accProductTags}>
-                          {card.products.map((product) => (
-                            <span key={product} className={styles.accProductTag}>
-                              <span aria-hidden="true" className={styles.accProductDot} />
-                              {product}
-                            </span>
-                          ))}
-                        </div>
                       </div>
-
-                      <a
-                        href={card.href}
-                        className={styles.accCta}
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        View {ArrowIcon}
-                      </a>
                     </div>
                   </div>
                 </article>
