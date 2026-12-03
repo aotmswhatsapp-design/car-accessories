@@ -1,0 +1,763 @@
+/* ==========================================================================
+   HUNTERZ — "Shop the studio · More Than Accessories" (Products Wall)
+   Titanium Grey Canvas + Frosted Glassmorphic Product Cards
+   ========================================================================== */
+
+.section {
+  --prod-red-spotlight: #fa6166;
+  --prod-red-mid: #e1383f;
+  --prod-red-rich: #b80c10;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #292b31;
+  color: #ffffff;
+  font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: clamp(4rem, 8vw, 6.5rem) 0;
+}
+
+/* ==========================================================================
+   Grey Backdrop + Luminous Orbs for Authentic Frosted Glass Refraction
+   ========================================================================== */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.greyWash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #282a30 0%,
+    #31343d 44%,
+    #2e3139 76%,
+    #292b31 100%
+  );
+}
+
+.studioGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.36;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(115% 88% at 50% 42%, #000000 18%, transparent 86%);
+  -webkit-mask-image: radial-gradient(115% 88% at 50% 42%, #000000 18%, transparent 86%);
+}
+
+/* Rich glowing ambient orbs behind the card grid so backdrop-filter glass glows */
+.glassOrbBlueLeft {
+  position: absolute;
+  left: 4%;
+  top: 24%;
+  width: clamp(320px, 38vw, 560px);
+  height: clamp(320px, 38vw, 560px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(37, 118, 245, 0.34) 0%,
+    rgba(24, 72, 184, 0.16) 46%,
+    transparent 74%
+  );
+  filter: blur(88px);
+}
+
+.glassOrbCyanRight {
+  position: absolute;
+  right: 2%;
+  bottom: 10%;
+  width: clamp(340px, 40vw, 580px);
+  height: clamp(340px, 40vw, 580px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(24, 168, 242, 0.28) 0%,
+    rgba(28, 92, 212, 0.14) 48%,
+    transparent 76%
+  );
+  filter: blur(92px);
+}
+
+.glassOrbCrimsonTop {
+  position: absolute;
+  left: 50%;
+  top: -10%;
+  width: clamp(320px, 42vw, 600px);
+  height: clamp(240px, 28vw, 400px);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(225, 56, 63, 0.2) 0%,
+    rgba(184, 12, 16, 0.08) 50%,
+    transparent 74%
+  );
+  filter: blur(86px);
+}
+
+.topRim {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.15) 50%,
+    transparent 100%
+  );
+}
+
+.bottomRim {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 24%,
+    rgba(250, 97, 102, 0.42) 50%,
+    rgba(255, 255, 255, 0.14) 76%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   Container & Header
+   ========================================================================== */
+
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 3.5vw, 2.75rem);
+}
+
+.header {
+  max-width: 46rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.eyebrowRow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.eyebrowLineLeft {
+  width: 32px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #ff6a12);
+}
+
+.eyebrowLineRight {
+  width: 32px;
+  height: 1.5px;
+  background: linear-gradient(270deg, transparent, #ff6a12);
+}
+
+.eyebrowText {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #ff8f45;
+  text-shadow: 0 1px 10px rgba(226, 84, 10, 0.38);
+}
+
+.heading {
+  margin-top: 1.05rem;
+  font-family: var(--font-montserrat), var(--font-sans), sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.1rem, 4.4vw, 3.85rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.headingWhite {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f4f5f7 44%,
+    #d8dbe0 78%,
+    #bdc1ca 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.34));
+}
+
+.headingCrimson {
+  background: linear-gradient(
+    180deg,
+    #ffb27a 0%,
+    #ff8f45 42%,
+    #ff6a12 82%,
+    #e2540a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 6px 18px rgba(226, 84, 10, 0.4))
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.36));
+}
+
+.subtitle {
+  margin: 1.15rem auto 0;
+  max-width: 39rem;
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  line-height: 1.68;
+  color: rgba(238, 242, 250, 0.78);
+}
+
+/* ==========================================================================
+   Glassy Product Grid & Cards (Reference-Inspired Liquid Glass)
+   ========================================================================== */
+
+.grid {
+  margin-top: clamp(2.5rem, 4.5vw, 3.5rem);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.4rem;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.gridItem {
+  display: flex;
+}
+
+/* Main Glassmorphic Card */
+.glassCard {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 1.15rem 1.15rem 1.25rem;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background:
+    linear-gradient(
+      148deg,
+      rgba(255, 255, 255, 0.17) 0%,
+      rgba(130, 175, 255, 0.14) 34%,
+      rgba(28, 72, 168, 0.24) 72%,
+      rgba(22, 114, 198, 0.3) 100%
+    );
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 24px 48px -16px rgba(0, 0, 0, 0.48),
+    0 6px 18px -6px rgba(18, 66, 168, 0.26);
+  overflow: hidden;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.38s ease;
+}
+
+.glassCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    90% 55% at 18% 0%,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    transparent 75%
+  );
+}
+
+.glassCard:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 32px 60px -16px rgba(0, 0, 0, 0.58),
+    0 12px 32px -10px rgba(34, 124, 240, 0.38);
+}
+
+/* Sweeping diagonal glass highlight on hover */
+.cardGlint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 26%,
+    rgba(255, 255, 255, 0.16) 48%,
+    transparent 68%
+  );
+  transform: translateX(-125%);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glassCard:hover .cardGlint {
+  transform: translateX(125%);
+}
+
+/* Top Row: Hot Sale / Category Pill + Bookmark Icon */
+.cardTop {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 32px;
+}
+
+.hotBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.8rem;
+  border-radius: 999px;
+  background: linear-gradient(95deg, #ff6c6b 0%, #f0464e 100%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 6px 16px -4px rgba(240, 70, 78, 0.62);
+}
+
+.categoryBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.bookmarkBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.86);
+  cursor: pointer;
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease,
+    transform 0.24s ease;
+}
+
+.bookmarkBtn:hover,
+.bookmarkBtn:focus-visible {
+  outline: none;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.bookmarkBtn.isSaved {
+  color: #ff7a7e;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 130, 136, 0.42);
+}
+
+/* Center Product Visual Stage — pure floating image, no box/border/clipping */
+.mediaFrame {
+  position: relative;
+  margin-top: 0.75rem;
+  height: 204px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.productImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 18px 22px rgba(6, 10, 22, 0.38));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glassCard:hover .productImg {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.mediaPlaceholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  font-family: var(--font-syncopate), var(--font-montserrat), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* Centered Typography Stack (Matches Reference Card Layout) */
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.15rem 0.35rem 0;
+}
+
+.productTitle {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+
+.productSubtitle {
+  margin-top: 0.42rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgba(226, 236, 255, 0.72);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.priceBlock {
+  margin-top: 0.85rem;
+  margin-bottom: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.priceValue {
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.24);
+}
+
+.fittingNote {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(226, 236, 255, 0.62);
+}
+
+/* Bottom Vibrant Emerald Green Button (Matches Reference CTA + WhatsApp) */
+.buyButton {
+  position: relative;
+  margin-top: auto;
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, #35d388 0%, #24ba72 100%);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 10px 24px -6px rgba(32, 184, 110, 0.52);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.buyButton:hover,
+.buyButton:focus-visible {
+  outline: none;
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 14px 28px -6px rgba(36, 198, 120, 0.68);
+}
+
+.buyButtonSheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 76%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.buyButton:hover .buyButtonSheen {
+  transform: translateX(130%);
+}
+
+/* Loading Glass Skeleton */
+.skeletonCard {
+  width: 100%;
+  min-height: 410px;
+  padding: 1.15rem;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(40, 80, 160, 0.16) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.skeletonMedia {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.skeletonLineLg {
+  height: 18px;
+  width: 72%;
+  margin: 0.25rem auto 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.skeletonLineSm {
+  height: 12px;
+  width: 48%;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.skeletonBtn {
+  margin-top: auto;
+  height: 46px;
+  width: 100%;
+  border-radius: 14px;
+  background: rgba(53, 211, 136, 0.24);
+}
+
+/* ==========================================================================
+   Phone Tiles — four products across, image + name + price only
+   --------------------------------------------------------------------------
+   The rich glass card is too tall to stack four of them on a phone, so under
+   640px the wall becomes a compact four-up catalogue: badges, subtitle and
+   fitting note are dropped, and the Buy Now block shrinks to a small but
+   still visible pill under the price.
+   ========================================================================== */
+
+@media (max-width: 639px) {
+  .container {
+    padding: 0 0.9rem;
+  }
+
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-top: 1.9rem;
+  }
+
+  .glassCard {
+    padding: 0.4rem 0.3rem 0.5rem;
+    border-radius: 14px;
+  }
+
+  /* A pill and a bookmark cannot share an 84px tile. */
+  .hotBadge,
+  .categoryBadge {
+    display: none;
+  }
+
+  .cardTop {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    z-index: 3;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .bookmarkBtn {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: rgba(8, 18, 38, 0.32);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .bookmarkBtn svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .mediaFrame {
+    height: 76px;
+    margin-top: 0.3rem;
+    padding: 0;
+  }
+
+  .productImg {
+    filter: drop-shadow(0 8px 10px rgba(6, 10, 22, 0.34));
+  }
+
+  .cardBody {
+    padding: 0.4rem 0 0;
+  }
+
+  /* Two clamped lines keep every tile the same height across the row. */
+  .productTitle {
+    font-size: 0.63rem;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  .productSubtitle,
+  .fittingNote {
+    display: none;
+  }
+
+  .priceBlock {
+    margin: 0.28rem 0 0;
+    gap: 0;
+  }
+
+  .priceValue {
+    font-size: 0.74rem;
+    letter-spacing: 0;
+  }
+
+  /* A real, visible Buy Now pill tucked under the price. */
+  .buyButton {
+    position: relative;
+    margin: 0.4rem 0 0;
+    height: 22px;
+    padding: 0 3px;
+    border-radius: 7px;
+    gap: 0.18rem;
+    font-size: 0.55rem;
+    letter-spacing: 0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 6px 14px -6px rgba(32, 184, 110, 0.52);
+  }
+
+  .buyButton svg {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+  }
+
+  /* The sheen would smear across a 21px pill. */
+  .buyButtonSheen {
+    display: none;
+  }
+
+  .buyButton:active {
+    transform: scale(0.96);
+    filter: brightness(1.08);
+  }
+
+  .buyButton:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.78);
+    outline-offset: 2px;
+  }
+
+  .skeletonCard {
+    min-height: 148px;
+    padding: 0.5rem;
+    border-radius: 14px;
+    gap: 0.5rem;
+  }
+
+  .skeletonBtn {
+    height: 12px;
+  }
+}

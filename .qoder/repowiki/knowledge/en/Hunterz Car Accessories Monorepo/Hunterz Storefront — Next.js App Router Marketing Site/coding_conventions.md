@@ -1,0 +1,6 @@
+- Each service page under `app/services/<slug>/page.tsx` declares its own `Metadata` object (title, description, keywords, OpenGraph) and an inline `<script type="application/ld+json">` block containing a Schema.org `Service` entity with provider details.
+- Section components within a category folder follow a fixed naming scheme — `*Hero`, `*Intro`, `*What`, `*Benefits`, `*Services` or `*Standards`, `*Process`, `*Compare`, `*Fit`, `*Care`, `*Faq`, `*Local` — and are composed in the same order across all service pages.
+- Navigation links are centralized in `lib/services.ts` as a typed `ServiceLink[]` array consumed by both the navbar and the home-page Services wall to keep them in sync.
+- Images are loaded through `next/image` with `fill` + `priority` and reference static assets under `public/` (e.g. `/services/*.png`, `/hero-car.png`, `/hunterz-logo.png`).
+- Global typography variables (`--font-geist-sans`, `--font-geist-mono`, `--font-oswald`) are registered once in `app/layout.tsx` via `next/font/google` and applied on the `<html>` element.
+- Server-side auth state is fetched in `lib/auth-server.ts` using `react.cache` around a `cookies()` read forwarded to the backend's `/auth/me`, with failures treated as signed-out rather than throwing.

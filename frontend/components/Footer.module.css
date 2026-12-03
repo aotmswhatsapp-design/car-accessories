@@ -1,0 +1,533 @@
+/* ==========================================================================
+   HUNTERZ — Landing Page Footer
+   Architectural Gunmetal Grey Canvas + Hero Crimson Showroom Accents
+   ========================================================================== */
+
+.footer {
+  --ft-red-spotlight: #fa6166;
+  --ft-red-mid: #e1383f;
+  --ft-red-rich: #b80c10;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #25272d;
+  color: #ffffff;
+  font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ==========================================================================
+   Grey Backdrop & Subtle Crimson Showroom Horizon
+   ========================================================================== */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.greyWash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 70% 48% at 50% 100%,
+      rgba(96, 100, 114, 0.24) 0%,
+      transparent 74%
+    ),
+    linear-gradient(
+      180deg,
+      #272930 0%,
+      #2c2f37 36%,
+      #23252b 76%,
+      #1e2026 100%
+    );
+}
+
+.studioGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.34;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(120% 90% at 50% 115%, #000000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 115%, #000000 0%, transparent 78%);
+}
+
+.crimsonGlowBottom {
+  position: absolute;
+  left: 50%;
+  bottom: -180px;
+  width: min(740px, 92vw);
+  height: 440px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(225, 56, 63, 0.16) 0%,
+    rgba(184, 12, 16, 0.06) 52%,
+    transparent 76%
+  );
+  filter: blur(110px);
+}
+
+.topRim {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 22%,
+    rgba(250, 97, 102, 0.65) 50%,
+    rgba(255, 255, 255, 0.18) 78%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   Container & Closing CTA Banner
+   ========================================================================== */
+
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 3.5vw, 2.75rem);
+}
+
+.ctaBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (min-width: 768px) {
+  .ctaBanner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.ctaKicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.ctaHeading {
+  margin-top: 0.55rem;
+  font-family: var(--font-montserrat), var(--font-sans), sans-serif;
+  font-size: clamp(1.45rem, 2.8vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.headingWhite {
+  background: linear-gradient(180deg, #ffffff 0%, #dcdfe6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.headingCrimson {
+  background: linear-gradient(180deg, #ffb27a 0%, #ff8f45 48%, #e2540a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.primaryCta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 0.85rem 1.55rem;
+  background: linear-gradient(95deg, #b80c10 0%, #e1383f 56%, #fa6166 100%);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 12px 28px -8px rgba(184, 12, 16, 0.82);
+  transition: transform 0.28s ease, filter 0.28s ease, box-shadow 0.28s ease;
+}
+
+.primaryCta:hover,
+.primaryCta:focus-visible {
+  outline: none;
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 16px 34px -8px rgba(225, 56, 63, 0.9);
+}
+
+.ctaSheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 76%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.primaryCta:hover .ctaSheen {
+  transform: translateX(130%);
+}
+
+.phoneCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(20, 22, 28, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 0.82rem 1.35rem;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.86);
+  text-decoration: none;
+  transition:
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    color 0.28s ease,
+    transform 0.28s ease;
+}
+
+.phoneCta:hover,
+.phoneCta:focus-visible {
+  outline: none;
+  border-color: rgba(250, 97, 102, 0.65);
+  background: rgba(184, 12, 16, 0.2);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   3-Column Footer Links Grid
+   ========================================================================== */
+
+.columnsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+  padding: 3.25rem 0;
+}
+
+@media (min-width: 640px) {
+  .columnsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .columnsGrid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+    gap: 2.25rem;
+  }
+}
+
+.logoLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.logoHalo {
+  position: absolute;
+  inset-inline: 8px;
+  bottom: 4px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(225, 56, 63, 0.28);
+  filter: blur(18px);
+  opacity: 0.78;
+  transition: opacity 0.4s ease;
+}
+
+.logoLink:hover .logoHalo {
+  opacity: 1;
+}
+
+.brandCopy {
+  margin-top: 1.25rem;
+  max-width: 21rem;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: rgba(232, 236, 246, 0.62);
+}
+
+.socialRow {
+  margin-top: 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.socialBtn {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(20, 22, 28, 0.5);
+  color: rgba(255, 255, 255, 0.72);
+  transition:
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    color 0.28s ease,
+    transform 0.28s ease;
+}
+
+.socialBtn:hover,
+.socialBtn:focus-visible {
+  outline: none;
+  border-color: rgba(250, 97, 102, 0.62);
+  background: rgba(184, 12, 16, 0.22);
+  color: #ff9498;
+  transform: translateY(-2px);
+}
+
+.whatsappPill {
+  margin-left: 0.25rem;
+  display: inline-flex;
+  height: 38px;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(20, 22, 28, 0.5);
+  padding: 0 0.95rem;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  transition:
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    color 0.28s ease,
+    transform 0.28s ease;
+}
+
+.whatsappPill:hover,
+.whatsappPill:focus-visible {
+  outline: none;
+  border-color: rgba(250, 97, 102, 0.62);
+  background: rgba(184, 12, 16, 0.22);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.whatsappDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ft-red-spotlight);
+  box-shadow: 0 0 10px rgba(250, 97, 102, 0.9);
+}
+
+.columnHeading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ff8f45;
+}
+
+.columnHeadingDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: #ff6a12;
+}
+
+.navList {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  list-style: none;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(232, 236, 246, 0.65);
+  text-decoration: none;
+  transition: color 0.26s ease;
+}
+
+.navLinkBar {
+  display: inline-block;
+  width: 0;
+  height: 1.5px;
+  margin-right: 0;
+  background: var(--ft-red-spotlight);
+  transition: width 0.28s ease, margin-right 0.28s ease;
+}
+
+.navLink:hover,
+.navLink:focus-visible {
+  outline: none;
+  color: #ffffff;
+}
+
+.navLink:hover .navLinkBar,
+.navLink:focus-visible .navLinkBar {
+  width: 14px;
+  margin-right: 0.55rem;
+}
+
+.contactList {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  list-style: none;
+}
+
+.contactItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.contactIcon {
+  margin-top: 0.15rem;
+  color: var(--ft-red-spotlight);
+  flex-shrink: 0;
+}
+
+.contactValue {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: rgba(232, 236, 246, 0.68);
+  text-decoration: none;
+  transition: color 0.26s ease;
+}
+
+.contactValueLink:hover {
+  color: #ffffff;
+}
+
+.directionsLink {
+  margin-top: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #ff8488;
+  text-decoration: none;
+  transition: color 0.26s ease, gap 0.26s ease;
+}
+
+.directionsLink:hover {
+  color: #ffffff;
+  gap: 0.65rem;
+}
+
+/* ==========================================================================
+   Oversized Engraved Wordmark & Bottom Bar
+   ========================================================================== */
+
+.wordmarkBand {
+  position: relative;
+  user-select: none;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 2.25rem 0 1.25rem;
+}
+
+.wordmark {
+  text-align: center;
+  font-family: var(--font-syncopate), var(--font-montserrat), sans-serif;
+  font-size: clamp(2.4rem, 11.2vw, 7.8rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.045);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.13);
+}
+
+.bottomBar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 1.35rem 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(232, 236, 246, 0.44);
+}
+
+@media (min-width: 640px) {
+  .bottomBar {
+    flex-direction: row;
+  }
+}
+
+.backTopLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(232, 236, 246, 0.62);
+  text-decoration: none;
+  transition: color 0.26s ease, transform 0.26s ease;
+}
+
+.backTopLink:hover {
+  color: #ff8488;
+  transform: translateY(-2px);
+}

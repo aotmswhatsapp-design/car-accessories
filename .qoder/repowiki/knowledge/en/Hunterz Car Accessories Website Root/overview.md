@@ -1,1 +1,0 @@
-Repository root that holds the Next.js marketing site under frontend/ along with shared PostCSS/Tailwind config, documentation, and gitignore.

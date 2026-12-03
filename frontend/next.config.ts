@@ -19,9 +19,15 @@ const nextConfig: NextConfig = {
     // which produces a misleading build warning.
     root: path.resolve(process.cwd()),
     rules: {
+      // The repo keeps postcss.config.mjs at its root, outside this package, so
+      // Tailwind v4 is piped in through the Turbopack loader instead.
+      //
+      // `as` is deliberately omitted: it overrides the module type, and pinning
+      // it to `*.css` turned every *.module.css into a plain global stylesheet
+      // (empty class map, unhashed class names). Leaving it off keeps Tailwind
+      // processing while CSS Modules stay modules.
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
       },
     },
   },

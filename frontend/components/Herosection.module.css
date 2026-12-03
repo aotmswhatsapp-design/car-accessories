@@ -1,0 +1,1649 @@
+﻿/* ==========================================================================
+   HUNTERZ — Premium Car Accessories & Car Modification (Vijayawada)
+   Design Tokens & Layered Hero Architecture
+   ========================================================================== */
+
+.hzRoot {
+  /* Core Palette (Sampled from Reference Design) */
+  /* Dome palette — warm black, sampled from the reference hero. */
+  --dome-core: #1a1211;
+  --dome-mid: #120b0a;
+  --dome-rich: #0e0707;
+  --dome-deep: #0a0505;
+  --dome-rim: #070303;
+  --dial-charcoal-1: #232322;
+  --dial-charcoal-2: #2d2d2b;
+  --dial-charcoal-3: #1b1b1a;
+  --dial-active-bg: #363635;
+
+  --text-white: #ffffff;
+  --text-soft: rgba(255, 255, 255, 0.86);
+  --text-muted: rgba(255, 255, 255, 0.42);
+  --text-dim: #737371;
+
+  /* Figma BG Red Ellipse Baseline (1440 x 950 artboard):
+     x: -105px, y: -593px, width: 1650px, height: 1443px */
+  --dome-left: -7.2917%;
+  --dome-top: -62.421%;
+  --dome-width: 114.5833%;
+  --dome-height: 151.8947%;
+
+  /* Visible length of the car on slide 01. car.png is 767 × 432 and the body
+     spans 551 × 265 of it, so the img below is scaled up to match. */
+  --car-length: min(62vw, 84vh, 820px);
+
+  /* Diameter of the alloy wheel that stands in for the car on slide 02 */
+  --wheel-diameter: min(42vh, 32vw, 420px);
+
+  /* Height of the full tools PNG for slide 03; the emblem fills ~50% of it */
+  --gear-frame-height: min(88vh, 54vw, 800px);
+
+  /* Width of the engine cut-out for slide 04; its PNG is square and full-bleed */
+  --engine-size: min(44vh, 32vw, 420px);
+
+  /* Width of the control chip board for slide 05; the board fills most of it */
+  --chip-size: min(50vh, 36vw, 470px);
+
+  /* Parallax CSS variables updated smoothly via JS */
+  --px: 0px;
+  --py: 0px;
+  --car-shift-x: 0px;
+  --car-shift-y: 0px;
+  --car-tilt: 0deg;
+  --car-scale: 1;
+}
+
+/*
+ * Global element rules are deliberately not carried over: Tailwind's preflight
+ * already resets box-sizing, margins and padding, and this stylesheet is loaded
+ * by the home page only, so anything unscoped would restyle the rest of the
+ * site. The hero root carries what `body` used to.
+ */
+.hzRoot {
+  position: relative;
+  width: 100%;
+  background-color: #0b0b0c;
+  color: var(--text-white);
+  font-family: var(--font-montserrat), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+.hzRoot button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Hero Canvas Container
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  width: 100%;
+  /* Exactly one screen, never more. 100vh on mobile measures the viewport with
+     the URL bar retracted, and the old 680px floor made the hero taller than a
+     768px laptop's viewport — which cut the dial legend off below the fold.
+     The composition is percentage driven, so it scales with the canvas. */
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+}
+
+/* Matte black floor behind the radial dial — no grey wash, so the hero colour
+   and the section below it stay one continuous black. */
+.dial-base-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 85% 60% at 50% 96%,
+    #242627 0%,
+    #1b1e1e 42%,
+    #141717 78%,
+    #111414 100%
+  );
+}
+
+/* ==========================================================================
+   BG Dome — warm black ellipse; the arc below is the only lit edge
+   ========================================================================== */
+
+.hero-dome {
+  position: absolute;
+  left: var(--dome-left);
+  top: var(--dome-top);
+  width: var(--dome-width);
+  height: var(--dome-height);
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 58% 48% at 50% 42%,
+    var(--dome-core) 0%,
+    var(--dome-mid) 26%,
+    var(--dome-rich) 56%,
+    var(--dome-deep) 80%,
+    var(--dome-rim) 100%
+  );
+  box-shadow:
+    inset 0 -38px 70px rgba(0, 0, 0, 0.85),
+    inset 0 -4px 18px rgba(255, 255, 255, 0.1),
+    0 10px 44px rgba(0, 0, 0, 0.62);
+}
+
+.hero-spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 43%,
+    rgba(255, 236, 230, 0.09) 0%,
+    rgba(255, 220, 212, 0.03) 26%,
+    transparent 58%
+  );
+  pointer-events: none;
+  transform: translate(calc(var(--px) * 0.45), calc(var(--py) * 0.35));
+  transition: transform 0.25s ease-out;
+}
+
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 74% 66% at 50% 54%,
+    transparent 45%,
+    rgba(0, 0, 0, 0.58) 84%,
+    rgba(0, 0, 0, 0.9) 100%
+  );
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Dynamic SVG Geometry Overlay (Rim Glow, Dividers, Dots, Active Wedge)
+   ========================================================================== */
+
+.dial-geometry-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Bottom Curve — the page colour rises into the hero, so the full-height
+   canvas ends on an arc instead of a straight cut.
+   ========================================================================== */
+
+.hero-end-curve {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Scales with the viewport so the sweep shrinks with the hero on short
+     screens instead of eating a fixed slice of the dial. */
+  height: clamp(72px, 9vh, 148px);
+  z-index: 14;
+  pointer-events: none;
+}
+
+.hero-end-curve svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dial-rim-glow {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.dial-rim-stroke {
+  fill: none;
+  stroke: url(#rimStrokeGrad);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.dial-divider-line {
+  stroke: #0e0e0e;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.92;
+}
+
+.dial-divider-highlight {
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 1;
+}
+
+.dial-rim-dot {
+  fill: #ffffff;
+  transition: r 0.3s ease, opacity 0.3s ease;
+}
+
+.dial-sector-wedge {
+  fill: transparent;
+  transition: fill 0.35s ease;
+}
+
+.dial-sector-wedge.is-active {
+  fill: url(#activeSectorGrad);
+}
+
+/* ==========================================================================
+   Top Navigation Bar
+   ========================================================================== */
+
+.navbar {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: clamp(18px, 2.6vh, 30px) clamp(24px, 4.8vw, 72px) 0;
+}
+
+/* Navbar Logo.jpeg with Rounded Border Radius */
+.brand-logo-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  border-radius: 13px;
+  outline-offset: 4px;
+}
+
+.brand-logo-box {
+  display: block;
+  width: clamp(46px, 4.1vw, 60px);
+  height: clamp(46px, 4.1vw, 60px);
+  border-radius: 13px;
+  overflow: hidden;
+  background-color: #0a0a08;
+  border: 1.25px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+}
+
+.brand-logo-link:hover .brand-logo-box {
+  transform: translateY(-2px) scale(1.04);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.56),
+    0 0 18px rgba(255, 255, 255, 0.28);
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+/* Center Navigation Links */
+.nav-center {
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 3.6vw, 56px);
+}
+
+.nav-link {
+  position: relative;
+  font-size: clamp(11px, 0.92vw, 13.5px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.88);
+  padding: 6px 2px;
+  text-transform: uppercase;
+  /* Also used for the real /login links, not just the mockup buttons. */
+  text-decoration: none;
+  transition: color 0.22s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: #ffffff;
+  outline: none;
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Right Controls: Profile, Hamburger */
+.nav-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.5vw, 22px);
+}
+
+/* Signed-in account chip: the visitor's initial in a solid dot, their first
+   name beside it, and a small menu underneath. Signed-out visitors keep the
+   plain icon that links to /login. */
+.profile {
+  position: relative;
+}
+
+.profile-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.9);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.profile-trigger:hover,
+.profile-trigger:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  outline: none;
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #e1383f;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.profile-name {
+  max-width: 110px;
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.profile-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  min-width: 216px;
+  padding: 6px;
+  background: rgba(22, 20, 22, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+
+.profile.open .profile-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.profile-id {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 4px;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.profile-id-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.profile-id-email {
+  overflow: hidden;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.76);
+  text-align: left;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.profile-item:hover,
+.profile-item:focus-visible {
+  background: rgba(225, 56, 63, 0.28);
+  color: #ffffff;
+  outline: none;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.9);
+  transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+.icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Hero Centerpiece Stage: Syncopate Wordmark + Car
+   ========================================================================== */
+
+.hero-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Background Display Typography: Syncopate, Bold, 92.08px, Drop Shadow */
+.hero-wordmark-wrap {
+  position: absolute;
+  left: 50%;
+  top: 17.8%;
+  transform: translate(calc(-50% - var(--px) * 0.55), calc(var(--py) * -0.35));
+  z-index: 2;
+  width: 100%;
+  text-align: center;
+  transition: transform 0.22s ease-out;
+}
+
+.hero-wordmark {
+  font-family: var(--font-syncopate), sans-serif;
+  font-weight: 700;
+  /* Exact 92.08px at 1440px viewport width (6.3944vw = 92.08px) */
+  font-size: clamp(2.1rem, 6.3944vw, 92.08px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  display: inline-block;
+  padding: 0 12px;
+  background: linear-gradient(
+    180deg,
+    #ece9e5 0%,
+    #d3cfcb 38%,
+    #a8a4a0 70%,
+    #7c7976 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  /* Crisp multi-layered Drop Shadow Effect */
+  filter:
+    drop-shadow(0px 10px 16px rgba(0, 0, 0, 0.55))
+    drop-shadow(0px 3px 4px rgba(0, 0, 0, 0.38));
+}
+
+/* Top-Down Car Stage (Overlapping Bottom Half of HUNTERZ Typography) */
+.hero-car-stage {
+  position: absolute;
+  left: 50%;
+  top: 46.5%;
+  transform: translate(
+    calc(-50% + var(--px) * 0.85 + var(--car-shift-x)),
+    calc(-50% + var(--py) * 0.55 + var(--car-shift-y))
+  );
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+/* Ground Ambient Contact Shadow Beneath Car */
+.car-ground-shadow {
+  position: absolute;
+  width: calc(var(--car-length) * 0.98);
+  height: calc(var(--car-length) * 0.26);
+  top: 86%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.82) 0%,
+    rgba(0, 0, 0, 0.5) 48%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  filter: blur(18px);
+  z-index: 0;
+}
+
+/* Unrotated shadow wrapper so CSS drop-shadow falls cleanly downward */
+.hero-car-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--car-length);
+  height: calc(var(--car-length) * 0.48);
+  transform: scale(var(--car-scale)) rotate(var(--car-tilt));
+  filter:
+    drop-shadow(0px 26px 28px rgba(18, 0, 0, 0.68))
+    drop-shadow(0px 8px 12px rgba(0, 0, 0, 0.48));
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: carEntrance 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* car.png is 767 × 432 with the car facing RIGHT; the body is 551 × 265 of it,
+   so these factors scale the file until the visible car measures --car-length. */
+.hero-car-img {
+  width: calc(var(--car-length) * 1.392);
+  height: calc(var(--car-length) * 0.784);
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  display: block;
+}
+
+/* ==========================================================================
+   02 · Alloy Wheel Stage
+   --------------------------------------------------------------------------
+   The rim photo takes the car's place while Alloy Wheels & Stance is active:
+   same centre point, its own diameter, and a slow idle spin applied by JS.
+   ========================================================================== */
+
+.hero-wheel-stage {
+  position: absolute;
+  left: 50%;
+  top: 45.5%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: var(--wheel-diameter);
+  height: var(--wheel-diameter);
+  transform: translate(
+    calc(-50% + var(--px) * 0.85),
+    calc(-50% + var(--py) * 0.55)
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.hero[data-active="1"] .hero-wheel-stage {
+  opacity: 1;
+}
+
+/* The car steps aside while a stand-in visual is on show, instead of peeking
+   through it. */
+.hero[data-active="1"] .hero-car-stage,
+.hero[data-active="2"] .hero-car-stage,
+.hero[data-active="3"] .hero-car-stage,
+.hero[data-active="4"] .hero-car-stage {
+  opacity: 0;
+}
+
+/* Contact halo so the black tyre separates from the lit red dome. */
+.hero-wheel-glow {
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 240, 235, 0.08) 0%,
+    rgba(255, 255, 255, 0.03) 52%,
+    rgba(255, 255, 255, 0) 74%
+  );
+}
+
+.hero-wheel-rotor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  filter: drop-shadow(0 24px 34px rgba(0, 0, 0, 0.72));
+  will-change: transform;
+}
+
+/* The photo is square with black corners; the circle crop keeps them out. */
+.hero-wheel-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: contain;
+  display: block;
+}
+
+/* ==========================================================================
+   03 · Car Mods & Studio Stage
+   --------------------------------------------------------------------------
+   The tools emblem takes the car's place while Premium Car Accessories is
+   active. Its PNG is 736 × 1308 with transparent padding, so the frame is
+   sized here and the emblem lands at roughly half of that height.
+   ========================================================================== */
+
+.hero-gear-stage {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  height: var(--gear-frame-height);
+  aspect-ratio: 736 / 1308;
+  transform: translate(
+    calc(-50% + var(--px) * 0.85),
+    calc(-50% + var(--py) * 0.55)
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.hero[data-active="2"] .hero-gear-stage {
+  opacity: 1;
+}
+
+/* Warm halo so the chrome edges lift off the black dome. */
+.hero-gear-glow {
+  position: absolute;
+  inset: 12% -16%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 244, 238, 0.1) 0%,
+    rgba(255, 255, 255, 0.04) 46%,
+    rgba(255, 255, 255, 0) 72%
+  );
+}
+
+.hero-gear-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.7));
+}
+
+/* ==========================================================================
+   04 · Performance & Exhaust Stage
+   --------------------------------------------------------------------------
+   The engine cut-out takes the car's place while Performance & Exhaust is
+   active. Its PNG is square and the engine fills ~90% of the frame, so the
+   stage is sized to the visual itself rather than to the file.
+   ========================================================================== */
+
+.hero-engine-stage {
+  position: absolute;
+  left: 50%;
+  top: 46.5%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: var(--engine-size);
+  height: var(--engine-size);
+  transform: translate(
+    calc(-50% + var(--px) * 0.85),
+    calc(-50% + var(--py) * 0.55)
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.hero[data-active="3"] .hero-engine-stage {
+  opacity: 1;
+}
+
+/* Warm halo so the cast-iron block separates from the black dome. */
+.hero-engine-glow {
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 244, 238, 0.1) 0%,
+    rgba(255, 255, 255, 0.04) 48%,
+    rgba(255, 255, 255, 0) 72%
+  );
+}
+
+.hero-engine-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.7));
+}
+
+/* ==========================================================================
+   05 · Ambient & Audio Tech Stage
+   --------------------------------------------------------------------------
+   The chip board takes the car's place while Ambient & Audio Tech is active.
+   Its PNG is square with the board in the middle, so the stage matches the
+   file and the board lands at roughly three quarters of it.
+   ========================================================================== */
+
+.hero-chip-stage {
+  position: absolute;
+  left: 50%;
+  top: 46.5%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: var(--chip-size);
+  height: var(--chip-size);
+  transform: translate(
+    calc(-50% + var(--px) * 0.85),
+    calc(-50% + var(--py) * 0.55)
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.hero[data-active="4"] .hero-chip-stage {
+  opacity: 1;
+}
+
+/* Warm halo so the dark board separates from the black dome. */
+.hero-chip-glow {
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 244, 238, 0.1) 0%,
+    rgba(255, 255, 255, 0.04) 48%,
+    rgba(255, 255, 255, 0) 72%
+  );
+}
+
+.hero-chip-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.7));
+}
+
+@keyframes carEntrance {
+  from {
+    opacity: 0;
+    transform: translateX(-56px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Hero Center Copy (Above Curved Radial Rim)
+   ========================================================================== */
+
+.hero-copy {
+  position: absolute;
+  left: 50%;
+  top: 71.2%;
+  transform: translateX(-50%);
+  z-index: 10;
+  text-align: center;
+  width: min(90vw, 720px);
+  pointer-events: none;
+}
+
+.hero-title {
+  font-family: var(--font-montserrat), sans-serif;
+  font-weight: 800;
+  font-size: clamp(16px, 1.95vw, 28px);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.hero-subtitle {
+  margin-top: clamp(6px, 0.9vh, 10px);
+  font-family: var(--font-montserrat), sans-serif;
+  font-weight: 500;
+  font-size: clamp(10px, 0.85vw, 12.5px);
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.hero-copy.is-switching .hero-title,
+.hero-copy.is-switching .hero-subtitle {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* ==========================================================================
+   Curved 5-Segment Radial Dial (01 – 05)
+   ========================================================================== */
+
+.radial-dial {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.dial-item {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: clamp(118px, 12.5vw, 182px);
+  padding: 6px 4px;
+  transform-origin: center center;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Index Number (01–05) sits just INSIDE the red dome along the glowing curve */
+.dial-num {
+  font-family: var(--font-montserrat), sans-serif;
+  font-weight: 700;
+  font-size: clamp(17px, 1.85vw, 27px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  margin-bottom: clamp(20px, 2.8vh, 30px);
+  transition: color 0.28s ease, transform 0.28s ease, text-shadow 0.28s ease;
+}
+
+/* Icon Badge sits just OUTSIDE the rim inside the dark charcoal sector */
+.dial-icon-box {
+  width: clamp(38px, 3.6vw, 52px);
+  height: clamp(32px, 3vw, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.26);
+  transition: color 0.3s ease, transform 0.3s ease, filter 0.3s ease;
+}
+
+.dial-icon-box svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* 2-Line Uppercase Feature Label */
+.dial-label {
+  margin-top: clamp(5px, 0.8vh, 9px);
+  font-family: var(--font-montserrat), sans-serif;
+  font-weight: 600;
+  font-size: clamp(8.5px, 0.76vw, 11.5px);
+  line-height: 1.32;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.36);
+  max-width: 150px;
+  transition: color 0.3s ease;
+}
+
+/* Hover State */
+.dial-item:hover .dial-num,
+.dial-item:focus-visible .dial-num {
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.dial-item:hover .dial-icon-box,
+.dial-item:focus-visible .dial-icon-box {
+  color: rgba(255, 255, 255, 0.75);
+  transform: scale(1.07);
+}
+
+.dial-item:hover .dial-label,
+.dial-item:focus-visible .dial-label {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Active State (Defaults to 03 Center Speedometer) */
+.dial-item.is-active .dial-num {
+  color: #ffffff;
+  transform: scale(1.08);
+  text-shadow:
+    0 0 18px rgba(255, 255, 255, 0.55),
+    0 3px 12px rgba(0, 0, 0, 0.5);
+}
+
+.dial-item.is-active .dial-icon-box {
+  color: #ffffff;
+  transform: scale(1.14);
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.45));
+}
+
+.dial-item.is-active .dial-label {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Center Slot 03 slightly tighter spacing so the label never clips at viewport bottom */
+.dial-item[data-index="2"] .dial-num {
+  margin-bottom: clamp(16px, 2.2vh, 24px);
+}
+
+.dial-item[data-index="2"] .dial-label {
+  margin-top: 3px;
+  font-size: clamp(8px, 0.68vw, 10px);
+}
+
+/* ==========================================================================
+   Interactive Slide-Out Drawer & Modals
+   ========================================================================== */
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 40;
+}
+
+.side-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(360px, 88vw);
+  height: 100vh;
+  background: linear-gradient(165deg, #211011 0%, #151515 65%, #111111 100%);
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 26px;
+  transform: translateX(102%);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: -20px 0 50px rgba(0, 0, 0, 0.65);
+}
+
+.side-drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.drawer-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drawer-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.drawer-brand-name {
+  display: block;
+  font-family: var(--font-syncopate), sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+
+.drawer-brand-loc {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: 3px;
+}
+
+.close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 24px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.72);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.drawer-nav {
+  list-style: none;
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.drawer-item {
+  width: 100%;
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid transparent;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.drawer-item span {
+  font-family: var(--font-syncopate), sans-serif;
+  font-size: 12px;
+  color: #fa6166;
+}
+
+.drawer-item:hover,
+.drawer-item.active {
+  background: rgba(225, 56, 63, 0.16);
+  border-color: rgba(250, 97, 102, 0.35);
+  color: #ffffff;
+}
+
+.drawer-footer {
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.drawer-meta-label {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.drawer-meta-val {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.86);
+  margin-top: 4px;
+}
+
+.drawer-cta,
+.modal-submit-btn {
+  margin-top: 16px;
+  width: 100%;
+  /* The drawer CTA is a link to the enquiry section, so it needs the anchor reset. */
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  padding: 13px 18px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #b80c10, #e1383f);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px rgba(184, 12, 16, 0.38);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.drawer-cta:hover,
+.modal-submit-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+/* Glass Overlay Modals (Search & Auth) */
+.overlay-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 4, 4, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.overlay-modal[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(460px, 100%);
+  background: linear-gradient(160deg, rgba(36, 17, 18, 0.96), rgba(22, 22, 22, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+}
+
+.modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.modal-top h3 {
+  font-family: var(--font-syncopate), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.modal-desc {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.68);
+  margin-bottom: 18px;
+}
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 11px 14px;
+}
+
+.search-input-wrap svg {
+  width: 18px;
+  height: 18px;
+  color: rgba(255, 255, 255, 0.55);
+  flex-shrink: 0;
+}
+
+.search-input-wrap input {
+  width: 100%;
+  background: none;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13.5px;
+}
+
+.search-results {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.search-result-btn {
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.search-result-btn:hover {
+  background: rgba(225, 56, 63, 0.2);
+  border-color: rgba(250, 97, 102, 0.45);
+}
+
+.search-result-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.search-result-sub {
+  display: block;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 3px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.62);
+  margin-bottom: 6px;
+}
+
+.field input {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.field input:focus {
+  border-color: #e1383f;
+}
+
+.form-status {
+  font-size: 12px;
+  color: #ffb3b5;
+  min-height: 16px;
+}
+
+/* ==========================================================================
+   Responsive Adjustments (Tablet & Mobile)
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .nav-center {
+    display: none;
+  }
+
+  /* With the centre links gone, the icon group would auto-place into the
+     `auto` column and float mid-header; pin it to the right-hand column. */
+  .nav-right {
+    grid-column: 3;
+  }
+
+  .hero-wordmark-wrap {
+    top: 19%;
+  }
+
+  .hero-car-stage {
+    top: 43%;
+  }
+
+  :root {
+    --car-length: min(78vw, 46vh, 420px);
+  }
+
+  .hero {
+    --wheel-diameter: min(40vh, 56vw, 340px);
+    --gear-frame-height: min(80vh, 130vw, 620px);
+    --engine-size: min(34vh, 62vw, 300px);
+    --chip-size: min(40vh, 78vw, 340px);
+  }
+}
+
+@media (max-width: 680px) {
+  .hero-copy {
+    top: 67%;
+  }
+
+  /* The chip collapses to its initial so it still fits beside the hamburger. */
+  .profile-name {
+    display: none;
+  }
+
+  .profile-trigger {
+    padding: 4px;
+  }
+}
+
+/* Portrait canvases push the outer dial items past the viewport edge, so their
+   captions would render half-clipped. Keep the active caption only, exactly as
+   the phone layout does. */
+@media (max-aspect-ratio: 1/1) {
+  .dial-label {
+    display: none;
+  }
+
+  .dial-item.is-active .dial-label {
+    display: block;
+    font-size: 8.5px;
+    max-width: 96px;
+  }
+}
+
+/* Landscape phones and short split-screen windows: the composition is built for
+   a portrait canvas, so the straplines are dropped rather than allowed to
+   collide with the dial. The hero still fills the screen exactly. */
+@media (max-height: 560px) {
+  .hero-subtitle,
+  .dial-icon-box,
+  .dial-label,
+  .dial-item.is-active .dial-label {
+    display: none;
+  }
+
+  .hero-copy {
+    top: 74%;
+  }
+}
+
+/* ==========================================================================
+   Flat Panel Layout (Mobile & Tablet Only)
+   --------------------------------------------------------------------------
+   Below 960px the elliptical dome, the luminous rim arc and the radial dial are
+   swapped for a rectangular panel with a straight five-up tab row along the
+   bottom. Everything is scoped to this query, so the curved desktop/tablet-wide
+   composition upstream is left exactly as it is.
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  /* Dome → full-bleed rectangle with a flat vertical wash. */
+  .hero-dome {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    background: linear-gradient(
+      180deg,
+      #1a1211 0%,
+      #140c0b 32%,
+      #0e0707 62%,
+      #0a0505 100%
+    );
+    box-shadow: none;
+  }
+
+  .hero-spotlight {
+    background: radial-gradient(
+      ellipse 120% 46% at 50% 26%,
+      rgba(255, 236, 230, 0.07) 0%,
+      transparent 70%
+    );
+  }
+
+  .hero-vignette {
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0) 40%,
+      rgba(0, 0, 0, 0.42) 78%,
+      rgba(0, 0, 0, 0.68) 100%
+    );
+  }
+
+  .dial-base-bg {
+    background: linear-gradient(180deg, #0e0707 0%, #141717 70%, #1b1e1e 100%);
+  }
+
+  /* The rim arc, sector dividers, dot ring and active wedge are all ellipse
+     geometry — none of them belong in a rectangular panel. */
+  .dial-geometry-svg {
+    display: none;
+  }
+
+  /* Straight seam into the section below instead of the sweeping curve. */
+  .hero-end-curve {
+    height: 26px;
+    background: #34363b;
+  }
+
+  .hero-end-curve svg {
+    display: none;
+  }
+
+  /* Copy sits clear of the tab row that now owns the bottom edge. */
+  .hero-copy {
+    top: 66%;
+  }
+
+  /* Radial dial → straight five-up tab row. The per-item left/top/rotation is
+     written inline from the ellipse maths, so it has to be neutralised. */
+  .radial-dial {
+    inset: auto 0 26px 0;
+    height: auto;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 10px 10px 8px;
+    background: linear-gradient(
+      180deg,
+      rgba(14, 7, 7, 0) 0%,
+      rgba(13, 10, 10, 0.9) 34%,
+      #111414 100%
+    );
+  }
+
+  .dial-item {
+    position: static !important;
+    transform: none !important;
+    flex: 1 1 0;
+    width: auto;
+    max-width: none;
+    /* Comfortable thumb target on every tab. */
+    min-width: 44px;
+    min-height: 48px;
+    justify-content: center;
+    padding: 8px 2px 6px;
+    border-radius: 10px;
+    transition:
+      background 0.25s ease,
+      box-shadow 0.25s ease,
+      scale 0.18s ease;
+  }
+
+  .dial-item .dial-num,
+  .dial-item[data-index="2"] .dial-num {
+    margin-bottom: 6px;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+  }
+
+  .dial-item .dial-icon-box {
+    width: 32px;
+    height: 27px;
+  }
+
+  /* Five captions cannot share one phone-width row; the copy block above
+     already names the active slide. */
+  .dial-item .dial-label,
+  .dial-item.is-active .dial-label {
+    display: none;
+  }
+
+  .dial-item.is-active {
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .dial-item.is-active .dial-icon-box {
+    transform: scale(1.05);
+  }
+
+  /* ------------------------------------------------------------------------
+     Touch type scale — bigger, tighter, with a soft warm halo so the copy
+     reads at arm's length without shouting.
+     ------------------------------------------------------------------------ */
+  .hero-wordmark {
+    /* Only ever raises the phone size; tablets keep their vw-derived value. */
+    font-size: max(2.3rem, clamp(2.1rem, 6.3944vw, 92.08px));
+    letter-spacing: 0.03em;
+    filter:
+      drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55))
+      drop-shadow(0 0 32px rgba(255, 238, 230, 0.09));
+  }
+
+  .hero-title {
+    font-size: clamp(1.12rem, 4.7vw, 1.3rem);
+    line-height: 1.18;
+    letter-spacing: 0.012em;
+    /* Glow sits behind the glyphs and reads through the gradient fill. */
+    text-shadow:
+      0 2px 22px rgba(255, 238, 230, 0.24),
+      0 6px 18px rgba(0, 0, 0, 0.55);
+    background: linear-gradient(180deg, #ffffff 0%, #f7f3ef 56%, #cec8c3 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition:
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Hairline rule that reveals under the active slide title. */
+  .hero-title::after {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 2px;
+    margin: 10px auto 0;
+    border-radius: 2px;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.85) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  .hero-copy.is-switching .hero-title::after {
+    opacity: 0;
+    transform: scaleX(0.25);
+  }
+
+  .hero-subtitle {
+    font-size: clamp(0.78rem, 3.15vw, 0.88rem);
+    line-height: 1.45;
+    letter-spacing: 0.045em;
+    color: rgba(255, 255, 255, 0.86);
+    transition:
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Out fast, in slow: the outgoing line clears inside the 170ms copy swap, the
+     incoming one eases up over half a second. */
+  .hero-copy.is-switching .hero-title,
+  .hero-copy.is-switching .hero-subtitle {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    transition-duration: 0.18s;
+  }
+
+  /* ------------------------------------------------------------------------
+     Product stages — cross-fade with a gentle settle instead of a hard swap.
+     `scale` is used rather than `transform` so the parallax translate on each
+     stage stays untouched.
+     ------------------------------------------------------------------------ */
+  .hero-car-stage,
+  .hero-wheel-stage,
+  .hero-gear-stage,
+  .hero-engine-stage,
+  .hero-chip-stage {
+    scale: 0.93;
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.55s ease,
+      scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero[data-active="0"] .hero-car-stage,
+  .hero[data-active="1"] .hero-wheel-stage,
+  .hero[data-active="2"] .hero-gear-stage,
+  .hero[data-active="3"] .hero-engine-stage,
+  .hero[data-active="4"] .hero-chip-stage {
+    scale: 1;
+  }
+
+  /* ------------------------------------------------------------------------
+     Touch feedback — press states stand in for the hover-only cues.
+     ------------------------------------------------------------------------ */
+  .dial-item:active {
+    scale: 0.94;
+    background: rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .dial-item:active .dial-num {
+    color: #ffffff;
+    text-shadow: 0 0 16px rgba(255, 255, 255, 0.8);
+  }
+
+  .dial-item:active .dial-icon-box {
+    color: #ffffff;
+    transform: scale(0.9);
+  }
+}

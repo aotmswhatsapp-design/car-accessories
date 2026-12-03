@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "./lib/prisma";
 import { logger } from "./lib/logger";
 import { authRouter } from "./modules/auth/auth.routes";
+import { adminProductsRouter, productsRouter } from "./modules/products/products.routes";
 import { uploadsRouter } from "./modules/uploads/uploads.routes";
 
 export const routes = Router();
@@ -36,6 +37,8 @@ routes.use("/auth", authRouter);
 
 routes.use("/admin/uploads", uploadsRouter);
 
-// Phase 2: /admin/categories, /admin/products, /admin/settings
-// Phase 3: /products, /categories      (public catalogue)
+routes.use("/products", productsRouter);
+routes.use("/admin/products", adminProductsRouter);
+
+// Phase 2: /admin/categories, /admin/settings
 // Phase 4: /orders, /payments/webhook

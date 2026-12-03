@@ -1,38 +1,146 @@
 "use client";
 
+import * as React from "react";
+import { LazyMotion, domAnimation, m } from "motion/react";
 import { useReveal } from "@/components/useReveal";
+import styles from "./WhyHunterz.module.css";
 
-const reasons = [
+export type WhyColorTheme = "crimson" | "blue" | "purple" | "orange";
+
+export interface WhyStep {
+  title: string;
+  description: string;
+  colorTheme?: WhyColorTheme;
+  colors?: {
+    bg: string;
+    text: string;
+    border: string;
+  };
+}
+
+export interface WhyStepPosition {
+  className?: string;
+  rotate?: string;
+}
+
+export interface WhyHunterzProps {
+  features?: WhyStep[];
+  className?: string;
+  stepPositions?: WhyStepPosition[];
+}
+
+const DEFAULT_REASONS: WhyStep[] = [
   {
-    index: "01",
     title: "Premium Products",
-    copy: "Carefully selected automotive products from recognized brands, chosen for quality, performance and reliability.",
+    description:
+      "Carefully selected automotive products from recognized brands, chosen for quality, performance and reliability.",
+    colorTheme: "crimson",
   },
   {
-    index: "02",
     title: "Professional Installation",
-    copy: "Experienced technicians and proper installation practices for a clean, precise and reliable finish.",
+    description:
+      "Experienced technicians and proper installation practices for a clean, precise and reliable finish.",
+    colorTheme: "blue",
   },
   {
-    index: "03",
     title: "Personalized Solutions",
-    copy: "Recommendations based on your vehicle, usage, preferences and individual goals.",
+    description:
+      "Recommendations based on your vehicle, usage, preferences and individual goals.",
+    colorTheme: "purple",
   },
   {
-    index: "04",
     title: "Complete Automotive Care",
-    copy: "Protection, styling, comfort, technology and customization — all under one roof.",
+    description:
+      "Protection, styling, comfort, technology and customization — all under one roof.",
+    colorTheme: "crimson",
   },
 ];
 
-const values = ["Quality", "Precision", "Experience", "Detail"];
+const VALUES = ["Quality", "Precision", "Experience", "Detail"];
+
+const THEME_CLASS: Record<WhyColorTheme, string> = {
+  crimson: styles.themeCrimson,
+  blue: styles.themeBlue,
+  purple: styles.themePurple,
+  orange: styles.themeOrange,
+};
+
+const POS_CLASSES = [styles.pos0, styles.pos1, styles.pos2, styles.pos3, styles.pos4];
+
+function Pin({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M16 3a1 1 0 0 1 .117 1.993l-.117 .007v4.764l1.894 3.789a1 1 0 0 1 .1 .331l.006 .116v2a1 1 0 0 1 -.883 .993l-.117 .007h-4v4a1 1 0 0 1 -1.993 .117l-.007 -.117v-4h-4a1 1 0 0 1 -.993 -.883l-.007 -.117v-2a1 1 0 0 1 .06 -.34l.046 -.107l1.894 -3.791v-4.762a1 1 0 0 1 -.117 -1.993l.117 -.007h8z" />
+    </svg>
+  );
+}
+
+interface PinnedCardProps {
+  number: string;
+  title: string;
+  description: string;
+  colorTheme?: WhyColorTheme;
+  positionClass?: string;
+  customClass?: string;
+  customRotate?: string;
+  colors?: {
+    bg: string;
+    text: string;
+    border: string;
+  };
+}
+
+function PinnedCard({
+  number,
+  title,
+  description,
+  colorTheme = "crimson",
+  positionClass,
+  customClass,
+  customRotate,
+  colors,
+}: PinnedCardProps) {
+  const themeClass = colors ? "" : THEME_CLASS[colorTheme];
+
+  return (
+    <article
+      className={`${styles.cardSlot} ${positionClass ?? ""} ${customClass ?? ""} ${customRotate ?? ""} ${themeClass}`}
+    >
+      <div className={styles.cardShell}>
+        <Pin className={`${styles.pinIcon} ${colors?.text ?? ""}`} />
+        <div
+          className={`${styles.cardInner} ${colors?.bg ?? ""} ${colors?.border ?? ""}`}
+        >
+          <span className={`${styles.cardNumber} ${colors?.text ?? ""}`}>
+            {number}
+          </span>
+          <h3 className={styles.cardTitle}>{title}</h3>
+          <p className={styles.cardDesc}>{description}</p>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 /**
- * "Why Hunterz" — the four reasons panel.
- * Entrance motion is delegated to `useReveal`; hover motion stays CSS-only
- * (lift, ignition line, orbiting ring, rotating plus, flame glow).
+ * "Why Hunterz — The Difference Is in the Detail."
+ * Built on a titanium-grey ruled studio pinboard with staggered pinned cards
+ * linked by an animated dashed SVG trajectory (`motion/react`).
  */
-export default function WhyHunterz() {
+export default function WhyHunterz({
+  features,
+  className = "",
+  stepPositions,
+}: WhyHunterzProps) {
   const { ref, reveal: revealed } = useReveal<HTMLElement>();
 
   const reveal = (delay: number, extra = "") => ({
@@ -40,135 +148,161 @@ export default function WhyHunterz() {
     style: { animationDelay: `${delay}ms` },
   });
 
+  const data = features && features.length > 0 ? features : DEFAULT_REASONS;
+
+  let height = 900;
+  if (data.length === 1) height = 380;
+  else if (data.length === 2) height = 450;
+  else if (data.length === 3) height = 780;
+  else if (data.length === 4) height = 900;
+  else height = 1150;
+
+  const pathD = data.reduce((acc, _, index) => {
+    if (index >= data.length - 1) return acc;
+    if (index === 0) return "M 280 150 C 500 150, 540 265, 720 265";
+    if (index === 1) return `${acc} C 850 265, 500 355, 280 465`;
+    if (index === 2) return `${acc} C 280 595, 550 705, 745 705`;
+    if (index === 3) return `${acc} C 930 705, 500 795, 280 855`;
+    return acc;
+  }, "");
+
   return (
-    <section
-      id="why"
-      ref={ref}
-      className="relative isolate overflow-hidden border-t border-white/[0.07] bg-ink-950 py-[clamp(3.5rem,8vw,6.5rem)] text-white"
-    >
-      {/* ── Ambient background ─────────────────────────────────────── */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(105%_85%_at_8%_0%,black_0%,transparent_72%)]" />
+    <LazyMotion features={domAnimation}>
+      <section
+        id="why"
+        ref={ref}
+        className={`${styles.section} ${className}`}
+        aria-labelledby="why-hunterz-heading"
+      >
+        {/* ── Grey Ruled Pinboard Backdrop ─────────────────────────── */}
+        <div aria-hidden="true" className={styles.backdrop}>
+          <div className={styles.greyWash} />
+          <div className={styles.ruledLines} />
+          <div className={styles.edgeFadeLeft} />
+          <div className={styles.edgeFadeRight} />
+          <div className={styles.crimsonGlowLeft} />
+          <div className={styles.crimsonGlowRight} />
+          <div className={styles.topRim} />
+          <div className={styles.bottomRim} />
+        </div>
 
-        <div className="absolute -left-24 top-0 h-[360px] w-[360px] rounded-full bg-flame-600/12 blur-[130px] animate-glow" />
-        <div className="absolute right-[-8%] top-[-16%] h-[420px] w-[420px] rounded-full bg-flame-500/10 blur-[140px] animate-glow [animation-delay:2.4s]" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent" />
-      </div>
+        <div className={styles.container}>
+          {/* ── Header ─────────────────────────────────────────────── */}
+          <div className={styles.headerGrid}>
+            <div>
+              <div {...reveal(0, styles.eyebrowRow)}>
+                <span aria-hidden="true" className={styles.eyebrowDot} />
+                <span aria-hidden="true" className={styles.eyebrowLine} />
+                <span className={styles.eyebrowText}>Why Hunterz</span>
+              </div>
 
-      <div className="mx-auto w-full max-w-7xl px-6 lg:px-10">
-        {/* ── Header ───────────────────────────────────────────────── */}
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <div {...reveal(0, "flex items-center gap-3")}>
-              <span aria-hidden className="h-px w-8 bg-flame-500/80" />
-              <span className="text-[9px] font-semibold uppercase tracking-[0.36em] text-flame-400">
-                Why Hunterz
-              </span>
+              <h2 id="why-hunterz-heading" className={styles.heading}>
+                <span {...reveal(80, styles.headingWhite)}>The Difference</span>
+                <span {...reveal(160, styles.headingLine)}>
+                  <span className={styles.headingWhiteInline}>Is in the </span>
+                  <span className={styles.headingCrimsonInline}>Detail.</span>
+                </span>
+              </h2>
             </div>
 
-            <h2 className="font-display mt-5 text-[clamp(2.1rem,min(5.8vw,7.4vh),4.6rem)] font-medium uppercase leading-[0.9] tracking-[0.005em]">
-              <span {...reveal(90, "block")}>
-                <span className="text-shimmer">The Difference</span>
-              </span>
-              <span {...reveal(170, "block")}>
-                Is in the <span className="text-flame-500">Detail.</span>
-              </span>
-            </h2>
+            <div {...reveal(220, styles.copyCol)}>
+              <p className={styles.description}>
+                Your vehicle deserves more than a product. It deserves the right
+                product, the right installation and the right attention to detail.
+              </p>
+            </div>
           </div>
 
-          <div className="lg:col-span-4 lg:col-start-9 lg:pb-1">
-            <p
-              {...reveal(
-                250,
-                "max-w-sm text-[14px] leading-relaxed text-white/55 sm:text-[15px] lg:ml-auto",
-              )}
+          {/* ── Staggered Pinned Cards + Animated Dashed SVG Path ──── */}
+          <div {...reveal(280, styles.boardWrap)}>
+            <div
+              className={styles.boardCanvas}
+              style={{ "--why-board-height": `${height}px` } as React.CSSProperties}
             >
-              Your vehicle deserves more than a product. It deserves the right product,
-              the right installation and the right attention to detail.
-            </p>
-          </div>
-        </div>
+              {data.length > 1 && pathD ? (
+                <svg
+                  className={styles.connectorSvg}
+                  viewBox={`0 0 1000 ${height}`}
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="whyPathGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="rgba(250, 97, 102, 0.72)" />
+                      <stop offset="45%" stopColor="rgba(255, 255, 255, 0.45)" />
+                      <stop offset="100%" stopColor="rgba(250, 97, 102, 0.78)" />
+                    </linearGradient>
+                  </defs>
 
-        {/* ── Reason cards ─────────────────────────────────────────── */}
-        <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4 lg:gap-4">
-          {reasons.map((reason, i) => (
-            <article
-              key={reason.index}
-              {...reveal(
-                120 + i * 80,
-                "group relative flex min-h-[268px] flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-ink-800/80 via-ink-900/55 to-ink-950/40 p-5 transition-[translate,border-color,background-color] duration-500 hover:-translate-y-1.5 hover:border-flame-500/35",
-              )}
-            >
-              {/* ignition line */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-px origin-center scale-x-0 bg-gradient-to-r from-transparent via-flame-400 to-transparent transition-transform duration-700 group-hover:scale-x-100"
-              />
-
-              {/* hover bloom */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100 [background:radial-gradient(125%_105%_at_50%_120%,rgba(255,106,18,0.22),transparent_70%)]"
-              />
-
-              {/* sheen */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/[0.06] to-transparent transition-transform duration-[1400ms] group-hover:translate-x-full"
-              />
-
-              <div className="relative flex items-start justify-between">
-                <span className="font-display text-[10px] tracking-[0.3em] text-white/25 transition-colors duration-500 group-hover:text-flame-400">
-                  {reason.index}
-                </span>
-
-                <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full border border-flame-500/35 text-flame-400 transition-[rotate,background-color,border-color,color] duration-500 group-hover:rotate-90 group-hover:border-flame-400 group-hover:bg-flame-500 group-hover:text-ink-950">
-                  <span
-                    aria-hidden
-                    className="absolute inset-0 rounded-full border border-dashed border-flame-500/30 animate-orbit-slow"
+                  {/* Soft crimson-glow trace beneath the animated dashed line */}
+                  <path
+                    d={pathD}
+                    stroke="rgba(225, 56, 63, 0.24)"
+                    strokeWidth="6"
+                    fill="none"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
                   />
-                  <span className="relative text-[13px] leading-none">+</span>
-                </span>
-              </div>
 
-              <div className="relative mt-10">
-                <h3 className="font-display text-[17px] font-medium uppercase leading-tight tracking-[0.04em] text-white/85 transition-colors duration-500 group-hover:text-white">
-                  {reason.title}
-                </h3>
-                <p className="mt-3 min-h-[59px] text-[12px] leading-relaxed text-white/45 transition-colors duration-500 group-hover:text-white/60">
-                  {reason.copy}
-                </p>
-                <span
-                  aria-hidden
-                  className="mt-5 block h-px w-10 bg-gradient-to-r from-flame-500 to-transparent transition-[width] duration-500 group-hover:w-16"
-                />
-              </div>
-            </article>
-          ))}
-        </div>
+                  <m.path
+                    d={pathD}
+                    stroke="url(#whyPathGrad)"
+                    strokeWidth="2.2"
+                    strokeDasharray="8 6"
+                    fill="none"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    initial={{ strokeDashoffset: 0 }}
+                    animate={{ strokeDashoffset: -140 }}
+                    transition={{
+                      duration: 3,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                  />
+                </svg>
+              ) : null}
 
-        {/* ── Values rail ──────────────────────────────────────────── */}
-        <div
-          {...reveal(520, "mt-12 flex items-center gap-4 sm:gap-6")}
-        >
-          <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-transparent to-white/12" />
+              {data.map((step, index) => {
+                const customPos = stepPositions?.[index % stepPositions.length];
+                const defaultPosClass = customPos
+                  ? undefined
+                  : POS_CLASSES[index % POS_CLASSES.length];
 
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-            {values.map((value, i) => (
-              <span key={value} className="flex items-center gap-3">
-                {i > 0 && (
-                  <span aria-hidden className="h-1 w-1 rotate-45 bg-flame-500/50" />
-                )}
-                <span className="text-[8px] font-semibold uppercase tracking-[0.32em] text-white/35">
-                  {value}
-                </span>
-              </span>
-            ))}
+                return (
+                  <PinnedCard
+                    key={step.title}
+                    number={`0${index + 1}`}
+                    title={step.title}
+                    description={step.description}
+                    colorTheme={step.colorTheme ?? "crimson"}
+                    colors={step.colors}
+                    positionClass={defaultPosClass}
+                    customClass={customPos?.className}
+                    customRotate={customPos?.rotate}
+                  />
+                );
+              })}
+            </div>
           </div>
 
-          <span aria-hidden className="h-px flex-1 bg-gradient-to-l from-transparent to-white/12" />
+          {/* ── Values Rail ────────────────────────────────────────── */}
+          <div {...reveal(440, styles.valuesRail)}>
+            <span aria-hidden="true" className={styles.railLineLeft} />
+            <div className={styles.valuesGroup}>
+              {VALUES.map((value, i) => (
+                <span key={value} className={styles.valueItem}>
+                  {i > 0 ? (
+                    <span aria-hidden="true" className={styles.valueDiamond} />
+                  ) : null}
+                  <span className={styles.valueText}>{value}</span>
+                </span>
+              ))}
+            </div>
+            <span aria-hidden="true" className={styles.railLineRight} />
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </LazyMotion>
   );
 }

@@ -1,1 +1,0 @@
-No top-level scripts are defined; development runs inside the `frontend/` directory using the Next.js CLI.

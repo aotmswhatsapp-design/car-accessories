@@ -1,249 +1,416 @@
 "use client";
 
+import Image from "next/image";
+import * as React from "react";
 import { useReveal } from "@/components/useReveal";
+import styles from "./TrustedBrands.module.css";
 
-const brands = [
+type BrandId = "hertz" | "blaupunkt" | "rhine-pro" | "aozoom" | "audison";
+
+type BrandCard = {
+  idx: number;
+  id: BrandId;
+  wordmark: string;
+  category: string;
+  title: string;
+  products: string[];
+  img: string;
+  alt: string;
+  href: string;
+};
+
+const BRAND_CARDS: BrandCard[] = [
   {
-    index: "01",
-    name: "HERTZ",
+    idx: 1,
+    id: "hertz",
+    wordmark: "HERTZ",
     category: "Audio",
-    note: "Speakers, amplifiers & subwoofers",
+    title: "Hi-Res Speakers, Amplifiers & Subwoofers",
+    products: ["Component Speakers", "Multi-Channel Amps", "Subwoofers"],
+    img: "/brands/hertz-audio.jpg",
+    alt: "Matte-black automotive audio amplifier alongside carbon-cone speaker and tweeter",
+    href: "#products",
   },
   {
-    index: "02",
-    name: "BLAUPUNKT",
+    idx: 2,
+    id: "blaupunkt",
+    wordmark: "BLAUPUNKT",
     category: "Audio & Automotive",
-    note: "Head units, cameras & safety tech",
+    title: "Smart Head Units, Dash Cams & Safety Tech",
+    products: ["Android Head Units", "360° Dash Cameras", "Coaxial Audio"],
+    img: "/brands/BLAUPUNKT.jpeg",
+    alt: "Luxury car cabin upgraded with wide touchscreen Android infotainment head unit",
+    href: "#products",
   },
   {
-    index: "03",
-    name: "RHINE PRO",
+    idx: 3,
+    id: "rhine-pro",
+    wordmark: "RHINE PRO",
     category: "Protection",
-    note: "PPF, ceramic & paint protection",
+    title: "Self-Healing PPF & 9H Ceramic Coating",
+    products: ["Gloss & Matte PPF", "9H Ceramic Shield", "Paint Defense"],
+    img: "/brands/RHINE PRO.jpg",
+    alt: "Technician applying self-healing paint protection film over a glossy black car headlight and fender",
+    href: "#enquiry",
   },
   {
-    index: "04",
-    name: "AOZOOM",
-    category: "Automotive",
-    note: "LED & off-road lighting systems",
+    idx: 4,
+    id: "aozoom",
+    wordmark: "AOZOOM",
+    category: "Automotive Lighting",
+    title: "Bi-LED Laser Headlights & Off-Road Pods",
+    products: ["Bi-LED Projectors", "Laser Fog Lamps", "Aux Off-Road LEDs"],
+    img: "/brands/AOZOOM.jpeg",
+    alt: "Luxury car illuminated in dark studio with bright Bi-LED projector headlight beams",
+    href: "#products",
   },
   {
-    index: "05",
-    name: "AUDISON",
+    idx: 5,
+    id: "audison",
+    wordmark: "audison",
     category: "Premium Audio",
-    note: "Reference-grade sound tuning",
+    title: "Reference DSP Amplifiers & Hi-Fi Sound Tuning",
+    products: ["Bit DSP Processors", "Prima Speakers", "Studio Tuning"],
+    img: "/brands/Reference DSP Amplifiers & Hi-Fi Sound Tuning car.jpeg",
+    alt: "Reference DSP amplifiers, component speakers, and custom subwoofer installed inside a car cabin",
+    href: "#products",
   },
 ];
 
-const assurances = [
-  { title: "Genuine products", copy: "Authentic automotive products" },
-  { title: "Professional installation", copy: "Precision-focused craftsmanship" },
-  { title: "Expert support", copy: "Guidance for the right solution" },
+const ASSURANCES = [
+  {
+    title: "Genuine products",
+    copy: "Authentic automotive products",
+  },
+  {
+    title: "Professional installation",
+    copy: "Precision-focused workmanship",
+  },
+  {
+    title: "Expert support",
+    copy: "Guidance for the right solution",
+  },
 ];
+
+const ArrowIcon = (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M7 17 17 7M8 7h9v9" />
+  </svg>
+);
 
 /**
- * The authorised brand wall. Entrance motion is delegated to `useReveal`;
- * the rest of the animation is ambient CSS (spotlight, beam, orbit rings).
+ * Authentic partner wordmark lockups shown inside the expanded accordion panel.
+ */
+function BrandWordmark({ id }: { id: BrandId }) {
+  switch (id) {
+    case "hertz":
+      return (
+        <span
+          className="inline-block whitespace-nowrap font-bold uppercase tracking-[0.11em] text-white"
+          style={{
+            fontSize: "clamp(1.05rem, 1.45vw, 1.42rem)",
+            lineHeight: 1,
+            textShadow: "0 4px 16px rgba(0, 0, 0, 0.55)",
+          }}
+        >
+          HERTZ
+        </span>
+      );
+
+    case "blaupunkt":
+      return (
+        <span className="inline-flex items-center gap-[0.45rem] whitespace-nowrap">
+          <span
+            aria-hidden="true"
+            className="inline-block shrink-0 rounded-full"
+            style={{
+              width: "clamp(0.75rem, 1vw, 0.95rem)",
+              height: "clamp(0.75rem, 1vw, 0.95rem)",
+              background: "radial-gradient(circle at 35% 30%, #64b8ff 0%, #1d8cf8 55%, #0f68c8 100%)",
+              boxShadow: "0 0 12px rgba(29, 140, 248, 0.6)",
+            }}
+          />
+          <span
+            className="font-extrabold uppercase tracking-[0.04em] text-white"
+            style={{
+              fontSize: "clamp(0.95rem, 1.25vw, 1.24rem)",
+              lineHeight: 1,
+              textShadow: "0 4px 16px rgba(0, 0, 0, 0.55)",
+            }}
+          >
+            BLAUPUNKT
+          </span>
+        </span>
+      );
+
+    case "rhine-pro":
+      return (
+        <span className="inline-flex items-baseline gap-[0.24rem] whitespace-nowrap text-white">
+          <span
+            className="font-medium uppercase tracking-[0.06em] text-white/90"
+            style={{
+              fontSize: "clamp(0.68rem, 0.82vw, 0.86rem)",
+              lineHeight: 1,
+            }}
+          >
+            RHINE
+          </span>
+          <span
+            className="font-black uppercase tracking-[-0.02em] text-white"
+            style={{
+              fontSize: "clamp(1.08rem, 1.42vw, 1.4rem)",
+              lineHeight: 1,
+              textShadow: "0 4px 16px rgba(0, 0, 0, 0.55)",
+            }}
+          >
+            PRO
+          </span>
+        </span>
+      );
+
+    case "aozoom":
+      return (
+        <span
+          className="inline-block whitespace-nowrap font-extrabold uppercase italic tracking-[0.04em]"
+          style={{
+            fontSize: "clamp(1.05rem, 1.4vw, 1.38rem)",
+            lineHeight: 1.08,
+            paddingInline: "0.14em",
+            transform: "skewX(-6deg)",
+            background: "linear-gradient(180deg, #ff8488 0%, #ea3c43 56%, #c9181f 100%)",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            color: "transparent",
+            WebkitTextFillColor: "transparent",
+            filter: "drop-shadow(0 4px 14px rgba(225, 56, 63, 0.45))",
+          }}
+        >
+          AOZOOM
+        </span>
+      );
+
+    case "audison":
+      return (
+        <span
+          className="inline-block whitespace-nowrap font-extrabold lowercase tracking-[-0.025em]"
+          style={{
+            fontSize: "clamp(1.12rem, 1.5vw, 1.48rem)",
+            lineHeight: 1.08,
+            paddingInline: "0.06em",
+            background: "linear-gradient(180deg, #56c6ff 0%, #1d9bf0 62%, #147ec9 100%)",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            color: "transparent",
+            WebkitTextFillColor: "transparent",
+            filter: "drop-shadow(0 4px 14px rgba(29, 155, 240, 0.36))",
+          }}
+        >
+          audison
+        </span>
+      );
+  }
+}
+
+/**
+ * Authorized Brand Partners & Related Products showcase.
+ * Combines the titanium-grey showroom backdrop and Hero crimson theme with an
+ * interactive 5-card horizontal collapsing accordion.
  */
 export default function TrustedBrands() {
   const { ref, reveal: revealed } = useReveal<HTMLElement>();
+  const [activeIdx, setActiveIdx] = React.useState(1);
 
   const reveal = (delay: number, extra = "") => ({
     className: `${extra} ${revealed ? "animate-rise" : "opacity-0"}`,
     style: { animationDelay: `${delay}ms` },
   });
 
+  const handleCardKeyDown = (
+    event: React.KeyboardEvent<HTMLElement>,
+    idx: number,
+  ) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setActiveIdx(idx);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      setActiveIdx((current) => (current % BRAND_CARDS.length) + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      setActiveIdx((current) => ((current - 2 + BRAND_CARDS.length) % BRAND_CARDS.length) + 1);
+    }
+  };
+
   return (
     <section
       id="brands"
       ref={ref}
-      className="relative isolate overflow-hidden bg-ink-950 py-[clamp(3.5rem,8vw,6.5rem)] text-white"
+      className={styles.section}
+      aria-labelledby="trusted-brands-heading"
     >
-      {/* ── Ambient background ─────────────────────────────────────── */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(125%_95%_at_18%_0%,black_0%,transparent_74%)]" />
-
-        <div className="absolute -left-28 top-6 h-[340px] w-[340px] rounded-full bg-flame-600/15 blur-[120px] animate-glow" />
-        <div className="absolute -right-16 bottom-0 h-[420px] w-[420px] rounded-full bg-flame-500/12 blur-[130px] animate-glow [animation-delay:2.4s]" />
-
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+      {/* ── Titanium Grey Studio Backdrop & Crimson Bounce ────────── */}
+      <div aria-hidden="true" className={styles.backdrop}>
+        <div className={styles.greyStudioWash} />
+        <div className={styles.studioGrid} />
+        <div className={styles.metallicSheen} />
+        <div className={styles.crimsonBloomLeft} />
+        <div className={styles.crimsonBloomRight} />
+        <div className={styles.bottomRim} />
       </div>
 
-      <div className="mx-auto w-full max-w-7xl px-6 lg:px-10">
-        {/* ── Header ───────────────────────────────────────────────── */}
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-6">
-          <div className="lg:col-span-7">
-            <div
-              {...reveal(0, "relative inline-flex overflow-hidden rounded-full p-px")}
-            >
-              <span aria-hidden className="beam-ring absolute inset-[-180%] animate-beam" />
-              <div className="relative flex items-center gap-3 rounded-full bg-ink-950/90 px-4 py-1.5 backdrop-blur">
-                <span className="h-1.5 w-1.5 rounded-full bg-flame-400 animate-pulse-dot" />
-                <span className="text-[9px] font-semibold uppercase tracking-[0.34em] text-flame-300">
-                  Authorised brand partners
-                </span>
-              </div>
+      <div className={styles.container}>
+        {/* ── Asymmetric Header ───────────────────────────────────── */}
+        <div className={styles.headerGrid}>
+          <div>
+            <div {...reveal(0, styles.eyebrowRow)}>
+              <span aria-hidden="true" className={styles.eyebrowDot} />
+              <span aria-hidden="true" className={styles.eyebrowLine} />
+              <span className={styles.eyebrowText}>Authorized brand partners</span>
             </div>
 
-            <h2 className="font-display mt-5 text-[clamp(2rem,min(5vw,6.4vh),4rem)] font-medium uppercase leading-[0.9] tracking-[0.005em]">
-              <span {...reveal(90, "block")}>
-                <span className="text-shimmer">Trusted brands.</span>
-              </span>
-              <span {...reveal(170, "block text-flame-500")}>Verified</span>
-              <span
-                {...reveal(
-                  250,
-                  "block text-transparent [-webkit-text-stroke:1.5px_rgba(255,106,18,0.85)]",
-                )}
-              >
-                Products.
-              </span>
+            <h2 id="trusted-brands-heading" className={styles.heading}>
+              <span {...reveal(80, styles.headingWhite)}>Trusted brands.</span>
+              <span {...reveal(160, styles.headingCrimson)}>Verified</span>
+              <span {...reveal(240, styles.headingCrimson)}>Products.</span>
             </h2>
           </div>
 
-          <div className="lg:col-span-4 lg:col-start-9">
-            <p
-              {...reveal(
-                200,
-                "max-w-md text-[14px] leading-relaxed text-white/55 sm:text-[15px]",
-              )}
-            >
-              Hunterz Car Accessories proudly offers genuine products from globally
-              recognized automotive brands, backed by professional installation and
-              expert support.
-            </p>
+          <div {...reveal(190, styles.copyCol)}>
+            <div className={styles.copyWrap}>
+              <p className={styles.description}>
+                Hunterz Car Accessories proudly offers genuine products from globally
+                recognized automotive brands, backed by professional installation and
+                expert support.
+              </p>
+            </div>
 
-            <div
-              {...reveal(
-                300,
-                "mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-white/10 pt-4 text-[9px] font-semibold uppercase tracking-[0.28em]",
-              )}
-            >
-              <span className="flex items-center gap-2 text-flame-300/90">
-                <span className="h-1.5 w-1.5 rounded-full bg-flame-500 animate-pulse-dot" />
-                05 partners
+            <div className={styles.metaBar}>
+              <span className={styles.metaPill}>
+                <span aria-hidden="true" className={styles.metaDot} />
+                05 Official Partners
               </span>
-              <span className="text-white/35">08 categories</span>
-              <span className="text-white/35">Warranty backed</span>
+              <span aria-hidden="true" className={styles.metaDivider} />
+              <span>100% Authentic</span>
+              <span aria-hidden="true" className={styles.metaDivider} />
+              <span>Warranty Backed</span>
             </div>
           </div>
         </div>
 
-        {/* ── Brand wall ───────────────────────────────────────────── */}
-        <div className="relative mt-10 lg:mt-14">
-          <div className="grid grid-cols-1 gap-px border border-white/10 bg-white/[0.07] sm:grid-cols-2 lg:grid-cols-5">
-            {brands.map((brand, index) => (
-              <article
-                key={brand.name}
-                {...reveal(
-                  120 + index * 90,
-                  "group relative isolate flex min-h-[190px] flex-col justify-between overflow-hidden bg-ink-950 px-5 py-5 transition-colors duration-500 hover:bg-ink-900 sm:px-6 lg:min-h-[208px]",
-                )}
-              >
-                {/* walking spotlight */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 -z-10 animate-tile-glow"
-                  style={{ animationDelay: `${index * 2.6}s` }}
+        {/* ── 5-Card Collapsing Brand & Related Products Accordion ── */}
+        <div {...reveal(260, styles.accordionStage)}>
+          <div className={styles.accordionTrack} role="list" aria-label="Authorized brand partners and related products">
+            {BRAND_CARDS.map((card) => {
+              const isActive = activeIdx === card.idx;
+
+              return (
+                <article
+                  key={card.id}
+                  role="listitem"
+                  tabIndex={0}
+                  data-active={isActive}
+                  className={`${styles.accCard} ${isActive ? styles.isActive : ""}`}
+                  onMouseEnter={() => setActiveIdx(card.idx)}
+                  onFocus={() => setActiveIdx(card.idx)}
+                  onClick={() => setActiveIdx(card.idx)}
+                  onKeyDown={(event) => handleCardKeyDown(event, card.idx)}
                 >
-                  <span className="absolute inset-0 [background:radial-gradient(170%_130%_at_50%_0%,rgba(255,106,18,0.18),transparent_70%)]" />
-                  <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-flame-400/90 to-transparent" />
-                </span>
+                  <span aria-hidden="true" className={styles.accRimBeam} />
 
-                {/* hover glow */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-700 group-hover:opacity-100 [background:radial-gradient(130%_110%_at_50%_120%,rgba(255,106,18,0.26),transparent_70%)]"
-                />
-
-                {/* ignition line */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px scale-x-0 origin-center bg-gradient-to-r from-transparent via-flame-400 to-transparent transition-transform duration-700 group-hover:scale-x-100"
-                />
-
-                <div className="relative flex items-start justify-between">
-                  <span className="font-display text-[10px] tracking-[0.3em] text-white/25 transition-colors duration-500 group-hover:text-flame-400">
-                    {brand.index}
-                  </span>
-
-                  <span className="relative grid h-6 w-6 place-items-center rounded-full border border-flame-500/40 text-[9px] text-flame-400 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-                    <span
-                      aria-hidden
-                      className="absolute inset-0 rounded-full border border-dashed border-flame-500/30 animate-orbit-slow"
-                    />
-                    ✓
-                  </span>
-                </div>
-
-                <div className="relative mt-10 transition-transform duration-500 group-hover:-translate-y-1">
-                  <span
-                    aria-hidden
-                    className="block h-px w-6 origin-left bg-flame-500/50 transition-all duration-500 group-hover:w-14"
+                  <Image
+                    src={card.img}
+                    alt={card.alt}
+                    fill
+                    sizes="(max-width: 640px) 94vw, (max-width: 1024px) 58vw, 48vw"
+                    className={styles.accImg}
                   />
-                  <h3 className="font-display mt-3 whitespace-nowrap text-[clamp(1.1rem,1.9vw,1.6rem)] font-medium uppercase leading-none tracking-[0.05em] text-white/85 transition-colors duration-500 group-hover:text-white">
-                    {brand.name}
-                  </h3>
-                  <p className="mt-2 text-[9px] font-semibold uppercase tracking-[0.24em] text-white/30 transition-colors duration-500 group-hover:text-flame-300">
-                    {brand.category}
-                  </p>
-                  <p className="mt-3 overflow-hidden text-[11px] leading-relaxed text-white/35 transition-all duration-500 lg:max-h-0 lg:opacity-0 lg:group-hover:max-h-12 lg:group-hover:opacity-100 lg:group-hover:text-white/55">
-                    {brand.note}
-                  </p>
-                </div>
-              </article>
-            ))}
+
+                  <div aria-hidden="true" className={styles.accScrim} />
+
+                  {/* Vertical wordmark visible when collapsed */}
+                  <div aria-hidden={isActive} className={styles.accVerticalTitle}>
+                    {card.wordmark}
+                  </div>
+
+                  {/* Expanded card overlay */}
+                  <div className={styles.accContent}>
+                    <div className={styles.accTopRow}>
+                      <span className={styles.accIdx}>
+                        {String(card.idx).padStart(2, "0")} / 05
+                      </span>
+                      <span className={styles.accCategoryPill}>{card.category}</span>
+                    </div>
+
+                    <div className={styles.accMeta}>
+                      <div className={styles.accDetails}>
+                        <div className={styles.accWordmarkRow}>
+                          <BrandWordmark id={card.id} />
+                        </div>
+                        <h3 className={styles.accTitle}>{card.title}</h3>
+                        <div className={styles.accProductTags}>
+                          {card.products.map((product) => (
+                            <span key={product} className={styles.accProductTag}>
+                              <span aria-hidden="true" className={styles.accProductDot} />
+                              {product}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <a
+                        href={card.href}
+                        className={styles.accCta}
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        View {ArrowIcon}
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
 
-        {/* ── Assurance strip ──────────────────────────────────────── */}
-        <div
-          {...reveal(
-            480,
-            "mt-px grid grid-cols-1 divide-y divide-white/10 border border-t-0 border-white/10 bg-ink-950/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0",
-          )}
-        >
-          {assurances.map((item) => (
-            <div
-              key={item.title}
-              className="group relative flex items-center gap-4 overflow-hidden px-5 py-5 transition-colors duration-500 hover:bg-white/[0.03] sm:px-6"
-            >
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/[0.06] to-transparent transition-transform duration-1000 group-hover:translate-x-full"
-              />
+        {/* ── Separated 3-Column Assurance Strip ──────────────────── */}
+        <div {...reveal(420, styles.assuranceStage)}>
+          <div className={styles.assuranceOuter}>
+            <div className={styles.assuranceInner}>
+              <div className={styles.assuranceGrid}>
+                {ASSURANCES.map((item) => (
+                  <div key={item.title} className={styles.assuranceItem}>
+                    <span aria-hidden="true" className={styles.assuranceSheen} />
 
-              <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-flame-500/30 bg-flame-500/[0.06]">
-                <span
-                  aria-hidden
-                  className="absolute inset-0 rounded-full border border-dashed border-flame-500/40 animate-orbit-slow"
-                />
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden
-                  className="h-4 w-4 text-flame-400"
-                >
-                  <path
-                    d="M4 12.5 9.5 18 20 6.5"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
+                    <span aria-hidden="true" className={styles.badgeRing}>
+                      <span className={`${styles.badgeOrbit} animate-orbit-slow`} />
+                      <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+                        <path
+                          d="M5 12.5 9.8 17.3 19 7.5"
+                          stroke="currentColor"
+                          strokeWidth="2.3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
 
-              <span className="relative min-w-0">
-                <span className="font-display block text-[12px] font-medium uppercase tracking-[0.16em] text-white/85">
-                  {item.title}
-                </span>
-                <span className="mt-1 block text-[11px] text-white/35">
-                  {item.copy}
-                </span>
-              </span>
+                    <span className={styles.assuranceCopy}>
+                      <span className={styles.assuranceTitle}>{item.title}</span>
+                      <span className={styles.assuranceSub}>{item.copy}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-          ))}
+          </div>
         </div>
       </div>
     </section>

@@ -1,0 +1,895 @@
+/* ==========================================================================
+   HUNTERZ — Trusted Brands & Verified Products Section
+   Titanium Grey Canvas + Collapsing Brand & Related Products Accordion
+   ========================================================================== */
+
+.section {
+  /* Hero Crimson Palette (synced with Herosection.module.css) */
+  --tb-red-spotlight: #fa6166;
+  --tb-red-mid: #e1383f;
+  --tb-red-rich: #b80c10;
+  --tb-red-deep: #70070b;
+
+  /* Automotive Titanium / Gunmetal Showroom Grey Palette */
+  --tb-grey-top: #34363b;
+  --tb-card-divider: rgba(255, 255, 255, 0.09);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Solid top edge matches Herosection's bottom curve (#34363b) seamlessly */
+  background-color: var(--tb-grey-top);
+  color: #ffffff;
+  font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: clamp(3.25rem, 6vw, 4.75rem) 0 clamp(3.5rem, 6.5vw, 5rem);
+}
+
+/* ==========================================================================
+   Ambient Grey Studio Canvas & Crimson Showroom Reflections
+   ========================================================================== */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Layered metallic grey studio wash — top 0% edge stays exact #34363b
+   so Herosection's bottom curve fuses with zero visible seam. */
+.greyStudioWash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 72% 44% at 50% 48%,
+      rgba(104, 108, 120, 0.42) 0%,
+      rgba(72, 76, 86, 0.2) 48%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      #34363b 0%,
+      #34363b 5%,
+      #383b42 38%,
+      #313339 76%,
+      #292b30 100%
+    );
+}
+
+.studioGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.48;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(96% 74% at 50% 52%, #000000 12%, transparent 86%);
+  -webkit-mask-image: radial-gradient(96% 74% at 50% 52%, #000000 12%, transparent 86%);
+}
+
+.metallicSheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    118deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.04) 44%,
+    rgba(255, 255, 255, 0.07) 49%,
+    rgba(255, 255, 255, 0.025) 54%,
+    transparent 68%
+  );
+  mask-image: linear-gradient(180deg, transparent 0%, #000000 16%, #000000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 16%, #000000 100%);
+  transform: translateZ(0);
+}
+
+.crimsonBloomLeft {
+  position: absolute;
+  left: -8%;
+  top: 14%;
+  width: clamp(280px, 34vw, 500px);
+  height: clamp(280px, 34vw, 500px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(225, 56, 63, 0.2) 0%,
+    rgba(184, 12, 16, 0.1) 42%,
+    transparent 72%
+  );
+  filter: blur(70px);
+}
+
+.crimsonBloomRight {
+  position: absolute;
+  right: -10%;
+  bottom: -14%;
+  width: clamp(320px, 38vw, 540px);
+  height: clamp(320px, 38vw, 540px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(250, 97, 102, 0.14) 0%,
+    rgba(184, 12, 16, 0.08) 45%,
+    transparent 74%
+  );
+  filter: blur(85px);
+}
+
+.bottomRim {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 24%,
+    rgba(250, 97, 102, 0.45) 50%,
+    rgba(255, 255, 255, 0.14) 76%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   Container & Header Composition
+   ========================================================================== */
+
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 3.5vw, 2.75rem);
+}
+
+.headerGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: end;
+}
+
+@media (min-width: 1024px) {
+  .headerGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2.5rem;
+    align-items: center;
+  }
+}
+
+.eyebrowRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ff6a12;
+  box-shadow:
+    0 0 0 3px rgba(226, 84, 10, 0.24),
+    0 0 12px rgba(255, 143, 69, 0.8);
+  flex-shrink: 0;
+}
+
+.eyebrowLine {
+  width: 24px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #ff6a12, rgba(255, 143, 69, 0.16));
+  flex-shrink: 0;
+}
+
+.eyebrowText {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ff8f45;
+  text-shadow: 0 1px 10px rgba(226, 84, 10, 0.38);
+}
+
+.heading {
+  margin-top: 1.15rem;
+  font-family: var(--font-montserrat), var(--font-sans), sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.15rem, 4.35vw, 3.85rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.headingWhite {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f4f5f7 44%,
+    #d8dbe0 78%,
+    #bdc1ca 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.32));
+}
+
+.headingCrimson {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    #ffb27a 0%,
+    #ff8f45 42%,
+    #ff6a12 82%,
+    #e2540a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 6px 18px rgba(184, 12, 16, 0.36))
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+.copyCol {
+  position: relative;
+  max-width: 30rem;
+}
+
+@media (min-width: 1024px) {
+  .copyCol {
+    justify-self: end;
+    padding-top: 2.25rem;
+  }
+}
+
+.copyWrap {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.copyWrap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    var(--tb-red-spotlight) 0%,
+    var(--tb-red-mid) 52%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  box-shadow: 0 0 12px rgba(225, 56, 63, 0.45);
+}
+
+.description {
+  font-size: clamp(0.95rem, 1.15vw, 1.0625rem);
+  font-weight: 400;
+  line-height: 1.72;
+  color: rgba(244, 245, 248, 0.84);
+}
+
+.metaBar {
+  margin-top: 1.15rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.metaDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--tb-red-spotlight);
+  box-shadow: 0 0 8px rgba(250, 97, 102, 0.8);
+}
+
+.metaDivider {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* ==========================================================================
+   5-Card Collapsing Brand & Related Products Accordion (Cue115 Architecture)
+   ========================================================================== */
+
+.accordionStage {
+  position: relative;
+  margin-top: clamp(1.85rem, 3vw, 2.5rem);
+}
+
+.accordionTrack {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  height: clamp(270px, 24vw, 330px);
+}
+
+.accCard {
+  position: relative;
+  flex: 0.68;
+  min-width: 82px;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #16171c;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.56);
+  transition:
+    flex 0.72s cubic-bezier(0.2, 1, 0.3, 1),
+    border-color 0.45s ease,
+    box-shadow 0.5s ease;
+  will-change: flex;
+  outline: none;
+}
+
+.accCard.isActive {
+  flex: 2.8;
+  border-color: rgba(250, 97, 102, 0.52);
+  box-shadow:
+    0 24px 50px -16px rgba(0, 0, 0, 0.68),
+    0 0 28px -10px rgba(225, 56, 63, 0.4);
+}
+
+.accCard:focus-visible {
+  border-color: rgba(250, 97, 102, 0.85);
+}
+
+/* Hero Crimson laser rim beam along top edge of active accordion card */
+.accRimBeam {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(225, 56, 63, 0.85) 22%,
+    rgba(255, 224, 224, 0.96) 50%,
+    rgba(225, 56, 63, 0.85) 78%,
+    transparent 100%
+  );
+  box-shadow: 0 0 14px rgba(250, 97, 102, 0.82);
+  transform: scaleX(0);
+  opacity: 0;
+  transition:
+    transform 0.55s cubic-bezier(0.2, 1, 0.3, 1),
+    opacity 0.4s ease;
+}
+
+.accCard.isActive .accRimBeam {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Full-bleed brand product editorial photo */
+.accImg {
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.06);
+  filter: grayscale(34%) brightness(0.68);
+  transition:
+    transform 0.9s cubic-bezier(0.2, 1, 0.3, 1),
+    filter 0.75s cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+.accCard.isActive .accImg {
+  transform: scale(1);
+  filter: grayscale(0%) brightness(0.92);
+}
+
+/* Cinematic gradient scrim for crisp foreground legibility */
+.accScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(8, 9, 13, 0.92) 0%,
+    rgba(8, 9, 13, 0.56) 34%,
+    rgba(8, 9, 13, 0.14) 62%,
+    rgba(8, 9, 13, 0.52) 100%
+  );
+}
+
+/* Vertical collapsed wordmark (exact Cue115 signature) */
+.accVerticalTitle {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  z-index: 3;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-syncopate), var(--font-montserrat), sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.28s ease;
+}
+
+.accCard.isActive .accVerticalTitle {
+  opacity: 0;
+}
+
+/* Foreground Card Content */
+.accContent {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  color: #ffffff;
+}
+
+.accTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.accIdx {
+  font-family: var(--font-syncopate), var(--font-montserrat), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  transition: color 0.35s ease;
+}
+
+.accCard.isActive .accIdx {
+  color: #ff9498;
+}
+
+.accCategoryPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(16, 18, 24, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.18s ease 0s,
+    transform 0.25s ease 0s;
+}
+
+.accCard.isActive .accCategoryPill {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.36s ease 0.16s,
+    transform 0.48s cubic-bezier(0.2, 1, 0.3, 1) 0.16s;
+}
+
+/* Expanded Bottom Meta: Brand Wordmark + Title + Related Products + CTA */
+.accMeta {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  pointer-events: none;
+}
+
+.accCard.isActive .accMeta {
+  pointer-events: auto;
+}
+
+.accDetails {
+  min-width: 260px;
+  max-width: 30rem;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.16s ease 0s,
+    transform 0.24s ease 0s;
+}
+
+.accCard.isActive .accDetails {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.38s ease 0.18s,
+    transform 0.54s cubic-bezier(0.2, 1, 0.3, 1) 0.18s;
+}
+
+.accWordmarkRow {
+  margin-bottom: 0.4rem;
+}
+
+.accTitle {
+  font-size: clamp(0.95rem, 1.32vw, 1.18rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+  color: #ffffff;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55);
+}
+
+.accProductTags {
+  margin-top: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.accProductTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(244, 246, 252, 0.92);
+}
+
+.accProductDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--tb-red-spotlight);
+  flex-shrink: 0;
+}
+
+.accCta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(20, 22, 28, 0.66);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.16s ease 0s,
+    transform 0.24s ease 0s,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.accCard.isActive .accCta {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.38s ease 0.22s,
+    transform 0.52s cubic-bezier(0.2, 1, 0.3, 1) 0.22s,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.accCta:hover,
+.accCta:focus-visible {
+  outline: none;
+  border-color: rgba(250, 97, 102, 0.85);
+  background: linear-gradient(95deg, #b80c10 0%, #e1383f 100%);
+  box-shadow: 0 8px 22px -6px rgba(225, 56, 63, 0.65);
+}
+
+.accCta svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.25s ease;
+}
+
+.accCta:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* Tablet & Mobile Responsive Accordion Adjustments */
+@media (max-width: 960px) {
+  .accordionTrack {
+    height: 290px;
+    gap: 8px;
+  }
+
+  .accCard {
+    min-width: 62px;
+  }
+
+  .accMeta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .accordionTrack {
+    flex-direction: column;
+    height: 440px;
+    gap: 6px;
+  }
+
+  .accCard {
+    flex: 0.62;
+    min-width: 0;
+    min-height: 46px;
+  }
+
+  .accCard.isActive {
+    flex: 2.55;
+  }
+
+  .accVerticalTitle {
+    writing-mode: horizontal-tb;
+    transform: none;
+    left: 16px;
+    bottom: 13px;
+    font-size: 11px;
+  }
+
+  .accContent {
+    padding: 13px 16px;
+  }
+
+  .accDetails {
+    min-width: 0;
+  }
+
+  .accProductTags {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Bottom 3-Column Assurance Strip (Separated Bar)
+   ========================================================================== */
+
+.assuranceStage {
+  margin-top: clamp(1.35rem, 2.4vw, 1.85rem);
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.3));
+}
+
+.assuranceOuter {
+  --tb-chamfer: 12px;
+  padding: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  clip-path: polygon(
+    var(--tb-chamfer) 0,
+    calc(100% - var(--tb-chamfer)) 0,
+    100% var(--tb-chamfer),
+    100% calc(100% - var(--tb-chamfer)),
+    calc(100% - var(--tb-chamfer)) 100%,
+    var(--tb-chamfer) 100%,
+    0 calc(100% - var(--tb-chamfer)),
+    0 var(--tb-chamfer)
+  );
+}
+
+.assuranceInner {
+  --tb-chamfer: 11px;
+  background: var(--tb-card-divider);
+  clip-path: polygon(
+    var(--tb-chamfer) 0,
+    calc(100% - var(--tb-chamfer)) 0,
+    100% var(--tb-chamfer),
+    100% calc(100% - var(--tb-chamfer)),
+    calc(100% - var(--tb-chamfer)) 100%,
+    var(--tb-chamfer) 100%,
+    0 calc(100% - var(--tb-chamfer)),
+    0 var(--tb-chamfer)
+  );
+}
+
+.assuranceGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+}
+
+@media (min-width: 768px) {
+  .assuranceGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.assuranceItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.05rem;
+  padding: 1.35rem 1.5rem;
+  background: linear-gradient(180deg, #1d1e23 0%, #18191e 100%);
+  overflow: hidden;
+  transition: background 0.35s ease;
+}
+
+@media (min-width: 1024px) {
+  .assuranceItem {
+    padding: 1.45rem 1.8rem;
+  }
+}
+
+.assuranceItem:hover {
+  background: linear-gradient(180deg, #23242b 0%, #1b1c22 100%);
+}
+
+.assuranceSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assuranceItem:hover .assuranceSheen {
+  transform: translateX(120%);
+}
+
+.assuranceItem::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--tb-red-spotlight) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: opacity 0.35s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.assuranceItem:hover::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.badgeRing {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(250, 97, 102, 0.52);
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(250, 97, 102, 0.22) 0%,
+    rgba(184, 12, 16, 0.1) 60%,
+    rgba(24, 12, 14, 0.4) 100%
+  );
+  color: var(--tb-red-spotlight);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 18px rgba(184, 12, 16, 0.24);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+.assuranceItem:hover .badgeRing {
+  border-color: rgba(255, 160, 164, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 22px rgba(225, 56, 63, 0.48);
+  transform: scale(1.06);
+}
+
+.badgeOrbit {
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1px dashed rgba(250, 97, 102, 0.3);
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
+.assuranceItem:hover .badgeOrbit {
+  opacity: 1;
+}
+
+.assuranceCopy {
+  min-width: 0;
+}
+
+.assuranceTitle {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.assuranceSub {
+  display: block;
+  margin-top: 0.24rem;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: rgba(236, 238, 244, 0.56);
+  transition: color 0.3s ease;
+}
+
+.assuranceItem:hover .assuranceSub {
+  color: rgba(236, 238, 244, 0.78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accCard,
+  .accImg,
+  .accDetails,
+  .accCta,
+  .accVerticalTitle,
+  .accCategoryPill {
+    transition-duration: 0.15s !important;
+  }
+}

@@ -1,1 +1,0 @@
-Next.js App Router marketing site for Hunterz Car Accessories, rendering the home page and eight dedicated service pages built from per-category component blocks.

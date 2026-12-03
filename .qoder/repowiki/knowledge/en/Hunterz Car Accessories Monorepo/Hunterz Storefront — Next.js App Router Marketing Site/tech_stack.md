@@ -1,0 +1,1 @@
+Next.js 16.4.6 App Router with React 19, TypeScript, Tailwind CSS v4 (`@tailwindcss/postcss` + `@tailwindcss/turbopack`), Radix UI primitives (`@radix-ui/react-label`, `@radix-ui/react-slot`), Lucide icons, Framer Motion (`motion`), and ESLint 9 with `eslint-config-next/core-web-vitals`.

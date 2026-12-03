@@ -1,1 +1,0 @@
-Next.js App Router with Tailwind CSS configured through PostCSS at the repository root.

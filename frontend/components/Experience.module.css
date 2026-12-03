@@ -1,0 +1,464 @@
+/* ==========================================================================
+   HUNTERZ — "More Than Accessories." (The Hunterz Experience)
+   Automotive Titanium Grey Canvas + Pure Floating Hardware Showcase
+   ========================================================================== */
+
+.section {
+  /* Hero Crimson Palette (synced with Herosection & TrustedBrands) */
+  --exp-red-spotlight: #fa6166;
+  --exp-red-mid: #e1383f;
+  --exp-red-rich: #b80c10;
+  --exp-red-deep: #70070b;
+
+  /* Titanium Showroom Grey Canvas (flows seamlessly from TrustedBrands #292b30) */
+  --exp-grey-top: #2c2e34;
+
+  /* Interactive pointer parallax variables */
+  --exp-px: 0px;
+  --exp-py: 0px;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--exp-grey-top);
+  color: #ffffff;
+  font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: clamp(4rem, 8vw, 6.75rem) 0;
+}
+
+/* ==========================================================================
+   Ambient Titanium Grey Backdrop & Crimson Reflections
+   ========================================================================== */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.greyWash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 68% 58% at 72% 48%,
+      rgba(116, 121, 136, 0.34) 0%,
+      rgba(74, 78, 90, 0.16) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 62% 52% at 18% 24%,
+      rgba(88, 92, 104, 0.28) 0%,
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      #2b2d33 0%,
+      #34373f 42%,
+      #2f3239 78%,
+      #25272d 100%
+    );
+}
+
+.studioGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.44;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(110% 85% at 50% 48%, #000000 18%, transparent 88%);
+  -webkit-mask-image: radial-gradient(110% 85% at 50% 48%, #000000 18%, transparent 88%);
+}
+
+.metallicSheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    124deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.035) 42%,
+    rgba(255, 255, 255, 0.065) 48%,
+    rgba(255, 255, 255, 0.02) 54%,
+    transparent 70%
+  );
+}
+
+.crimsonGlowLeft {
+  position: absolute;
+  left: -10%;
+  top: 8%;
+  width: clamp(300px, 34vw, 520px);
+  height: clamp(300px, 34vw, 520px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(225, 56, 63, 0.18) 0%,
+    rgba(184, 12, 16, 0.09) 45%,
+    transparent 74%
+  );
+  filter: blur(78px);
+}
+
+.crimsonGlowRight {
+  position: absolute;
+  right: -8%;
+  bottom: -10%;
+  width: clamp(320px, 38vw, 560px);
+  height: clamp(320px, 38vw, 560px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(250, 97, 102, 0.14) 0%,
+    rgba(184, 12, 16, 0.07) 46%,
+    transparent 76%
+  );
+  filter: blur(90px);
+}
+
+.bottomRim {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 22%,
+    rgba(250, 97, 102, 0.42) 50%,
+    rgba(255, 255, 255, 0.14) 78%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   Main Split Container
+   ========================================================================== */
+
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 3.5vw, 2.75rem);
+}
+
+.layoutGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.5rem, 4.5vw, 3.75rem);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .layoutGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: clamp(2.5rem, 4vw, 4rem);
+  }
+}
+
+/* ==========================================================================
+   Left Editorial Column
+   ========================================================================== */
+
+.eyebrowRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ff6a12;
+  box-shadow:
+    0 0 0 3px rgba(226, 84, 10, 0.24),
+    0 0 12px rgba(255, 143, 69, 0.8);
+  flex-shrink: 0;
+}
+
+.eyebrowLine {
+  width: 26px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #ff6a12, rgba(255, 143, 69, 0.16));
+  flex-shrink: 0;
+}
+
+.eyebrowText {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ff8f45;
+  text-shadow: 0 1px 10px rgba(226, 84, 10, 0.38);
+}
+
+.heading {
+  margin-top: 1.15rem;
+  font-family: var(--font-montserrat), var(--font-sans), sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.3rem, 4.6vw, 4.15rem);
+  line-height: 0.96;
+  letter-spacing: -0.022em;
+  text-transform: uppercase;
+}
+
+.headingWhite {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f4f5f7 44%,
+    #d8dbe0 78%,
+    #bdc1ca 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.34));
+}
+
+.headingCrimson {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    #ffb27a 0%,
+    #ff8f45 42%,
+    #ff6a12 82%,
+    #e2540a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 6px 18px rgba(226, 84, 10, 0.4))
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.36));
+}
+
+.leadStatement {
+  margin-top: 1.35rem;
+  max-width: 34rem;
+  font-size: clamp(1.05rem, 1.5vw, 1.32rem);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.accentRule {
+  margin-top: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.accentRuleBar {
+  display: block;
+  width: 58px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--exp-red-spotlight), var(--exp-red-rich));
+  box-shadow: 0 0 12px rgba(225, 56, 63, 0.55);
+}
+
+.accentRuleHair {
+  display: block;
+  width: 48px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.25), transparent);
+}
+
+.bodyCopy {
+  margin-top: 1.25rem;
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  font-size: clamp(0.94rem, 1.08vw, 1.03rem);
+  font-weight: 400;
+  line-height: 1.72;
+  color: rgba(238, 240, 246, 0.8);
+}
+
+/* Pillars Row */
+.pillarList {
+  margin-top: 1.65rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.3rem;
+  list-style: none;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.pillarItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.pillarDiamond {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--exp-red-spotlight);
+  box-shadow: 0 0 8px rgba(250, 97, 102, 0.75);
+}
+
+/* CTA Row */
+.ctaRow {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.primaryCta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 0.95rem 1.85rem;
+  background: linear-gradient(95deg, #b80c10 0%, #e1383f 56%, #fa6166 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 14px 34px -10px rgba(184, 12, 16, 0.85);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.primaryCta:hover,
+.primaryCta:focus-visible {
+  outline: none;
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 18px 40px -10px rgba(225, 56, 63, 0.92);
+}
+
+.ctaSheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 75%
+  );
+  transform: translateX(-125%);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.primaryCta:hover .ctaSheen {
+  transform: translateX(125%);
+}
+
+.ctaArrow {
+  display: inline-block;
+  transition: transform 0.28s ease;
+}
+
+.primaryCta:hover .ctaArrow,
+.secondaryCta:hover .ctaArrow {
+  transform: translateX(4px);
+}
+
+.secondaryCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(24, 25, 30, 0.35);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.84);
+  text-decoration: none;
+  transition:
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    color 0.28s ease;
+}
+
+.secondaryCta:hover,
+.secondaryCta:focus-visible {
+  outline: none;
+  border-color: rgba(250, 97, 102, 0.62);
+  background: rgba(184, 12, 16, 0.18);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Right Side: Pure Floating Accessories Image (No Card / No Box Background)
+   ========================================================================== */
+
+.mediaColumn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hardwareStage {
+  position: relative;
+  width: 100%;
+  max-width: 660px;
+  transform: translate3d(
+    calc(var(--exp-px) * 0.75),
+    calc(var(--exp-py) * 0.55),
+    0
+  );
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.mediaColumn:hover .hardwareStage {
+  transform: translate3d(
+      calc(var(--exp-px) * 0.9),
+      calc(var(--exp-py) * 0.65 - 6px),
+      0
+    )
+    scale(1.025);
+}
+
+.hardwareImg {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  filter:
+    contrast(1.04)
+    saturate(1.06)
+    drop-shadow(0 28px 34px rgba(10, 12, 16, 0.48))
+    drop-shadow(0 8px 16px rgba(10, 12, 16, 0.3));
+}

@@ -1,0 +1,682 @@
+/* ==========================================================================
+   HUNTERZ — "The Difference Is in the Detail." (Why Hunterz)
+   Automotive Titanium Grey Ruled Pinboard + Staggered Pinned Card Journey
+   ========================================================================== */
+
+.section {
+  --why-red-spotlight: #fa6166;
+  --why-red-mid: #e1383f;
+  --why-red-rich: #b80c10;
+
+  --why-grey-base: #2d2f35;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--why-grey-base);
+  color: #ffffff;
+  font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: clamp(4rem, 8vw, 6.75rem) 0 clamp(4.25rem, 8vw, 6.75rem);
+}
+
+/* ==========================================================================
+   Grey Background + Ruled Pinboard Lines & Subtle Crimson Glow
+   ========================================================================== */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.greyWash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 72% 54% at 50% 42%,
+      rgba(104, 108, 122, 0.36) 0%,
+      rgba(68, 72, 82, 0.16) 52%,
+      transparent 82%
+    ),
+    linear-gradient(
+      180deg,
+      #2b2d33 0%,
+      #343740 36%,
+      #30333b 74%,
+      #26282e 100%
+    );
+}
+
+/* Horizontal ruled lines from the provided pinboard design, tuned for grey */
+.ruledLines {
+  position: absolute;
+  inset: 0;
+  opacity: 0.14;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+  background-size: 100% 32px;
+  margin-top: 4px;
+}
+
+/* Soft horizontal vignette fades matching the provided left/right gradient masks */
+.edgeFadeLeft {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(90deg, rgba(38, 40, 46, 0.85) 0%, transparent 100%);
+}
+
+.edgeFadeRight {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 34%;
+  background: linear-gradient(270deg, rgba(38, 40, 46, 0.85) 0%, transparent 100%);
+}
+
+.crimsonGlowLeft {
+  position: absolute;
+  left: -8%;
+  top: 4%;
+  width: clamp(300px, 34vw, 500px);
+  height: clamp(300px, 34vw, 500px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(225, 56, 63, 0.18) 0%,
+    rgba(184, 12, 16, 0.08) 45%,
+    transparent 74%
+  );
+  filter: blur(80px);
+}
+
+.crimsonGlowRight {
+  position: absolute;
+  right: -8%;
+  bottom: 6%;
+  width: clamp(320px, 36vw, 540px);
+  height: clamp(320px, 36vw, 540px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(250, 97, 102, 0.15) 0%,
+    rgba(184, 12, 16, 0.07) 48%,
+    transparent 75%
+  );
+  filter: blur(90px);
+}
+
+.topRim {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 100%
+  );
+}
+
+.bottomRim {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 24%,
+    rgba(250, 97, 102, 0.44) 50%,
+    rgba(255, 255, 255, 0.14) 76%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   Container & Header
+   ========================================================================== */
+
+.container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 3.5vw, 2.75rem);
+}
+
+.headerGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+  align-items: end;
+}
+
+@media (min-width: 1024px) {
+  .headerGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2.5rem;
+  }
+}
+
+.eyebrowRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ff6a12;
+  box-shadow:
+    0 0 0 3px rgba(226, 84, 10, 0.24),
+    0 0 12px rgba(255, 143, 69, 0.8);
+  flex-shrink: 0;
+}
+
+.eyebrowLine {
+  width: 26px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #ff6a12, rgba(255, 143, 69, 0.16));
+  flex-shrink: 0;
+}
+
+.eyebrowText {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ff8f45;
+  text-shadow: 0 1px 10px rgba(226, 84, 10, 0.38);
+}
+
+.heading {
+  margin-top: 1.15rem;
+  font-family: var(--font-montserrat), var(--font-sans), sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.15rem, 4.4vw, 3.95rem);
+  line-height: 0.96;
+  letter-spacing: -0.022em;
+  text-transform: uppercase;
+}
+
+.headingWhite {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f4f5f7 44%,
+    #d8dbe0 78%,
+    #bdc1ca 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.34));
+}
+
+.headingLine {
+  display: block;
+}
+
+.headingWhiteInline {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f4f5f7 44%,
+    #d8dbe0 78%,
+    #bdc1ca 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.34));
+}
+
+.headingCrimsonInline {
+  background: linear-gradient(
+    180deg,
+    #ffb27a 0%,
+    #ff8f45 42%,
+    #ff6a12 82%,
+    #e2540a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 6px 18px rgba(226, 84, 10, 0.4))
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.36));
+}
+
+.copyCol {
+  position: relative;
+  max-width: 28rem;
+  padding-left: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .copyCol {
+    justify-self: end;
+    padding-bottom: 0.35rem;
+  }
+}
+
+.copyCol::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    var(--why-red-spotlight) 0%,
+    var(--why-red-mid) 54%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  box-shadow: 0 0 12px rgba(225, 56, 63, 0.45);
+}
+
+.description {
+  font-size: clamp(0.95rem, 1.12vw, 1.05rem);
+  font-weight: 400;
+  line-height: 1.72;
+  color: rgba(242, 244, 250, 0.82);
+}
+
+/* ==========================================================================
+   Staggered Pinned Cards Stage + Animated SVG Path
+   ========================================================================== */
+
+.boardWrap {
+  position: relative;
+  margin-top: clamp(2.75rem, 5vw, 4rem);
+}
+
+.boardCanvas {
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .boardCanvas {
+    display: block;
+    height: var(--why-board-height, 900px);
+  }
+}
+
+.connectorSvg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: none;
+  z-index: 0;
+}
+
+@media (min-width: 768px) {
+  .connectorSvg {
+    display: block;
+  }
+}
+
+/* Pinned Card Shell */
+.cardSlot {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  z-index: 10;
+  --card-tilt: 0deg;
+  transform: rotate(var(--card-tilt));
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    z-index 0s;
+}
+
+@media (min-width: 768px) {
+  .cardSlot {
+    position: absolute;
+    width: 295px;
+    max-width: none;
+  }
+
+  .pos0 {
+    top: 0;
+    left: 6%;
+    --card-tilt: 7deg;
+  }
+
+  .pos1 {
+    top: 120px;
+    right: 6%;
+    --card-tilt: -7deg;
+  }
+
+  .pos2 {
+    top: 430px;
+    left: 6%;
+    --card-tilt: 7deg;
+  }
+
+  .pos3 {
+    top: 550px;
+    right: 4%;
+    --card-tilt: -7deg;
+  }
+
+  .pos4 {
+    top: 840px;
+    left: 6%;
+    --card-tilt: 7deg;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cardSlot {
+    width: 308px;
+  }
+
+  .pos0 {
+    left: 12%;
+  }
+
+  .pos1 {
+    right: 12%;
+  }
+
+  .pos2 {
+    left: 12%;
+  }
+
+  .pos3 {
+    right: 10%;
+  }
+
+  .pos4 {
+    left: 12%;
+  }
+}
+
+.cardSlot:hover {
+  z-index: 30;
+  transform: scale(1.05) rotate(0deg);
+}
+
+.cardShell {
+  position: relative;
+  background: linear-gradient(180deg, #22242b 0%, #17181d 100%);
+  padding: 0.65rem;
+  border-radius: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 44px -10px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.cardSlot:hover .cardShell {
+  border-color: rgba(250, 97, 102, 0.45);
+  box-shadow:
+    0 30px 56px -10px rgba(0, 0, 0, 0.58),
+    0 0 28px -8px rgba(225, 56, 63, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.pinIcon {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 0.15rem auto 0.95rem;
+  position: relative;
+  z-index: 20;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cardSlot:hover .pinIcon {
+  transform: translateY(-2px) scale(1.08);
+}
+
+.cardInner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 17px;
+  padding: 1.25rem 1.2rem 1.35rem;
+  border-width: 1px;
+  border-style: solid;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Soft top specular reflection inside each tinted inset card */
+.cardInner::before {
+  content: "";
+  position: absolute;
+  inset-inline: 16%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+}
+
+.cardNumber {
+  font-family: var(--font-syncopate), var(--font-montserrat), sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  margin-bottom: 1rem;
+  display: inline-block;
+}
+
+.cardTitle {
+  font-family: var(--font-montserrat), var(--font-sans), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  margin-bottom: 0.65rem;
+}
+
+.cardDesc {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: rgba(235, 238, 246, 0.72);
+}
+
+/* Theme Variants (Hero Crimson, Automotive Blue, Studio Violet, Amber) */
+.themeCrimson .pinIcon,
+.themeCrimson .cardNumber {
+  color: #ff6b70;
+  text-shadow: 0 0 18px rgba(225, 56, 63, 0.42);
+}
+.themeCrimson .cardInner {
+  background: linear-gradient(160deg, rgba(225, 56, 63, 0.14) 0%, rgba(184, 12, 16, 0.05) 100%);
+  border-color: rgba(250, 97, 102, 0.28);
+}
+
+.themeBlue .pinIcon,
+.themeBlue .cardNumber {
+  color: #5cb8ff;
+  text-shadow: 0 0 18px rgba(34, 154, 255, 0.38);
+}
+.themeBlue .cardInner {
+  background: linear-gradient(160deg, rgba(34, 154, 255, 0.14) 0%, rgba(20, 102, 204, 0.05) 100%);
+  border-color: rgba(92, 184, 255, 0.28);
+}
+
+.themePurple .pinIcon,
+.themePurple .cardNumber {
+  color: #b794ff;
+  text-shadow: 0 0 18px rgba(155, 114, 255, 0.38);
+}
+.themePurple .cardInner {
+  background: linear-gradient(160deg, rgba(155, 114, 255, 0.14) 0%, rgba(112, 72, 220, 0.05) 100%);
+  border-color: rgba(183, 148, 255, 0.28);
+}
+
+.themeOrange .pinIcon,
+.themeOrange .cardNumber {
+  color: #ff8c5a;
+  text-shadow: 0 0 18px rgba(255, 118, 64, 0.38);
+}
+.themeOrange .cardInner {
+  background: linear-gradient(160deg, rgba(255, 118, 64, 0.14) 0%, rgba(214, 72, 28, 0.05) 100%);
+  border-color: rgba(255, 140, 90, 0.28);
+}
+
+/* ==========================================================================
+   Bottom Values Rail (Quality · Precision · Experience · Detail)
+   ========================================================================== */
+
+.valuesRail {
+  margin-top: clamp(2.5rem, 4.5vw, 3.5rem);
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.railLineLeft {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18));
+}
+
+.railLineRight {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(270deg, transparent, rgba(255, 255, 255, 0.18));
+}
+
+.valuesGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.9rem;
+}
+
+.valueItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.valueDiamond {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--why-red-spotlight);
+  box-shadow: 0 0 8px rgba(250, 97, 102, 0.75);
+}
+
+.valueText {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+/* ==========================================================================
+   Mobile Pinboard - the wide zig-zag board re-flowed to one readable column:
+   tilted pinned cards alternate left/right over the dashed trajectory.
+   ========================================================================== */
+
+@keyframes whyDashFlow {
+  from {
+    background-position: 50% 0;
+  }
+
+  to {
+    background-position: 50% 18px;
+  }
+}
+
+@media (max-width: 767px) {
+  .boardCanvas {
+    max-width: 100%;
+    gap: 1.45rem;
+    padding: 0.75rem 0 0.5rem;
+  }
+
+  /* Dashed connector running behind the cards, visible in every gap. */
+  .boardCanvas::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background-image: linear-gradient(
+      180deg,
+      rgba(250, 97, 102, 0.62) 0 12px,
+      transparent 12px 18px
+    );
+    background-size: 2px 18px;
+    animation: whyDashFlow 1.1s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .cardSlot {
+    width: min(100%, 292px);
+    max-width: 292px;
+    transform: translateX(var(--why-nudge, 0px)) rotate(var(--card-tilt));
+  }
+
+  .cardSlot:nth-of-type(odd) {
+    --card-tilt: 2.6deg;
+    --why-nudge: -20px;
+  }
+
+  .cardSlot:nth-of-type(even) {
+    --card-tilt: -2.4deg;
+    --why-nudge: 20px;
+  }
+
+  /* Keep the tilt on touch, where :hover sticks after a tap. */
+  .cardSlot:hover {
+    transform: translateX(var(--why-nudge, 0px)) rotate(var(--card-tilt));
+  }
+}
+
+/* Large phones and small tablets: the column can breathe a little wider. */
+@media (min-width: 480px) and (max-width: 767px) {
+  .cardSlot {
+    width: min(100%, 356px);
+    max-width: 356px;
+  }
+
+  .cardSlot:nth-of-type(odd) {
+    --why-nudge: -26px;
+  }
+
+  .cardSlot:nth-of-type(even) {
+    --why-nudge: 26px;
+  }
+}

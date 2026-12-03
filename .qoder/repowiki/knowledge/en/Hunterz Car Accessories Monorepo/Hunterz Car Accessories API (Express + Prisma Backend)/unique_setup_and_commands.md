@@ -1,0 +1,1 @@
+Run `pnpm dev` (tsx watch) or `pnpm build && pnpm start`. Before first use run `pnpm prisma:migrate` (dev) / `pnpm prisma:deploy` (prod) and `pnpm db:seed` to create the admin account. Copy `backend/.env.example` to `backend/.env` — the app refuses to start until `DATABASE_URL`, `DIRECT_URL`, and `JWT_SECRET` (≥32 chars) are present.

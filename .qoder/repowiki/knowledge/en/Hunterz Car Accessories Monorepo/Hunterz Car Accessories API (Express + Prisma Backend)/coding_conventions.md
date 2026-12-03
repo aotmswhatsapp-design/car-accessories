@@ -1,0 +1,6 @@
+- Environment variables are declared in a single Zod schema in `config/env.ts` and parsed once at import time, exiting the process with a readable list of issues on failure.
+- Route handlers validate their request bodies with a dedicated Zod schema file and pass it through the shared `validate` middleware before touching `req.body`.
+- Authentication is applied declaratively via middleware: `loadSession` populates `req.user` globally, then route handlers opt into protection with `requireAuth` or role guards like `adminOnly` / `ownerOnly`.
+- Errors are raised as `ApiError` instances (with status, code, message) rather than thrown raw errors, allowing the centralized `errorHandler` to render consistent JSON responses.
+- Feature modules follow a three-file layout — `*.routes.ts` (Express Router), `*.schema.ts` (Zod schemas), `*.service.ts` (business logic) — keeping routing, validation, and domain logic separated.
+- Long-lived resources (Prisma client, logger) are exported as module-level singletons, with the Prisma instance cached on `globalThis` during development to reuse the connection pool across hot reloads.

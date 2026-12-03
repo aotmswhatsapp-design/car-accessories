@@ -1,0 +1,28 @@
+
+> frontend@0.1.0 start
+> next start
+
+▲ Next.js 16.4.6
+- Local:         http://localhost:3000
+- Network:       http://172.18.128.1:3000
+✓ Ready in 672ms
+✓ Running next.config.ts took 106ms
+⨯ internal image response failed for /brands/blaupunkt-tech.jpg 404
+⨯ internal image response failed for /brands/rhine-pro-ppf.jpg 404
+⨯ internal image response failed for /brands/aozoom-lighting.jpeg 404
+⨯ internal image response failed for /brands/rhine-pro-ppf.jpg 404
+⨯ internal image response failed for /brands/aozoom-lighting.jpeg 404
+⨯ internal image response failed for /brands/blaupunkt-tech.jpg 404
+⨯ internal image response failed for /brands/rhine-pro-ppf.jpg 404
+⨯ internal image response failed for /brands/aozoom-lighting.jpeg 404
+⨯ internal image response failed for /brands/blaupunkt-tech.jpg 404
+⨯ internal image response failed for /brands/rhine-pro-ppf.jpg 404
+⨯ internal image response failed for /brands/blaupunkt-tech.jpg 404
+⨯ internal image response failed for /brands/aozoom-lighting.jpeg 404
+⨯ internal image response failed for /brands/blaupunkt-tech.jpg 404
+⨯ internal image response failed for /brands/rhine-pro-ppf.jpg 404
+⨯ internal image response failed for /brands/aozoom-lighting.jpeg 404
+⨯ internal image response failed for /brands/blaupunkt-tech.jpg 404
+⨯ internal image response failed for /brands/rhine-pro-ppf.jpg 404
+⨯ internal image response failed for /brands/aozoom-lighting.jpeg 404
+⨯ internal image response failed for /brands/Reference DSP Amplifiers & Hi-Fi Sound Tuning car.jpeg 404

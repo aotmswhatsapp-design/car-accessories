@@ -1,0 +1,1 @@
+No top-level scripts are defined; development runs inside each child directory (`frontend/` via Next.js CLI, `backend/` via its own npm scripts).

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Oswald } from "next/font/google";
-import WhatsAppButton from "@/components/WhatsAppButton";
+import { Geist, Geist_Mono, Montserrat, Oswald, Syncopate } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,6 +15,18 @@ const geistMono = Geist_Mono({
 const oswald = Oswald({
   variable: "--font-oswald",
   subsets: ["latin"],
+});
+
+// Home hero only: Montserrat carries the body copy, Syncopate the HUNTERZ wordmark.
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  subsets: ["latin"],
+});
+
+const syncopate = Syncopate({
+  variable: "--font-syncopate",
+  subsets: ["latin"],
+  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
@@ -36,11 +47,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${oswald.variable} h-full scroll-smooth antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${oswald.variable} ${montserrat.variable} ${syncopate.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {children}
-        <WhatsAppButton />
       </body>
     </html>
   );

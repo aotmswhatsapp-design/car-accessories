@@ -1,0 +1,590 @@
+/* ==========================================================================
+   HUNTERZ — "Let's Talk About Your Car." (Enquiry & Consultation)
+   Titanium Grey Canvas + Frosted Glass Contact Strips & Form Console
+   ========================================================================== */
+
+.section {
+  --enq-red-spotlight: #fa6166;
+  --enq-red-mid: #e1383f;
+  --enq-red-rich: #b80c10;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #292b31;
+  color: #ffffff;
+  font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: clamp(4rem, 8vw, 6.75rem) 0;
+}
+
+/* ==========================================================================
+   Grey Backdrop & Ambient Lighting
+   ========================================================================== */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.greyWash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 72% 58% at 74% 46%,
+      rgba(104, 108, 122, 0.34) 0%,
+      rgba(68, 72, 82, 0.14) 50%,
+      transparent 80%
+    ),
+    linear-gradient(
+      180deg,
+      #282a30 0%,
+      #33363f 44%,
+      #2d3038 78%,
+      #26282e 100%
+    );
+}
+
+.studioGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.38;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(95% 80% at 24% 16%, #000000 12%, transparent 78%);
+  -webkit-mask-image: radial-gradient(95% 80% at 24% 16%, #000000 12%, transparent 78%);
+}
+
+.crimsonGlowLeft {
+  position: absolute;
+  left: -10%;
+  top: -6%;
+  width: clamp(320px, 36vw, 500px);
+  height: clamp(320px, 36vw, 500px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(225, 56, 63, 0.18) 0%,
+    rgba(184, 12, 16, 0.08) 46%,
+    transparent 74%
+  );
+  filter: blur(88px);
+}
+
+.crimsonGlowRight {
+  position: absolute;
+  right: -8%;
+  bottom: -14%;
+  width: clamp(320px, 36vw, 520px);
+  height: clamp(320px, 36vw, 520px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(250, 97, 102, 0.16) 0%,
+    rgba(184, 12, 16, 0.07) 48%,
+    transparent 76%
+  );
+  filter: blur(90px);
+}
+
+.bottomRim {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 24%,
+    rgba(250, 97, 102, 0.45) 50%,
+    rgba(255, 255, 255, 0.14) 76%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   Main Split Container
+   ========================================================================== */
+
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 3.5vw, 2.75rem);
+}
+
+.layoutGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.5rem, 4.5vw, 3.5rem);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .layoutGrid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6.5fr);
+    gap: clamp(2.75rem, 4.5vw, 4.25rem);
+  }
+}
+
+/* ==========================================================================
+   Left Column: Header & Frosted Contact Strips
+   ========================================================================== */
+
+.eyebrowRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ff6a12;
+  box-shadow:
+    0 0 0 3px rgba(226, 84, 10, 0.24),
+    0 0 12px rgba(255, 143, 69, 0.8);
+  flex-shrink: 0;
+}
+
+.eyebrowLine {
+  width: 26px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #ff6a12, rgba(255, 143, 69, 0.16));
+  flex-shrink: 0;
+}
+
+.eyebrowText {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ff8f45;
+  text-shadow: 0 1px 10px rgba(226, 84, 10, 0.38);
+}
+
+.heading {
+  margin-top: 1.15rem;
+  font-family: var(--font-montserrat), var(--font-sans), sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.25rem, 4.4vw, 3.95rem);
+  line-height: 0.94;
+  letter-spacing: -0.022em;
+  text-transform: uppercase;
+}
+
+.headingWhite {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f4f5f7 44%,
+    #d8dbe0 78%,
+    #bdc1ca 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.34));
+}
+
+.headingCrimson {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    #ffb27a 0%,
+    #ff8f45 42%,
+    #ff6a12 82%,
+    #e2540a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 6px 18px rgba(226, 84, 10, 0.4))
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.36));
+}
+
+.introCopy {
+  margin-top: 1.35rem;
+  max-width: 28rem;
+  font-size: clamp(0.95rem, 1.1vw, 1.03rem);
+  line-height: 1.72;
+  color: rgba(238, 242, 250, 0.78);
+}
+
+.contactList {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.contactRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(150deg, rgba(26, 28, 35, 0.84) 0%, rgba(19, 20, 25, 0.88) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 0.95rem 1.15rem;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 26px -14px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s ease,
+    box-shadow 0.32s ease;
+}
+
+.contactRowLink:hover,
+.contactRowLink:focus-visible {
+  outline: none;
+  transform: translateX(4px);
+  border-color: rgba(250, 97, 102, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 16px 32px -14px rgba(0, 0, 0, 0.54),
+    0 6px 20px -10px rgba(225, 56, 63, 0.36);
+}
+
+.contactSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 26%,
+    rgba(255, 255, 255, 0.09) 50%,
+    transparent 74%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.contactRowLink:hover .contactSheen {
+  transform: translateX(130%);
+}
+
+.contactIconWrap {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 97, 102, 0.38);
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(250, 97, 102, 0.2) 0%,
+    rgba(184, 12, 16, 0.08) 70%
+  );
+  color: var(--enq-red-spotlight);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+.contactRowLink:hover .contactIconWrap {
+  border-color: rgba(255, 162, 166, 0.8);
+  box-shadow: 0 0 16px rgba(225, 56, 63, 0.42);
+  transform: scale(1.06);
+}
+
+.contactText {
+  min-width: 0;
+  flex: 1;
+}
+
+.contactLabel {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.46);
+}
+
+.contactValue {
+  display: block;
+  margin-top: 0.25rem;
+  white-space: pre-line;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.9);
+  transition: color 0.28s ease;
+}
+
+.contactRowLink:hover .contactValue {
+  color: #ffffff;
+}
+
+.contactArrow {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.32);
+  transition: transform 0.28s ease, color 0.28s ease;
+}
+
+.contactRowLink:hover .contactArrow {
+  color: var(--enq-red-spotlight);
+  transform: translate(2px, -2px);
+}
+
+/* ==========================================================================
+   Right Column: Frosted Glass Consultation Form Console
+   ========================================================================== */
+
+.formCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(
+    160deg,
+    rgba(30, 32, 40, 0.86) 0%,
+    rgba(20, 21, 27, 0.92) 100%
+  );
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  padding: clamp(1.5rem, 3.2vw, 2.5rem);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    0 32px 64px -20px rgba(0, 0, 0, 0.56);
+}
+
+.formTopBeam {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(225, 56, 63, 0.72) 25%,
+    rgba(255, 224, 224, 0.95) 50%,
+    rgba(225, 56, 63, 0.72) 75%,
+    transparent 100%
+  );
+}
+
+.formCornerGlow {
+  position: absolute;
+  right: -80px;
+  top: -80px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(225, 56, 63, 0.2) 0%,
+    transparent 70%
+  );
+  filter: blur(48px);
+}
+
+.formKicker {
+  position: relative;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ff8488;
+}
+
+.formTitle {
+  position: relative;
+  margin-top: 0.65rem;
+  font-family: var(--font-montserrat), var(--font-sans), sans-serif;
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.form {
+  position: relative;
+  margin-top: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+}
+
+@media (min-width: 640px) {
+  .fieldGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(235, 239, 248, 0.58);
+}
+
+.input {
+  margin-top: 0.5rem;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 15, 20, 0.58);
+  padding: 0.8rem 0.95rem;
+  font-family: inherit;
+  font-size: 14.5px;
+  color: #ffffff;
+  outline: none;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.input::placeholder {
+  color: rgba(255, 255, 255, 0.32);
+}
+
+.input:focus {
+  border-color: rgba(250, 97, 102, 0.72);
+  background: rgba(18, 19, 26, 0.82);
+  box-shadow: 0 0 0 3px rgba(225, 56, 63, 0.16);
+}
+
+.selectWrap {
+  position: relative;
+  margin-top: 0.5rem;
+}
+
+.select {
+  margin-top: 0;
+  appearance: none;
+  padding-right: 2.5rem;
+}
+
+.selectPlaceholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.selectChevron {
+  position: absolute;
+  right: 0.95rem;
+  top: 50%;
+  width: 12px;
+  height: 8px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--enq-red-spotlight);
+}
+
+.textarea {
+  resize: none;
+  line-height: 1.6;
+}
+
+/* Racing-Crimson Submit Button */
+.submitBtn {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  border: none;
+  border-radius: 14px;
+  padding: 0.85rem 1.25rem;
+  cursor: pointer;
+  background: linear-gradient(95deg, #b80c10 0%, #e1383f 56%, #fa6166 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 14px 32px -10px rgba(184, 12, 16, 0.82);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.submitBtn:hover,
+.submitBtn:focus-visible {
+  outline: none;
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 18px 38px -10px rgba(225, 56, 63, 0.9);
+}
+
+.submitSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 76%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.submitBtn:hover .submitSheen {
+  transform: translateX(130%);
+}
+
+.submitLabel {
+  position: relative;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.submitArrowBadge {
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: transform 0.28s ease, background-color 0.28s ease;
+}
+
+.submitBtn:hover .submitArrowBadge {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translate(2px, -2px);
+}
+
+.whatsappHint {
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(235, 239, 248, 0.46);
+}

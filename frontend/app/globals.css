@@ -312,6 +312,22 @@ body {
   animation: shimmer 7s ease-in-out infinite;
 }
 
+/* Chamfered product-card frame. Used twice per card: an outer layer paints the
+   1px "border", the inner layer paints the surface, so the bevelled corners
+   keep their edge instead of being clipped away by a plain border. */
+@utility chamfer-card {
+  clip-path: polygon(
+    var(--chamfer, 22px) 0,
+    calc(100% - var(--chamfer, 22px)) 0,
+    100% var(--chamfer, 22px),
+    100% calc(100% - var(--chamfer, 22px)),
+    calc(100% - var(--chamfer, 22px)) 100%,
+    var(--chamfer, 22px) 100%,
+    0 calc(100% - var(--chamfer, 22px)),
+    0 var(--chamfer, 22px)
+  );
+}
+
 /* Scroll-scrubbed layers (--sp is written on the section by JS) */
 .scroll-car {
   transform: translate3d(0, calc(var(--sp, 0) * -70px), 0) scale(calc(1 + var(--sp, 0) * 0.16));

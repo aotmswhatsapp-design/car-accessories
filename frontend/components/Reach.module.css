@@ -1,0 +1,471 @@
+/* ==========================================================================
+   HUNTERZ — "Serving Vijayawada & Beyond" (Our Reach)
+   Titanium Grey Canvas + Sculpted Storefront Showcase + Frosted HUD
+   ========================================================================== */
+
+.section {
+  --rch-red-spotlight: #fa6166;
+  --rch-red-mid: #e1383f;
+  --rch-red-rich: #b80c10;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #2b2d33;
+  color: #ffffff;
+  font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: clamp(4rem, 8vw, 6.75rem) 0;
+}
+
+/* ==========================================================================
+   Grey Backdrop & Crimson Reflections
+   ========================================================================== */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.greyWash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 68% 54% at 24% 48%,
+      rgba(108, 112, 126, 0.34) 0%,
+      rgba(68, 72, 82, 0.16) 48%,
+      transparent 78%
+    ),
+    linear-gradient(
+      180deg,
+      #2a2c32 0%,
+      #343740 44%,
+      #2e3139 78%,
+      #282a30 100%
+    );
+}
+
+.studioGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.4;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 62px 62px;
+  mask-image: radial-gradient(105% 85% at 82% 20%, #000000 12%, transparent 78%);
+  -webkit-mask-image: radial-gradient(105% 85% at 82% 20%, #000000 12%, transparent 78%);
+}
+
+.crimsonGlowRight {
+  position: absolute;
+  right: -8%;
+  top: -4%;
+  width: clamp(300px, 34vw, 480px);
+  height: clamp(300px, 34vw, 480px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(225, 56, 63, 0.18) 0%,
+    rgba(184, 12, 16, 0.08) 45%,
+    transparent 74%
+  );
+  filter: blur(84px);
+}
+
+.crimsonGlowLeft {
+  position: absolute;
+  left: -10%;
+  bottom: -10%;
+  width: clamp(280px, 32vw, 440px);
+  height: clamp(280px, 32vw, 440px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(250, 97, 102, 0.15) 0%,
+    rgba(184, 12, 16, 0.07) 45%,
+    transparent 74%
+  );
+  filter: blur(84px);
+}
+
+.bottomRim {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 24%,
+    rgba(250, 97, 102, 0.42) 50%,
+    rgba(255, 255, 255, 0.14) 76%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   Main Split Container
+   ========================================================================== */
+
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 3.5vw, 2.75rem);
+}
+
+.layoutGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.5rem, 4.5vw, 3.75rem);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .layoutGrid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6.5fr);
+    gap: clamp(2.75rem, 4.5vw, 4.5rem);
+  }
+}
+
+/* ==========================================================================
+   Left Column: Sculpted Storefront Portrait Showcase
+   ========================================================================== */
+
+.portraitFrame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1.75rem 4.25rem 4.25rem 1.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #17181d;
+  box-shadow:
+    0 30px 60px -18px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: border-color 0.4s ease, box-shadow 0.45s ease;
+}
+
+.portraitFrame:hover {
+  border-color: rgba(250, 97, 102, 0.48);
+  box-shadow:
+    0 34px 66px -18px rgba(0, 0, 0, 0.64),
+    0 0 34px -10px rgba(225, 56, 63, 0.35);
+}
+
+.storefrontImg {
+  object-fit: cover;
+  object-position: bottom;
+  opacity: 0.94;
+  transform: scale(1.06);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+}
+
+.portraitFrame:hover .storefrontImg {
+  transform: scale(1.11);
+  filter: brightness(1.05);
+}
+
+.portraitScrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(16, 17, 22, 0.24) 0%, rgba(16, 17, 22, 0.08) 42%, rgba(16, 17, 22, 0.84) 100%),
+    linear-gradient(90deg, rgba(16, 17, 22, 0.42) 0%, transparent 55%);
+}
+
+.portraitSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 26%,
+    rgba(255, 255, 255, 0.14) 50%,
+    transparent 74%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portraitFrame:hover .portraitSheen {
+  transform: translateX(130%);
+}
+
+/* Leading crimson laser accent along the left border */
+.leadingBeam {
+  position: absolute;
+  left: 0;
+  top: 9%;
+  height: 156px;
+  width: 3px;
+  background: linear-gradient(
+    180deg,
+    #ff989c 0%,
+    var(--rch-red-mid) 56%,
+    transparent 100%
+  );
+  box-shadow: 0 0 18px rgba(225, 56, 63, 0.78);
+  transform-origin: top;
+}
+
+.cornerTick {
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  border-top: 1.5px solid rgba(250, 97, 102, 0.62);
+  border-right: 1.5px solid rgba(250, 97, 102, 0.62);
+}
+
+/* Frosted Glass Vijayawada Location HUD Card */
+.locationBadge {
+  position: absolute;
+  bottom: 22px;
+  left: 22px;
+  right: 22px;
+  max-width: 280px;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(20, 22, 28, 0.72);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  padding: 0.8rem 1rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 16px 32px rgba(0, 0, 0, 0.45);
+}
+
+.badgeBar {
+  width: 3px;
+  height: 34px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, var(--rch-red-spotlight), var(--rch-red-rich));
+  box-shadow: 0 0 12px rgba(225, 56, 63, 0.7);
+}
+
+.badgeKicker {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.badgeCity {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--font-syncopate), var(--font-montserrat), sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Right Column: Editorial Location Story
+   ========================================================================== */
+
+.eyebrowRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ff6a12;
+  box-shadow:
+    0 0 0 3px rgba(226, 84, 10, 0.24),
+    0 0 12px rgba(255, 143, 69, 0.8);
+  flex-shrink: 0;
+}
+
+.eyebrowLine {
+  width: 26px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #ff6a12, rgba(255, 143, 69, 0.16));
+  flex-shrink: 0;
+}
+
+.eyebrowText {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ff8f45;
+  text-shadow: 0 1px 10px rgba(226, 84, 10, 0.38);
+}
+
+.heading {
+  margin-top: 1.15rem;
+  font-family: var(--font-montserrat), var(--font-sans), sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.15rem, 4.4vw, 3.9rem);
+  line-height: 0.96;
+  letter-spacing: -0.022em;
+  text-transform: uppercase;
+}
+
+.headingWhite {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f4f5f7 44%,
+    #d8dbe0 78%,
+    #bdc1ca 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.34));
+}
+
+.headingCrimson {
+  display: block;
+  background: linear-gradient(
+    180deg,
+    #ffb27a 0%,
+    #ff8f45 42%,
+    #ff6a12 82%,
+    #e2540a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 6px 18px rgba(226, 84, 10, 0.4))
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.36));
+}
+
+.accentRule {
+  margin-top: 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.accentRuleBar {
+  display: block;
+  width: 58px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--rch-red-spotlight), var(--rch-red-rich));
+  box-shadow: 0 0 12px rgba(225, 56, 63, 0.55);
+}
+
+.accentRuleHair {
+  display: block;
+  width: 48px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.25), transparent);
+}
+
+.leadCopy {
+  margin-top: 1.4rem;
+  max-width: 36rem;
+  font-size: clamp(0.98rem, 1.14vw, 1.07rem);
+  font-weight: 500;
+  line-height: 1.72;
+  color: rgba(244, 246, 252, 0.88);
+}
+
+.subCopy {
+  margin-top: 0.9rem;
+  max-width: 36rem;
+  font-size: clamp(0.9rem, 1.04vw, 0.98rem);
+  line-height: 1.72;
+  color: rgba(232, 236, 246, 0.68);
+}
+
+.metaFooter {
+  margin-top: 1.85rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.25rem;
+}
+
+.metaLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.15rem;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.locationPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #ff9498;
+}
+
+.locationDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--rch-red-spotlight);
+  box-shadow: 0 0 10px rgba(250, 97, 102, 0.9);
+}
+
+.walkinTag {
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.directionsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(22, 24, 30, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  transition:
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    color 0.28s ease,
+    transform 0.28s ease;
+}
+
+.directionsLink:hover,
+.directionsLink:focus-visible {
+  outline: none;
+  border-color: rgba(250, 97, 102, 0.65);
+  background: rgba(184, 12, 16, 0.22);
+  color: #ffffff;
+  transform: translateY(-1px);
+}

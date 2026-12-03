@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { AuthForm } from "@/components/auth/auth-form";
-import { AuthShell } from "@/components/auth/auth-shell";
+import { AuthPanel } from "@/components/auth/auth-panel";
 
 export const metadata: Metadata = {
   title: "Sign in | Hunterz Car Accessories",
@@ -8,19 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return (
-    <AuthShell
-      eyebrow="Your account"
-      title={
-        <>
-          Welcome
-          <br />
-          back.
-        </>
-      }
-      description="Sign in to see your orders, keep your vehicle details on file and reorder faster."
-    >
-      <AuthForm mode="login" next="/" showSignupLink />
-    </AuthShell>
-  );
+  return <AuthPanel mode="login" />;
 }
