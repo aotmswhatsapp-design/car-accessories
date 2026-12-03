@@ -26,7 +26,11 @@ export default function CategoriesPage() {
 }
 
 async function CategoryList() {
-  const [categories, products] = await Promise.all([getAdminCategories(), getProducts()]);
+  // Every product, so a category card can list what is filed under it.
+  const [categories, products] = await Promise.all([
+    getAdminCategories(),
+    getProducts({ perPage: 200, sort: "name" }),
+  ]);
 
   if (!categories) {
     return (
@@ -39,7 +43,7 @@ async function CategoryList() {
 
   // An empty list still renders the screen, so the "new category" form stays
   // on the page — that is exactly when it is needed most.
-  return <CategoryManager categories={categories} products={products ?? []} />;
+  return <CategoryManager categories={categories} products={products?.products ?? []} />;
 }
 
 function CategoriesSkeleton() {

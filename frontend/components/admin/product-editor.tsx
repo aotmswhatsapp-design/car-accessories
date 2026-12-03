@@ -76,6 +76,7 @@ function EditorDialog({
     price: paiseToRupeesInput(product.price),
     fittingCharge: product.fittingCharge > 0 ? paiseToRupeesInput(product.fittingCharge) : "",
     stock: String(product.stock),
+    trackStock: product.trackStock,
     summary: product.summary ?? "",
     description: product.description ?? "",
     status: product.status,
@@ -167,6 +168,7 @@ function EditorDialog({
           price,
           fittingCharge,
           stock: Number.isFinite(stock) ? Math.max(0, stock) : 0,
+          trackStock: form.trackStock,
           status: form.status,
           featured: form.featured,
           category: form.category.trim() || null,
@@ -295,8 +297,9 @@ function EditorDialog({
                 id="e-stock"
                 inputMode="numeric"
                 value={form.stock}
+                disabled={!form.trackStock}
                 onChange={(event) => set("stock")(event.target.value)}
-                className={field}
+                className={cn(field, "disabled:opacity-40")}
               />
             </div>
 
@@ -319,6 +322,26 @@ function EditorDialog({
               </select>
             </div>
           </div>
+
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-white/10 px-3 py-2.5 transition-colors hover:border-white/20">
+            <input
+              type="checkbox"
+              checked={form.trackStock}
+              onChange={(event) =>
+                setForm((previous) => ({ ...previous, trackStock: event.target.checked }))
+              }
+              className="mt-0.5 h-3.5 w-3.5 accent-flame-500"
+            />
+            <span>
+              <span className="block text-[10px] uppercase tracking-[0.16em] text-white/70">
+                Count this stock
+              </span>
+              <span className="mt-1 block text-[10px] leading-relaxed text-white/30">
+                Untick for made-to-order services. They are skipped by low-stock alerts and
+                never removed from stock when a booking is confirmed.
+              </span>
+            </span>
+          </label>
 
           <div>
             <label htmlFor="e-summary" className={label}>

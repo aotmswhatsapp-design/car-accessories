@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { ApiRequestError, apiFetch, safeNextPath } from "@/lib/api";
 import type { PublicUser, Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { rememberAccount } from "./account-nav";
 
 export type AuthFormProps = {
   mode?: "login" | "signup";
@@ -147,15 +148,24 @@ export function AuthForm({
         // The cookie is already set — clear it so the visitor is not left in a
         // half-authenticated state that the admin guard keeps bouncing.
         await apiFetch("/auth/logout", { method: "POST" }).catch(() => undefined);
+        rememberAccount(null);
         setNotice("This account does not have staff access to the admin panel.");
         setPending(false);
         return;
       }
 
+      // Paint the navbar chip before the route changes. The destination's
+      // account slot starts as its fallback, which reads this cache; without
+      // seeding, it shows the "Sign in" pill this tab cached while signed out
+      // until the server streams the user back.
+      rememberAccount(user);
+
       // Deliberately stays `pending`: the route is changing and a spinner is
       // less confusing than a form that briefly looks re-enabled.
+      // No `router.refresh()`: that navigation already re-renders the
+      // destination on the server with the new cookie, and refreshing on top
+      // of it started a second pass over the old route.
       router.replace(destination);
-      router.refresh();
     } catch (error) {
       if (error instanceof ApiRequestError) {
         const perField = error.fieldErrors();

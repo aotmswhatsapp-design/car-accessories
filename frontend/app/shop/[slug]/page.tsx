@@ -53,7 +53,8 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
 
   if (!product) notFound();
 
-  const madeToOrder = product.stock === 0;
+  const madeToOrder = !product.trackStock;
+  const soldOut = product.trackStock && product.stock === 0;
 
   const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     `Hi Hunterz, I want to ask about ${product.name} (${formatPaise(product.price)}).`,
@@ -107,7 +108,13 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
             </p>
             <div className="text-[10px] uppercase tracking-[0.16em] text-white/35">
               <p>{product.fittingCharge > 0 ? `+ ${formatPaise(product.fittingCharge)} fitting` : "Fitting included"}</p>
-              <p className="mt-1">{madeToOrder ? "Made to order" : `${product.stock} in stock`}</p>
+              <p className="mt-1">
+                {madeToOrder
+                  ? "Made to order"
+                  : soldOut
+                    ? "Out of stock — call us"
+                    : `${product.stock} in stock`}
+              </p>
               <p className="mt-1 text-white/25">GST added at checkout</p>
             </div>
           </div>

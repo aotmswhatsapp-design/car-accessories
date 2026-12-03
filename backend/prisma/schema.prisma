@@ -132,6 +132,9 @@ model Product {
   price         Int
   fittingCharge Int           @default(0)
   stock         Int           @default(0)
+  /// False for made-to-order services (PPF, ceramic coating): `stock` is
+  /// ignored, never decremented by a booking and never shown as a shortage.
+  trackStock    Boolean       @default(true)
   /// Public Supabase URLs; the first entry is the cover image.
   images        String[]      @default([])
   status        ProductStatus @default(DRAFT)
@@ -200,7 +203,10 @@ model Order {
   phone       String
   email       String?
   vehicle     String?
+  /// Whatever the customer typed at checkout; visible on their confirmation.
   notes       String?
+  /// Staff-only notes. Never copied to the storefront or the confirmation page.
+  internalNotes String?
   subtotal    Int
   fitting     Int
   /// Coupon code that was applied, copied from the coupon row at booking time.

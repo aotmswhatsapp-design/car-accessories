@@ -4,15 +4,20 @@ import { metaOf } from "../../lib/request";
 import { adminOnly } from "../../middleware/auth";
 import { validate, validatedQuery } from "../../middleware/validate";
 import {
+  productBulkActionSchema,
   productBulkDeleteSchema,
   productIdParamsSchema,
   productInputSchema,
   productListQuerySchema,
   productUpdateSchema,
+  type ProductBulkAction,
   type ProductInput,
+  type ProductSort,
+  type ProductStockFilter,
   type ProductUpdateInput,
 } from "./products.schema";
 import {
+  bulkUpdateProducts,
   createProduct,
   deleteProduct,
   deleteProducts,
@@ -35,17 +40,28 @@ adminProductsRouter.get(
       status?: ProductStatus;
       category?: string;
       featured?: "true";
-      take: number;
+      q?: string;
+      stock: ProductStockFilter;
+      sort: ProductSort;
+      page: number;
+      perPage: number;
     }>(req);
 
-    const products = await listProducts({
+    const result = await listProducts({
       status: query.status,
       category: query.category,
       featured: query.featured === "true",
-      take: query.take,
+      q: query.q,
+      stock: query.stock,
+      sort: query.sort,
+      page: query.page,
+      perPage: query.perPage,
     });
 
-    res.json({ products });
+    res.json({
+      ...result,
+      pages: Math.max(1, Math.ceil(result.total / result.perPage)),
+    });
   },
 );
 
@@ -91,6 +107,23 @@ adminProductsRouter.delete(
     await deleteProduct(id, staffId, metaOf(req));
 
     res.status(204).end();
+  },
+);
+
+/** Bulk publish / unpublish / archive / feature / delete from the table. */
+adminProductsRouter.post(
+  "/bulk",
+  adminOnly,
+  validate(productBulkActionSchema),
+  async (req, res) => {
+    const staffId = req.user?.sub;
+
+    if (!staffId) throw new Error("adminOnly ran without a session");
+
+    const { ids, action } = req.body as { ids: string[]; action: ProductBulkAction };
+    const result = await bulkUpdateProducts(ids, action, staffId, metaOf(req));
+
+    res.json(result);
   },
 );
 

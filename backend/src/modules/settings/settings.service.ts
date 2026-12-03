@@ -16,9 +16,15 @@ export type StoreProfile = {
   gstin: string;
 };
 
+export type InventoryConfig = {
+  /** Products at or below this counted stock are flagged as low. */
+  lowStockThreshold: number;
+};
+
 export type SettingsDto = {
   tax: TaxConfig;
   store: StoreProfile;
+  inventory: InventoryConfig;
 };
 
 /**
@@ -34,6 +40,7 @@ const DEFAULTS: SettingsDto = {
     email: "hunterzvijaywada@gmail.com",
     gstin: "",
   },
+  inventory: { lowStockThreshold: 5 },
 };
 
 const KEYS = [
@@ -43,6 +50,7 @@ const KEYS = [
   "store.phone",
   "store.email",
   "store.gstin",
+  "inventory.lowStockThreshold",
 ] as const;
 
 function asString(value: unknown, fallback: string): string {
@@ -71,6 +79,17 @@ export async function getSettings(): Promise<SettingsDto> {
       phone: asString(map.get("store.phone"), DEFAULTS.store.phone),
       email: asString(map.get("store.email"), DEFAULTS.store.email),
       gstin: asString(map.get("store.gstin"), DEFAULTS.store.gstin),
+    },
+    inventory: {
+      lowStockThreshold: Math.max(
+        1,
+        Math.round(
+          asNumber(
+            map.get("inventory.lowStockThreshold"),
+            DEFAULTS.inventory.lowStockThreshold,
+          ),
+        ),
+      ),
     },
   };
 }
@@ -107,6 +126,12 @@ export async function updateSettings(
   if (input.store?.phone !== undefined) writes.push({ key: "store.phone", value: input.store.phone });
   if (input.store?.email !== undefined) writes.push({ key: "store.email", value: input.store.email });
   if (input.store?.gstin !== undefined) writes.push({ key: "store.gstin", value: input.store.gstin });
+  if (input.inventory?.lowStockThreshold !== undefined) {
+    writes.push({
+      key: "inventory.lowStockThreshold",
+      value: input.inventory.lowStockThreshold,
+    });
+  }
 
   if (writes.length > 0) {
     await prisma.$transaction(

@@ -1,9 +1,16 @@
-import type { Product, ProductStatus } from "@prisma/client";
+import { Prisma, type Product, type ProductStatus } from "@prisma/client";
 import { audit, type AuditMeta } from "../../lib/audit";
 import { ApiError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
 import { ensureCategory } from "../categories/categories.service";
-import type { ProductInput, ProductUpdateInput } from "./products.schema";
+import { getSettings } from "../settings/settings.service";
+import type {
+  ProductBulkAction,
+  ProductInput,
+  ProductSort,
+  ProductStockFilter,
+  ProductUpdateInput,
+} from "./products.schema";
 
 export type ProductDto = {
   id: string;
@@ -15,6 +22,8 @@ export type ProductDto = {
   price: number;
   fittingCharge: number;
   stock: number;
+  /** False for made-to-order services; `stock` is not a shortage. */
+  trackStock: boolean;
   images: string[];
   status: ProductStatus;
   featured: boolean;
@@ -36,6 +45,7 @@ export function toProductDto(row: ProductRow): ProductDto {
     price: row.price,
     fittingCharge: row.fittingCharge,
     stock: row.stock,
+    trackStock: row.trackStock,
     images: row.images,
     status: row.status,
     featured: row.featured,
@@ -79,24 +89,78 @@ async function uniqueSlug(name: string): Promise<string> {
   return `${base}-${Date.now().toString(36)}`;
 }
 
+const ORDER_BY: Record<ProductSort, Prisma.ProductOrderByWithRelationInput[]> = {
+  newest: [{ featured: "desc" }, { createdAt: "desc" }],
+  name: [{ name: "asc" }],
+  price_asc: [{ price: "asc" }],
+  price_desc: [{ price: "desc" }],
+  stock_asc: [{ stock: "asc" }],
+  updated: [{ updatedAt: "desc" }],
+};
+
+export type ProductListResult = {
+  products: ProductDto[];
+  total: number;
+  page: number;
+  perPage: number;
+};
+
+/**
+ * Admin catalogue query. `low` / `out` read the store-wide threshold from
+ * settings, and made-to-order rows (`trackStock = false`) never count as low or
+ * out — the shop is never short of a service.
+ */
 export async function listProducts(filter: {
   status?: ProductStatus | undefined;
   category?: string | undefined;
   featured?: boolean | undefined;
-  take: number;
-}): Promise<ProductDto[]> {
-  const rows = await prisma.product.findMany({
-    where: {
-      ...(filter.status ? { status: filter.status } : {}),
-      ...(filter.category ? { category: filter.category } : {}),
-      ...(filter.featured ? { featured: true } : {}),
-    },
-    orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-    take: filter.take,
-    include: { createdBy: { select: { name: true } } },
-  });
+  q?: string | undefined;
+  stock?: ProductStockFilter | undefined;
+  sort?: ProductSort | undefined;
+  page: number;
+  perPage: number;
+}): Promise<ProductListResult> {
+  const where: Prisma.ProductWhereInput = {
+    ...(filter.status ? { status: filter.status } : {}),
+    ...(filter.category ? { category: filter.category } : {}),
+    ...(filter.featured ? { featured: true } : {}),
+    ...(filter.q
+      ? {
+          OR: [
+            { name: { contains: filter.q, mode: "insensitive" as const } },
+            { slug: { contains: filter.q, mode: "insensitive" as const } },
+            { category: { contains: filter.q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
 
-  return rows.map(toProductDto);
+  if (filter.stock === "out") {
+    where.trackStock = true;
+    where.stock = 0;
+  } else if (filter.stock === "low") {
+    const { inventory } = await getSettings();
+    where.trackStock = true;
+    where.stock = { gt: 0, lte: inventory.lowStockThreshold };
+  }
+
+  const [rows, total] = await Promise.all([
+    prisma.product.findMany({
+      where,
+      orderBy: ORDER_BY[filter.sort ?? "newest"],
+      skip: (filter.page - 1) * filter.perPage,
+      take: filter.perPage,
+      include: { createdBy: { select: { name: true } } },
+    }),
+    prisma.product.count({ where }),
+  ]);
+
+  return {
+    products: rows.map(toProductDto),
+    total,
+    page: filter.page,
+    perPage: filter.perPage,
+  };
 }
 
 export async function createProduct(
@@ -118,6 +182,7 @@ export async function createProduct(
       price: input.price,
       fittingCharge: input.fittingCharge,
       stock: input.stock,
+      trackStock: input.trackStock,
       images: input.images,
       status: input.status,
       featured: input.featured,
@@ -160,6 +225,7 @@ export async function updateProduct(
       ...(input.price !== undefined ? { price: input.price } : {}),
       ...(input.fittingCharge !== undefined ? { fittingCharge: input.fittingCharge } : {}),
       ...(input.stock !== undefined ? { stock: input.stock } : {}),
+      ...(input.trackStock !== undefined ? { trackStock: input.trackStock } : {}),
       ...(input.images !== undefined ? { images: input.images } : {}),
       ...(input.status !== undefined ? { status: input.status } : {}),
       ...(input.featured !== undefined ? { featured: input.featured } : {}),
@@ -210,4 +276,37 @@ export async function deleteProducts(
 
 export async function deleteProduct(id: string, staffId: string, meta: AuditMeta): Promise<void> {
   await deleteProducts([id], staffId, meta);
+}
+
+/** One bulk action over a selection from the products table. */
+export async function bulkUpdateProducts(
+  ids: string[],
+  action: ProductBulkAction,
+  staffId: string,
+  meta: AuditMeta,
+): Promise<{ updated: number; deleted: number }> {
+  if (action === "delete") {
+    const result = await deleteProducts(ids, staffId, meta);
+    return { updated: result.deleted, deleted: result.deleted };
+  }
+
+  const data: Prisma.ProductUpdateManyMutationInput =
+    action === "publish"
+      ? { status: "PUBLISHED" }
+      : action === "unpublish"
+        ? { status: "DRAFT" }
+        : action === "archive"
+          ? { status: "ARCHIVED" }
+          : action === "feature"
+            ? { featured: true }
+            : { featured: false };
+
+  const result = await prisma.product.updateMany({ where: { id: { in: ids } }, data });
+
+  await audit("product.bulk_updated", meta, {
+    userId: staffId,
+    detail: { action, count: result.count, ids },
+  });
+
+  return { updated: result.count, deleted: 0 };
 }

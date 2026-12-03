@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ProductEditor } from "@/components/admin/product-editor";
 import { ApiRequestError, apiFetch } from "@/lib/api";
 import { formatPaise, formatStoreTime } from "@/lib/format";
-import type { Category, Product, ProductStatus } from "@/lib/types";
+import type { Category, Product, ProductBulkAction, ProductStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const STATUS_TONE: Record<ProductStatus, string> = {
@@ -23,22 +23,53 @@ function thumbOf(url: string): string {
   return url.endsWith(".webp") ? url.replace(/\.webp$/, "-thumb.webp") : url;
 }
 
+const BULK_ACTIONS: { action: ProductBulkAction; label: string; danger?: boolean }[] = [
+  { action: "publish", label: "Publish" },
+  { action: "unpublish", label: "Unpublish" },
+  { action: "archive", label: "Archive" },
+  { action: "feature", label: "Feature" },
+  { action: "unfeature", label: "Unfeature" },
+  { action: "delete", label: "Delete", danger: true },
+];
+
+function describeBulk(action: ProductBulkAction, updated: number, deleted: number): string {
+  const count = action === "delete" ? deleted : updated;
+  const suffix = count === 1 ? "" : "s";
+
+  switch (action) {
+    case "publish":
+      return `${count} product${suffix} published.`;
+    case "unpublish":
+      return `${count} product${suffix} moved back to draft.`;
+    case "archive":
+      return `${count} product${suffix} archived.`;
+    case "feature":
+      return `${count} product${suffix} added to the landing strip.`;
+    case "unfeature":
+      return `${count} product${suffix} removed from the landing strip.`;
+    case "delete":
+      return `${count} product${suffix} deleted permanently. Their photos stay in storage.`;
+  }
+}
+
 /**
- * The catalogue table. Client-side only because selection lives here: the bulk
- * delete needs to know exactly which rows are ticked, and a server component
- * cannot hold that state between clicks.
+ * The catalogue table. Client-side only because selection lives here: bulk
+ * actions need to know exactly which rows are ticked, and the quick stock
+ * editor keeps one row's input open between clicks.
  */
 export function ProductsTable({
   products,
   categories,
+  lowStockThreshold,
 }: {
   products: Product[];
   categories: Category[];
+  lowStockThreshold: number;
 }) {
   const router = useRouter();
   const [selected, setSelected] = React.useState<string[]>([]);
   const [confirming, setConfirming] = React.useState(false);
-  const [busy, setBusy] = React.useState(false);
+  const [busy, setBusy] = React.useState<ProductBulkAction | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -56,28 +87,32 @@ export function ProductsTable({
     setSelected(allSelected ? [] : products.map((product) => product.id));
   };
 
-  const bulkDelete = async () => {
-    setBusy(true);
+  const runBulk = async (action: ProductBulkAction) => {
+    if (selected.length === 0 || busy !== null) return;
+
+    if (action === "delete" && !confirming) {
+      setConfirming(true);
+      return;
+    }
+
+    setBusy(action);
     setError(null);
+    setNotice(null);
 
     try {
-      const result = await apiFetch<{ deleted: number }>("/admin/products/bulk-delete", {
+      const result = await apiFetch<{ updated: number; deleted: number }>("/admin/products/bulk", {
         method: "POST",
-        body: JSON.stringify({ ids: selected }),
+        body: JSON.stringify({ ids: selected, action }),
       });
 
       setSelected([]);
       setConfirming(false);
-      setNotice(
-        `${result.deleted} product${result.deleted === 1 ? "" : "s"} deleted permanently. Their photos stay in storage.`,
-      );
+      setNotice(describeBulk(action, result.updated, result.deleted));
       router.refresh();
     } catch (caught) {
-      setError(
-        caught instanceof ApiRequestError ? caught.message : "Could not delete. Try again.",
-      );
+      setError(caught instanceof ApiRequestError ? caught.message : "Could not update. Try again.");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -89,10 +124,10 @@ export function ProductsTable({
             type="checkbox"
             checked={allSelected}
             onChange={toggleAll}
-            aria-label="Select every product"
+            aria-label="Select every product on this page"
             className="h-3.5 w-3.5 accent-flame-500"
           />
-          {selected.length > 0 ? `${selected.length} selected` : "Select all"}
+          {selected.length > 0 ? `${selected.length} selected` : "Select page"}
         </label>
 
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -103,30 +138,39 @@ export function ProductsTable({
               </span>
               <button
                 type="button"
-                onClick={bulkDelete}
-                disabled={busy}
+                onClick={() => void runBulk("delete")}
+                disabled={busy !== null}
                 className={`${button} border-red-400/40 bg-red-400/10 text-red-200 hover:bg-red-400/20`}
               >
-                {busy ? "Deleting…" : "Confirm delete"}
+                {busy === "delete" ? "Deleting…" : "Confirm delete"}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
-                disabled={busy}
+                disabled={busy !== null}
                 className={`${button} border-white/10 text-white/45 hover:text-white/70`}
               >
                 Cancel
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              disabled={selected.length === 0 || busy}
-              className={`${button} border-white/10 text-white/50 hover:border-red-400/40 hover:text-red-200`}
-            >
-              Delete selected
-            </button>
+            BULK_ACTIONS.map(({ action, label, danger }) => (
+              <button
+                key={action}
+                type="button"
+                onClick={() => void runBulk(action)}
+                disabled={selected.length === 0 || busy !== null}
+                className={cn(
+                  button,
+                  "border-white/10 text-white/50",
+                  danger
+                    ? "hover:border-red-400/40 hover:text-red-200"
+                    : "hover:border-flame-500/45 hover:text-flame-200",
+                )}
+              >
+                {busy === action ? "Working…" : label}
+              </button>
+            ))
           )}
         </div>
       </div>
@@ -155,6 +199,7 @@ export function ProductsTable({
             <ProductRow
               product={product}
               categories={categories}
+              lowStockThreshold={lowStockThreshold}
               selected={selected.includes(product.id)}
               onToggle={() => toggle(product.id)}
             />
@@ -168,11 +213,13 @@ export function ProductsTable({
 function ProductRow({
   product,
   categories,
+  lowStockThreshold,
   selected,
   onToggle,
 }: {
   product: Product;
   categories: Category[];
+  lowStockThreshold: number;
   selected: boolean;
   onToggle: () => void;
 }) {
@@ -271,10 +318,10 @@ function ProductRow({
           </p>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-white/45">
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-white/45">
           <span className="font-medium text-white/85">{formatPaise(product.price)}</span>
           {product.fittingCharge > 0 && <span>+ {formatPaise(product.fittingCharge)} fitting</span>}
-          <span>{product.stock} in stock</span>
+          <StockQuickEdit product={product} lowStockThreshold={lowStockThreshold} />
           <span className="truncate text-white/25">/{product.slug}</span>
         </div>
 
@@ -348,5 +395,150 @@ function ProductRow({
         {error && <span className="text-[9.5px] text-red-300/85">{error}</span>}
       </div>
     </article>
+  );
+}
+
+/**
+ * Inline stock editor. Saving is a PATCH of `stock` only, so the rest of the
+ * product row is never rewritten by a restock. Made-to-order lines show their
+ * state instead of a number.
+ */
+function StockQuickEdit({
+  product,
+  lowStockThreshold,
+}: {
+  product: Product;
+  lowStockThreshold: number;
+}) {
+  const router = useRouter();
+  const [editing, setEditing] = React.useState(false);
+  const [value, setValue] = React.useState(String(product.stock));
+  const [base, setBase] = React.useState(product.stock);
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  // Adjusting state during render follows the server value after a refresh
+  // without an effect-driven cascade.
+  if (product.stock !== base) {
+    setBase(product.stock);
+    setValue(String(product.stock));
+  }
+
+  if (!product.trackStock) {
+    return (
+      <span className="rounded border border-white/10 px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-white/40">
+        Made to order
+      </span>
+    );
+  }
+
+  const save = async () => {
+    const next = Number.parseInt(value, 10);
+
+    if (!Number.isFinite(next) || next < 0) {
+      setError("Whole number please");
+      return;
+    }
+
+    if (next === product.stock) {
+      setEditing(false);
+      return;
+    }
+
+    setBusy(true);
+    setError(null);
+
+    try {
+      await apiFetch(`/admin/products/${product.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ stock: next }),
+      });
+      setEditing(false);
+      router.refresh();
+    } catch (caught) {
+      setError(caught instanceof ApiRequestError ? caught.message : "Not saved");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (editing) {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-1.5">
+        <input
+          type="number"
+          min={0}
+          max={100000}
+          value={value}
+          autoFocus
+          disabled={busy}
+          aria-label={`Stock for ${product.name}`}
+          onChange={(event) => setValue(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              void save();
+            }
+
+            if (event.key === "Escape") {
+              setEditing(false);
+              setValue(String(product.stock));
+              setError(null);
+            }
+          }}
+          className="w-16 rounded border border-flame-500/45 bg-ink-950 px-1.5 py-0.5 text-[11px] text-white outline-none"
+        />
+        <button
+          type="button"
+          onClick={() => void save()}
+          disabled={busy}
+          className="text-[9px] uppercase tracking-[0.12em] text-flame-300 hover:text-flame-200 disabled:opacity-40"
+        >
+          {busy ? "…" : "Save"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setEditing(false);
+            setValue(String(product.stock));
+            setError(null);
+          }}
+          disabled={busy}
+          className="text-[9px] uppercase tracking-[0.12em] text-white/35 hover:text-white/60"
+        >
+          Cancel
+        </button>
+        {error && <span className="text-[9px] text-red-300/85">{error}</span>}
+      </span>
+    );
+  }
+
+  const pill =
+    product.stock === 0
+      ? { text: "Out of stock", tone: "border-red-400/30 bg-red-400/10 text-red-200" }
+      : product.stock <= lowStockThreshold
+        ? { text: `Low · ${product.stock}`, tone: "border-amber-400/35 bg-amber-400/10 text-amber-200" }
+        : { text: `${product.stock} in stock`, tone: "border-white/10 text-white/45" };
+
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <span
+        className={`rounded-full border px-1.5 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.12em] ${pill.tone}`}
+      >
+        {pill.text}
+      </span>
+      <button
+        type="button"
+        onClick={() => {
+          setEditing(true);
+          setError(null);
+        }}
+        aria-label={`Edit stock for ${product.name}`}
+        className="text-[9px] uppercase tracking-[0.12em] text-white/30 underline-offset-2 transition-colors hover:text-flame-300 hover:underline"
+      >
+        Edit
+      </button>
+      {error && <span className="text-[9px] text-red-300/85">{error}</span>}
+    </span>
   );
 }

@@ -43,6 +43,8 @@ export const productInputSchema = z
       .max(100_000_000, "That price is too large."),
     fittingCharge: z.number().int().min(0).max(10_000_000).default(0),
     stock: z.number().int().min(0).max(100_000).default(0),
+    /** False for made-to-order services: the shop never runs out of them. */
+    trackStock: z.boolean().default(true),
     status: z.enum(PRODUCT_STATUSES).default("DRAFT"),
     /** Chosen by the shop: these products lead the landing-page shop strip. */
     featured: z.boolean().default(false),
@@ -56,11 +58,28 @@ export const productInputSchema = z
  */
 export const productUpdateSchema = productInputSchema.partial();
 
+export const PRODUCT_SORTS = [
+  "newest",
+  "name",
+  "price_asc",
+  "price_desc",
+  "stock_asc",
+  "updated",
+] as const;
+
+/** `low` and `out` read the store-wide threshold from settings. */
+export const PRODUCT_STOCK_FILTERS = ["all", "low", "out"] as const;
+
 export const productListQuerySchema = z.object({
   status: z.enum(PRODUCT_STATUSES).optional(),
   category: z.string().trim().max(60).optional(),
   featured: z.literal("true").optional(),
-  take: z.coerce.number().int().min(1).max(200).default(100),
+  /** Name, slug (the SKU) or category, case-insensitive. */
+  q: z.string().trim().max(80).optional(),
+  stock: z.enum(PRODUCT_STOCK_FILTERS).default("all"),
+  sort: z.enum(PRODUCT_SORTS).default("newest"),
+  page: z.coerce.number().int().min(1).default(1),
+  perPage: z.coerce.number().int().min(1).max(200).default(24),
 });
 
 /** Bulk delete from the products table; ids only. */
@@ -72,6 +91,30 @@ export const productBulkDeleteSchema = z
       .max(100, "Delete at most 100 products at a time."),
   })
   .strict();
+
+export const PRODUCT_BULK_ACTIONS = [
+  "publish",
+  "unpublish",
+  "archive",
+  "feature",
+  "unfeature",
+  "delete",
+] as const;
+
+/** One selection + one action, so the table cannot submit a half-applied mix. */
+export const productBulkActionSchema = z
+  .object({
+    ids: z
+      .array(z.string().uuid("Unknown product."))
+      .min(1, "Select at least one product.")
+      .max(100, "Update at most 100 products at a time."),
+    action: z.enum(PRODUCT_BULK_ACTIONS),
+  })
+  .strict();
+
+export type ProductStockFilter = (typeof PRODUCT_STOCK_FILTERS)[number];
+export type ProductSort = (typeof PRODUCT_SORTS)[number];
+export type ProductBulkAction = (typeof PRODUCT_BULK_ACTIONS)[number];
 
 export const productIdParamsSchema = z.object({
   id: z.string().uuid("Unknown product."),

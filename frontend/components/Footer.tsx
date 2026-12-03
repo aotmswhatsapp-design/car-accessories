@@ -141,7 +141,7 @@ export default async function Footer() {
         <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* brand */}
           <div className="lg:col-span-4">
-            <a href="/#top" className="group relative inline-flex items-center" aria-label="Hunterz Car Accessories">
+            <Link href="/#top" className="group relative inline-flex items-center" aria-label="Hunterz Car Accessories">
               <span
                 aria-hidden
                 className="absolute inset-x-2 bottom-1 h-7 rounded-full bg-flame-500/20 opacity-80 blur-xl transition-opacity duration-500 group-hover:opacity-100"
@@ -153,7 +153,7 @@ export default async function Footer() {
                 height={784}
                 className="relative h-20 w-auto object-contain"
               />
-            </a>
+            </Link>
 
             <p className="mt-5 max-w-xs text-[12px] leading-relaxed text-white/40">
               Premium car accessories, protection and customization — professionally
@@ -295,10 +295,10 @@ export default async function Footer() {
         >
           <p>© {year} Hunterz Car Accessories</p>
           <p className="hidden sm:block">Vijayawada · Andhra Pradesh</p>
-          <a href="/#top" className="group flex items-center gap-2 transition-colors duration-300 hover:text-flame-300">
+          <Link href="/#top" className="group flex items-center gap-2 transition-colors duration-300 hover:text-flame-300">
             Back to top
             <span className="transition-transform duration-300 group-hover:-translate-y-0.5">↑</span>
-          </a>
+          </Link>
         </div>
       </div>
     </footer>

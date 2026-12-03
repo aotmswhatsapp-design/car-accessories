@@ -50,9 +50,23 @@ export const orderCodeParamsSchema = z.object({
     .transform((value) => value.toUpperCase()),
 });
 
+export const ORDER_SORTS = ["newest", "oldest", "value_desc"] as const;
+
+/** Store time is Asia/Kolkata; a day filter is inclusive on both ends. */
+const isoDay = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use the date picker.")
+  .optional();
+
 export const orderListQuerySchema = z.object({
   status: z.enum(ORDER_STATUSES).optional(),
-  take: z.coerce.number().int().min(1).max(200).default(100),
+  /** Matches the booking code, customer name or phone. */
+  q: z.string().trim().max(80).optional(),
+  from: isoDay,
+  to: isoDay,
+  sort: z.enum(ORDER_SORTS).default("newest"),
+  page: z.coerce.number().int().min(1).default(1),
+  perPage: z.coerce.number().int().min(1).max(100).default(20),
 });
 
 export const orderIdParamsSchema = z.object({
@@ -61,9 +75,41 @@ export const orderIdParamsSchema = z.object({
 
 export const updateOrderSchema = z
   .object({
-    status: z.enum(ORDER_STATUSES),
+    status: z.enum(ORDER_STATUSES).optional(),
+    internalNotes: z.string().trim().max(4000, "Keep notes under 4000 characters.").nullable().optional(),
+  })
+  .strict()
+  .refine((value) => value.status !== undefined || value.internalNotes !== undefined, {
+    message: "Nothing to update.",
+  });
+
+/**
+ * A walk-in booking taken at the counter. Prices, fitting and GST are still read
+ * from the database and settings at write time — the form only picks products
+ * and quantities, exactly like the storefront cart.
+ */
+export const manualOrderSchema = z
+  .object({
+    name: z.string().trim().min(2, "Tell us the customer's name.").max(80),
+    phone,
+    email: z.string().trim().toLowerCase().email("Check the email address.").max(160).optional(),
+    vehicle: z.string().trim().max(80).optional(),
+    notes: z.string().trim().max(1000).optional(),
+    internalNotes: z.string().trim().max(4000).optional(),
+    status: z.enum(["NEW", "CONFIRMED"]).default("NEW"),
+    items: z
+      .array(
+        z.object({
+          productId: z.string().uuid("Unknown product."),
+          quantity: z.number().int().min(1).max(99),
+        }),
+      )
+      .min(1, "Add at least one item.")
+      .max(30),
   })
   .strict();
 
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 export type UpdateOrderInput = z.infer<typeof updateOrderSchema>;
+export type ManualOrderInput = z.infer<typeof manualOrderSchema>;
+export type OrderSort = (typeof ORDER_SORTS)[number];

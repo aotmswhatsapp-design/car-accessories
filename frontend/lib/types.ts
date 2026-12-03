@@ -56,6 +56,8 @@ export type Product = {
   price: number;
   fittingCharge: number;
   stock: number;
+  /** False for made-to-order services: the shop never runs out of them. */
+  trackStock: boolean;
   images: string[];
   status: ProductStatus;
   /** Chosen for the landing-page shop strip. */
@@ -64,6 +66,51 @@ export type Product = {
   createdAt: string;
   updatedAt: string;
 };
+
+export const PRODUCT_SORTS = [
+  "newest",
+  "name",
+  "price_asc",
+  "price_desc",
+  "stock_asc",
+  "updated",
+] as const;
+export type ProductSort = (typeof PRODUCT_SORTS)[number];
+
+/** `low` and `out` read the store-wide threshold from settings. */
+export const PRODUCT_STOCK_FILTERS = ["all", "low", "out"] as const;
+export type ProductStockFilter = (typeof PRODUCT_STOCK_FILTERS)[number];
+
+export const PRODUCT_BULK_ACTIONS = [
+  "publish",
+  "unpublish",
+  "archive",
+  "feature",
+  "unfeature",
+  "delete",
+] as const;
+export type ProductBulkAction = (typeof PRODUCT_BULK_ACTIONS)[number];
+
+/** Shared by every paginated admin list. */
+export type Paged = {
+  total: number;
+  page: number;
+  perPage: number;
+  pages: number;
+};
+
+export type ProductListQuery = {
+  status?: ProductStatus;
+  category?: string;
+  /** Name, slug (the SKU) or category. */
+  q?: string;
+  stock?: ProductStockFilter;
+  sort?: ProductSort;
+  page?: number;
+  perPage?: number;
+};
+
+export type ProductListResult = { products: Product[] } & Paged;
 
 /* ------------------------------------------------------------------- shop */
 
@@ -103,6 +150,8 @@ export type Coupon = {
 export type StoreSettings = {
   tax: { enabled: boolean; ratePercent: number };
   store: { name: string; phone: string; email: string; gstin: string };
+  /** Counted products at or below the threshold are flagged as low. */
+  inventory: { lowStockThreshold: number };
 };
 
 export const ORDER_STATUSES = [
@@ -136,6 +185,8 @@ export type Order = {
   email: string | null;
   vehicle: string | null;
   notes: string | null;
+  /** Staff-only; never shown to the customer. */
+  internalNotes: string | null;
   subtotal: number;
   fitting: number;
   /** Code that was applied, if any. */
@@ -156,6 +207,85 @@ export type Order = {
   items: OrderItem[];
 };
 
+export const ORDER_SORTS = ["newest", "oldest", "value_desc"] as const;
+export type OrderSort = (typeof ORDER_SORTS)[number];
+
+export type OrderListQuery = {
+  status?: OrderStatus;
+  /** Booking code, customer name or phone. */
+  q?: string;
+  /** Inclusive store-time days, `YYYY-MM-DD`. */
+  from?: string;
+  to?: string;
+  sort?: OrderSort;
+  page?: number;
+  perPage?: number;
+};
+
+export type OrderListResult = { orders: Order[] } & Paged;
+
+/* -------------------------------------------------------------- customers */
+
+/** Mirrors `CustomerDto` in backend/src/modules/customers/customers.service.ts. */
+export type Customer = {
+  id: string;
+  name: string;
+  /** Empty for walk-in rows that never left an email. */
+  email: string;
+  phone: string | null;
+  avatarUrl: string | null;
+  /** False for walk-in rows: no account was ever created. */
+  hasAccount: boolean;
+  isActive: boolean;
+  emailVerifiedAt: string | null;
+  /** For walk-ins this is the first contact, not a join date. */
+  createdAt: string;
+  lastLoginAt: string | null;
+  /** Non-cancelled bookings matched by account or phone. */
+  orderCount: number;
+  /** Paise across those bookings. */
+  lifetimeValue: number;
+  lastOrderAt: string | null;
+  enquiryCount: number;
+};
+
+export type CustomerProfile = Omit<
+  Customer,
+  "orderCount" | "lifetimeValue" | "lastOrderAt" | "enquiryCount"
+>;
+
+export type CustomerStats = {
+  orders: number;
+  cancelled: number;
+  completed: number;
+  /** Paise, excluding cancelled. */
+  lifetimeValue: number;
+  enquiries: number;
+  firstOrderAt: string | null;
+  lastOrderAt: string | null;
+};
+
+export type CustomerDetail = {
+  customer: CustomerProfile;
+  stats: CustomerStats;
+  orders: Order[];
+  enquiries: Enquiry[];
+};
+
+export type CustomerListQuery = {
+  /** Name, email or phone. */
+  q?: string;
+  page?: number;
+  perPage?: number;
+};
+
+export type CustomerListResult = { customers: Customer[] } & Paged;
+
+/* -------------------------------------------------------------- dashboard */
+
+export const SUMMARY_RANGES = ["today", "week", "month", "all"] as const;
+export type SummaryRange = (typeof SUMMARY_RANGES)[number];
+
 export type AdminSummary = {
   products: { published: number; draft: number; archived: number; total: number };
   enquiries: {
@@ -165,10 +295,27 @@ export type AdminSummary = {
   };
   orders: {
     new: number;
+    /** New, confirmed or ready — anything the customer is still waiting on. */
+    open: number;
     total: number;
     /** Paise across every booking that was not cancelled. */
     value: number;
     byStatus: Record<OrderStatus, number>;
+  };
+  inventory: {
+    threshold: number;
+    low: number;
+    out: number;
+    /** The most urgent counted products, lowest stock first. */
+    items: { id: string; name: string; category: string | null; stock: number }[];
+  };
+  /** Narrowed by the `range` query; totals above stay all-time. */
+  period: {
+    key: SummaryRange;
+    label: string;
+    from: string | null;
+    orders: { total: number; new: number; cancelled: number; value: number };
+    enquiries: { total: number; new: number };
   };
   generatedAt: string;
 };

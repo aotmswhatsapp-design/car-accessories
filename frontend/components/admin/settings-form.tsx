@@ -15,8 +15,9 @@ const field =
 const label = "block text-[8px] font-semibold uppercase tracking-[0.26em] text-white/35";
 
 /**
- * GST and store details. The rate is copied onto each booking when it is
- * placed, so changing it here never re-prices a booking that already exists.
+ * GST, store details and the stock alert threshold. The GST rate is copied onto
+ * each booking when it is placed, so changing it here never re-prices a booking
+ * that already exists.
  */
 export function SettingsForm({ settings }: { settings: StoreSettings }) {
   const router = useRouter();
@@ -24,6 +25,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
   const [taxEnabled, setTaxEnabled] = React.useState(settings.tax.enabled);
   const [ratePercent, setRatePercent] = React.useState(settings.tax.ratePercent);
   const [store, setStore] = React.useState(settings.store);
+  const [threshold, setThreshold] = React.useState(settings.inventory.lowStockThreshold);
 
   const [busy, setBusy] = React.useState(false);
   const [banner, setBanner] = React.useState<{ kind: "ok" | "error"; text: string } | null>(null);
@@ -46,6 +48,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
             email: store.email.trim(),
             gstin: store.gstin.trim(),
           },
+          inventory: { lowStockThreshold: threshold },
         }),
       });
 
@@ -70,6 +73,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
 
   const onRupees = 100_000;
   const previewTax = taxEnabled ? Math.round((onRupees * ratePercent) / 100) : 0;
+  const thresholdValid = Number.isFinite(threshold) && threshold >= 1 && threshold <= 1000;
 
   return (
     <form onSubmit={save} className="flex flex-col gap-4">
@@ -140,6 +144,57 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
                 {formatPaise(onRupees + previewTax)}
               </span>
               {" "}payable at the store.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-border bg-ink-900/50 p-4 sm:p-5">
+        <h2 className="font-display text-[12px] uppercase tracking-[0.2em] text-white/80">
+          Inventory alerts
+        </h2>
+        <p className="mt-1.5 max-w-lg text-[11.5px] leading-relaxed text-white/35">
+          Counted products at or below this number are flagged as low stock on the dashboard and in
+          the product list. Only products set to count stock are watched — made-to-order items are
+          never flagged.
+        </p>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-start">
+          <div>
+            <label htmlFor="s-threshold" className={label}>
+              Minimum stock
+            </label>
+            <input
+              id="s-threshold"
+              type="number"
+              min={1}
+              max={1000}
+              step={1}
+              inputMode="numeric"
+              value={Number.isFinite(threshold) ? threshold : ""}
+              onChange={(event) => setThreshold(Number.parseInt(event.target.value, 10))}
+              className={field}
+            />
+            {!thresholdValid && (
+              <p className="mt-1.5 text-[10.5px] text-red-300/90">
+                Enter a whole number between 1 and 1000.
+              </p>
+            )}
+            {fieldErrors["inventory.lowStockThreshold"] && (
+              <p className="mt-1.5 text-[10.5px] text-red-300/90">
+                {fieldErrors["inventory.lowStockThreshold"]}
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-3 text-[11.5px] leading-relaxed text-white/45">
+            <p className="text-[8px] font-semibold uppercase tracking-[0.26em] text-white/30">
+              With a threshold of {thresholdValid ? threshold : "—"}
+            </p>
+            <p className="mt-1.5">
+              A product with {thresholdValid ? threshold : "N"} or fewer left shows an amber
+              low-stock pill; at 0 it shows a red out-of-stock pill. Both appear in the dashboard
+              stock alerts until restocked.
             </p>
           </div>
         </div>
@@ -242,7 +297,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
 
       <button
         type="submit"
-        disabled={busy}
+        disabled={busy || !thresholdValid}
         className="flex w-full items-center justify-between rounded-lg bg-flame-500 px-4 py-3 text-left transition-colors duration-200 hover:bg-flame-400 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:justify-center sm:gap-3"
       >
         <span className="font-display text-[11px] font-medium uppercase tracking-[0.16em] text-ink-950">

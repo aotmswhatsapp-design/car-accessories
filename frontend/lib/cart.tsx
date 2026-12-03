@@ -191,7 +191,7 @@ export function useCart() {
   }, [snapshot]);
 }
 
-/** Stock 0 means made to order; anything else is a hard cap on the line. */
-export function cartCap(stock: number): number {
-  return stock > 0 ? Math.min(stock, MAX_PER_LINE) : MAX_PER_LINE;
+/** Counted stock caps the line (0 means sold out); made-to-order products allow ten. */
+export function cartCap(trackStock: boolean, stock: number): number {
+  return trackStock ? Math.min(stock, MAX_PER_LINE) : MAX_PER_LINE;
 }

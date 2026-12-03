@@ -7,6 +7,7 @@ import { adminCategoriesRouter } from "./modules/categories/admin-categories.rou
 import { categoriesRouter } from "./modules/categories/categories.routes";
 import { adminCouponsRouter } from "./modules/coupons/admin-coupons.routes";
 import { couponsRouter } from "./modules/coupons/coupons.routes";
+import { adminCustomersRouter } from "./modules/customers/admin-customers.routes";
 import { adminEnquiriesRouter } from "./modules/enquiries/admin-enquiries.routes";
 import { enquiriesRouter } from "./modules/enquiries/enquiries.routes";
 import { adminOrdersRouter } from "./modules/orders/admin-orders.routes";
@@ -63,6 +64,7 @@ routes.use("/admin/orders", adminOrdersRouter);
 routes.use("/admin/products", adminProductsRouter);
 routes.use("/admin/categories", adminCategoriesRouter);
 routes.use("/admin/coupons", adminCouponsRouter);
+routes.use("/admin/customers", adminCustomersRouter);
 routes.use("/admin/settings", adminSettingsRouter);
 routes.use("/admin/uploads", uploadsRouter);
 

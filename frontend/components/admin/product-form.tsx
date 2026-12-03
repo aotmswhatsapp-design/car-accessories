@@ -46,6 +46,7 @@ export function ProductForm({
     price: "",
     fittingCharge: "",
     stock: "0",
+    trackStock: true,
     summary: "",
     description: "",
     status: "DRAFT" as ProductStatus,
@@ -78,6 +79,7 @@ export function ProductForm({
       price: "",
       fittingCharge: "",
       stock: "0",
+      trackStock: true,
       summary: "",
       description: "",
       status: "DRAFT",
@@ -125,6 +127,7 @@ export function ProductForm({
           price,
           fittingCharge,
           stock: Number.isFinite(stock) ? Math.max(0, stock) : 0,
+          trackStock: form.trackStock,
           status: form.status,
           featured: form.featured,
           images,
@@ -240,8 +243,9 @@ export function ProductForm({
               id="p-stock"
               inputMode="numeric"
               value={form.stock}
+              disabled={!form.trackStock}
               onChange={(event) => set("stock")(event.target.value)}
-              className={field}
+              className={cn(field, "disabled:opacity-40")}
             />
           </div>
 
@@ -264,6 +268,26 @@ export function ProductForm({
             </datalist>
           </div>
         </div>
+
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-white/10 px-3 py-2.5 transition-colors hover:border-white/20">
+          <input
+            type="checkbox"
+            checked={form.trackStock}
+            onChange={(event) =>
+              setForm((prev) => ({ ...prev, trackStock: event.target.checked }))
+            }
+            className="mt-0.5 h-3.5 w-3.5 accent-flame-500"
+          />
+          <span>
+            <span className="block text-[10px] uppercase tracking-[0.16em] text-white/70">
+              Count this stock
+            </span>
+            <span className="mt-1 block text-[10px] leading-relaxed text-white/30">
+              Untick for made-to-order services such as paint protection or ceramic coating — they
+              are booked, never counted, and never run out.
+            </span>
+          </span>
+        </label>
 
         <div>
           <label htmlFor="p-summary" className={label}>

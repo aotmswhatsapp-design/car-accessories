@@ -19,6 +19,8 @@ type NavItem = {
   href: string;
   icon: ReactNode;
   badge?: number;
+  /** Amber marks a warning (low stock); flame marks work waiting on staff. */
+  badgeTone?: "flame" | "amber";
 };
 
 /**
@@ -29,9 +31,11 @@ type NavItem = {
 export function AdminNav({
   newEnquiries,
   newOrders,
+  lowStock,
 }: {
   newEnquiries: number;
   newOrders: number;
+  lowStock: number;
 }) {
   const pathname = usePathname();
 
@@ -51,6 +55,8 @@ export function AdminNav({
     {
       label: "Products",
       href: "/admin/products",
+      badge: lowStock,
+      badgeTone: "amber",
       icon: (
         <svg viewBox="0 0 24 24" aria-hidden {...iconProps}>
           <path d="M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5Z" />
@@ -77,6 +83,16 @@ export function AdminNav({
         <svg viewBox="0 0 24 24" aria-hidden {...iconProps}>
           <path d="M6 3.5h12v17l-2.4-1.6-1.6 1.6-2-1.6-2 1.6-1.6-1.6L6 20.5v-17Z" />
           <path d="M9 8.5h6M9 12.5h6" />
+        </svg>
+      ),
+    },
+    {
+      label: "Customers",
+      href: "/admin/customers",
+      icon: (
+        <svg viewBox="0 0 24 24" aria-hidden {...iconProps}>
+          <circle cx="12" cy="8.2" r="3.4" />
+          <path d="M4.8 20.5c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6" />
         </svg>
       ),
     },
@@ -134,7 +150,14 @@ export function AdminNav({
                 {item.icon}
                 {item.label}
                 {item.badge ? (
-                  <span className="ml-auto rounded-full bg-flame-500 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-ink-950">
+                  <span
+                    className={cn(
+                      "ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-semibold leading-none",
+                      item.badgeTone === "amber"
+                        ? "bg-amber-400 text-ink-950"
+                        : "bg-flame-500 text-ink-950",
+                    )}
+                  >
                     {item.badge}
                   </span>
                 ) : null}

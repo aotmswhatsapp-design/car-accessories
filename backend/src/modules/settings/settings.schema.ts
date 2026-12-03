@@ -23,6 +23,17 @@ export const settingsUpdateSchema = z
       .partial()
       .strict()
       .optional(),
+    inventory: z
+      .object({
+        lowStockThreshold: z
+          .number()
+          .int("Use whole units.")
+          .min(1, "Flag at least 1 unit.")
+          .max(1000, "That threshold is too high."),
+      })
+      .partial()
+      .strict()
+      .optional(),
   })
   .strict();
 

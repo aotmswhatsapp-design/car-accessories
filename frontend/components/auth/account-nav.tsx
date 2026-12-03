@@ -29,9 +29,20 @@ export function readCachedAccount(): PublicUser | null | undefined {
   return cachedAccount;
 }
 
+/**
+ * Seeds the cache from a sign-in response. Called from the auth form just
+ * before it navigates, so the destination navbar paints the chip instead of
+ * the signed-out pill this tab cached while signed out. Client-only by
+ * construction: effects and click handlers never run on the server, where one
+ * module instance serves every visitor.
+ */
+export function rememberAccount(user: PublicUser | null): void {
+  cachedAccount = user;
+}
+
 function useRememberAccount(user: PublicUser | null) {
   React.useEffect(() => {
-    cachedAccount = user;
+    rememberAccount(user);
   }, [user]);
 }
 

@@ -55,17 +55,16 @@ function CountUp({ to }: { to: number }) {
   const [value, setValue] = useState(0);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setValue(to);
-      return;
-    }
+    // Reduced motion skips the ease by running a zero-length count: the first
+    // frame already lands on the final number, so the effect never calls
+    // setState synchronously.
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1500;
 
     let frame = 0;
     const start = performance.now();
-    const duration = 1500;
 
     const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
+      const progress = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       setValue(Math.round(to * eased));
 
@@ -75,11 +74,11 @@ function CountUp({ to }: { to: number }) {
     };
 
     frame = requestAnimationFrame(tick);
-    const settle = setTimeout(() => setValue(to), duration + 300);
+    const settle = duration > 0 ? setTimeout(() => setValue(to), duration + 300) : null;
 
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(settle);
+      if (settle !== null) clearTimeout(settle);
     };
   }, [to]);
 

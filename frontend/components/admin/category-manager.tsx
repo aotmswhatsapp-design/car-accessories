@@ -667,7 +667,11 @@ function ProductLine({
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] text-white/40">
           <span className="font-medium text-white/80">{formatPaise(product.price)}</span>
           <span>
-            {product.stock === 0 ? "Made to order" : `${product.stock} in stock`}
+            {!product.trackStock
+              ? "Made to order"
+              : product.stock === 0
+                ? "Out of stock"
+                : `${product.stock} in stock`}
           </span>
           {product.fittingCharge > 0 && <span>+ {formatPaise(product.fittingCharge)} fitting</span>}
         </div>

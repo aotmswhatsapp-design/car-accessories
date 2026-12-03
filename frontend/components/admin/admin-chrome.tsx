@@ -56,7 +56,11 @@ export async function AdminChrome({ user, children }: { user: PublicUser; childr
             </Link>
           </div>
 
-          <AdminNav newEnquiries={summary?.enquiries.new ?? 0} newOrders={summary?.orders.new ?? 0} />
+          <AdminNav
+            newEnquiries={summary?.enquiries.new ?? 0}
+            newOrders={summary?.orders.new ?? 0}
+            lowStock={summary?.inventory.low ?? 0}
+          />
 
           <div className="hidden px-4 pb-6 lg:block">
             <div className="flex items-center gap-3 rounded-lg border border-border bg-ink-900/60 p-3">

@@ -15,7 +15,7 @@ export default function SettingsPage() {
       <PageHeader
         eyebrow="Store"
         title="Settings"
-        description="The GST rate the shop adds at checkout, and the store details printed on bookings. Changing the rate only affects bookings placed after you save."
+        description="The GST rate the shop adds at checkout, store details printed on bookings, and the stock level that triggers low-stock alerts. Changing the GST rate only affects bookings placed after you save."
       />
 
       <div className="max-w-3xl">
@@ -46,6 +46,7 @@ function SettingsSkeleton() {
   return (
     <div className="flex flex-col gap-4" aria-hidden>
       <div className="h-[236px] animate-pulse rounded-xl border border-border bg-ink-900/40" />
+      <div className="h-[188px] animate-pulse rounded-xl border border-border bg-ink-900/40" />
       <div className="h-[268px] animate-pulse rounded-xl border border-border bg-ink-900/40" />
     </div>
   );

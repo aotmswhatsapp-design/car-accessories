@@ -287,6 +287,14 @@
 :root {
   --background: #06050a;
   --foreground: #ffffff;
+  /*
+   * The palette is dark but the browser's native controls default to its light
+   * theme: an open <select> paints its option list on the light "field" colour
+   * and ignores the <option> background, so our white option text stays
+   * invisible until a hover highlight lands on a row. Declaring the scheme once
+   * here makes every native popup, scrollbar and caret follow the design.
+   */
+  color-scheme: dark;
 }
 
 body {
