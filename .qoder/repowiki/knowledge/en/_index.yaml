@@ -3,11 +3,11 @@ schema_version: 1
 locale: en-US
 branch: main
 nodes_managed: true
-exported_at: "2026-12-02T06:30:28Z"
+exported_at: "2026-12-03T09:53:16Z"
 modules:
     "":
-        dir_name: Hunterz Car Accessories Monorepo
-        title: Hunterz Car Accessories Monorepo
+        dir_name: Hunterz Car Accessories Platform (Root)
+        title: Hunterz Car Accessories Platform (Root)
         scope:
             - docs/
             - .gitignore
@@ -20,8 +20,8 @@ modules:
         depends_on: []
         related_to: []
     backend:
-        dir_name: Hunterz Car Accessories API (Express + Prisma Backend)
-        title: Hunterz Car Accessories API (Express + Prisma Backend)
+        dir_name: Hunterz Car Accessories REST API (Express 5 + Prisma)
+        title: Hunterz Car Accessories REST API (Express 5 + Prisma)
         scope:
             - backend/
         source_files: []
@@ -30,8 +30,8 @@ modules:
         related_to:
             - path: frontend
     frontend:
-        dir_name: Hunterz Storefront — Next.js App Router Marketing Site
-        title: Hunterz Storefront — Next.js App Router Marketing Site
+        dir_name: Hunterz Storefront & Admin (Next.js App Router)
+        title: Hunterz Storefront & Admin (Next.js App Router)
         scope:
             - frontend/
         source_files: []

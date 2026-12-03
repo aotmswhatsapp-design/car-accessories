@@ -1,1 +1,0 @@
-Node/Express 5 REST API for the Hunterz car accessories platform, providing authentication, Google OAuth, and admin image uploads backed by Supabase Postgres via Prisma.

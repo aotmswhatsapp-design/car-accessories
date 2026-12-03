@@ -18,7 +18,23 @@
 - [sign-out-button.tsx](file://frontend/components/admin/sign-out-button.tsx)
 - [auth-form.tsx](file://frontend/components/auth/auth-form.tsx)
 - [auth-shell.tsx](file://frontend/components/auth/auth-shell.tsx)
+- [product-manager.tsx](file://frontend/components/admin/product-manager.tsx)
+- [products page.tsx](file://frontend/app/admin/(protected)/products/page.tsx)
+- [admin-products.routes.ts](file://backend/src/modules/products/admin-products.routes.ts)
+- [uploads.routes.ts](file://backend/src/modules/uploads/uploads.routes.ts)
+- [format.ts](file://frontend/lib/format.ts)
+- [admin-api.ts](file://frontend/lib/admin-api.ts)
 </cite>
+
+## Update Summary
+**Changes Made**   
+- Added comprehensive Product Manager component documentation with real-time form validation
+- Updated Products section to reflect new product management capabilities
+- Added image upload functionality documentation
+- Enhanced status management features (Draft/Published/Archived)
+- Added Indian Rupees currency formatting documentation
+- Integrated optimistic UI updates and backend API integration
+- Updated navigation to show Products as fully functional rather than placeholder
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -26,13 +42,14 @@
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
+6. [Product Management System](#product-management-system)
+7. [Dependency Analysis](#dependency-analysis)
+8. [Performance Considerations](#performance-considerations)
+9. [Troubleshooting Guide](#troubleshooting-guide)
+10. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the current Admin Dashboard implementation for the Hunterz Car Accessories platform. The dashboard is a staff-only Next.js shell backed by an Express API with Prisma, Supabase Postgres, and Supabase Storage. At this stage, the admin panel provides authentication, session handling, role checks, and an overview page; product, category, order, and settings screens are marked as upcoming.
+This document explains the current Admin Dashboard implementation for the Hunterz Car Accessories platform. The dashboard is a staff-only Next.js shell backed by an Express API with Prisma, Supabase Postgres, and Supabase Storage. At this stage, the admin panel provides authentication, session handling, role checks, and a comprehensive product management system with real-time form validation, image uploads, and status management.
 
 The PRD defines the long-term goal: let staff manage products, categories, orders, stock, and store settings without touching code or the database directly, while customers browse a shop, pay through Razorpay, and collect fitted orders at the store.
 
@@ -43,8 +60,8 @@ The PRD defines the long-term goal: let staff manage products, categories, order
 ## Project Structure
 The repository is split into two main parts relevant to the admin dashboard:
 
-- Frontend (`frontend/`): A Next.js application that renders marketing pages, customer auth, and the protected `/admin` route group.
-- Backend (`backend/`): An Express service exposing `/api/v1`, including authentication, uploads, and future catalogue/order endpoints.
+- Frontend (`frontend/`): A Next.js application that renders marketing pages, customer auth, and the protected `/admin` route group with full product management capabilities.
+- Backend (`backend/`): An Express service exposing `/api/v1`, including authentication, uploads, and complete product/order endpoints.
 
 ```mermaid
 graph TB
@@ -61,8 +78,8 @@ Express --> Storage["Supabase Storage"]
 
 Key layout decisions:
 - `/admin/*` is protected twice: an optimistic gate in the frontend proxy prevents rendering for anonymous users, and the server-side `requireStaff()` guard enforces roles against the API.
-- Admin routes use a `Suspense` boundary so the session cookie can be read as request data under Next 16’s `cacheComponents`.
-- Product, Orders, Categories, and Settings navigation items exist but are currently placeholders.
+- Admin routes use a `Suspense` boundary so the session cookie can be read as request data under Next 16's `cacheComponents`.
+- Products navigation is now fully functional with comprehensive CRUD operations.
 
 **Section sources**
 - [PRD.md:73-79](file://docs/PRD.md#L73-L79)
@@ -76,11 +93,12 @@ The admin dashboard is built from a small set of focused components and services
 | Area | Responsibility | Current state |
 |---|---|---|
 | Admin layout | Session check, loading shell, staff-only routing | Implemented |
-| Admin chrome | Sidebar, logo, user badge, sign out, placeholder sections | Implemented |
+| Admin chrome | Sidebar, logo, user badge, sign out, navigation | Implemented |
 | Admin login page | Staff sign-in UI with allowed roles | Implemented |
 | Auth form | Email/password and Google sign-in flow | Implemented |
 | Auth shell | Shared branded frame for sign-in surfaces | Implemented |
 | Sign-out button | Clears session and navigates back to login | Implemented |
+| Product manager | Full product CRUD with validation, uploads, status management | **Enhanced** |
 | API client | Normalised fetch wrapper and error type | Implemented |
 | Server auth helper | Fetches current user and enforces staff role | Implemented |
 | Backend auth routes | Login, signup, logout, session, Google OAuth | Implemented |
@@ -97,6 +115,7 @@ The admin dashboard is built from a small set of focused components and services
 - [auth-form.tsx:16-118](file://frontend/components/auth/auth-form.tsx#L16-L118)
 - [auth-shell.tsx:16-145](file://frontend/components/auth/auth-shell.tsx#L16-L145)
 - [sign-out-button.tsx:9-48](file://frontend/components/admin/sign-out-button.tsx#L9-L48)
+- [product-manager.tsx:1-514](file://frontend/components/admin/product-manager.tsx#L1-L514)
 - [api.ts:7-97](file://frontend/lib/api.ts#L7-L97)
 - [auth-server.ts:7-53](file://frontend/lib/auth-server.ts#L7-L53)
 - [auth.routes.ts:26-109](file://backend/src/modules/auth/auth.routes.ts#L26-L109)
@@ -168,7 +187,7 @@ Chrome --> Children["Render page content"]
 - [auth-server.ts:44-53](file://frontend/lib/auth-server.ts#L44-L53)
 
 Implementation notes:
-- The guard must run inside `Suspense` because cookies are request data under Next 16’s component caching.
+- The guard must run inside `Suspense` because cookies are request data under Next 16's component caching.
 - Customers are redirected to the storefront root rather than left on an empty admin page.
 
 **Section sources**
@@ -176,12 +195,12 @@ Implementation notes:
 - [auth-server.ts:44-53](file://frontend/lib/auth-server.ts#L44-L53)
 
 ### Admin Chrome Shell
-`AdminChrome` provides the sidebar, branding, user badge, role label, sign-out control, and placeholder navigation items. It assumes the user is already validated as staff.
+`AdminChrome` provides the sidebar, branding, user badge, role label, sign-out control, and navigation items. It assumes the user is already validated as staff.
 
 Key responsibilities:
-- Display the active “Overview” link.
-- Show Products, Orders, Categories, and Settings as disabled “Soon” chips until those routes exist.
-- Render the logged-in user’s name, email, and role.
+- Display the active "Overview" link.
+- Show Products, Orders, Categories, and Settings as functional navigation items.
+- Render the logged-in user's name, email, and role.
 - Provide a link back to the storefront.
 
 **Section sources**
@@ -243,7 +262,7 @@ Design choices:
 - [sign-out-button.tsx:9-48](file://frontend/components/admin/sign-out-button.tsx#L9-L48)
 
 ### Frontend API Client and Server Auth Helper
-`apiFetch` normalises network errors, JSON parsing errors, and backend error bodies into a typed `ApiRequestError`. `getCurrentUser` forwards the cookie header to the backend’s internal API and caches the result per request. `requireStaff` enforces that only staff can enter admin routes.
+`apiFetch` normalises network errors, JSON parsing errors, and backend error bodies into a typed `ApiRequestError`. `getCurrentUser` forwards the cookie header to the backend's internal API and caches the result per request. `requireStaff` enforces that only staff can enter admin routes.
 
 ```mermaid
 flowchart TD
@@ -344,7 +363,7 @@ AuthMiddleware --> TokenHelpers : "verifies"
 ```
 
 **Diagram sources**
-- [tokens.ts:9-72](file://backend/src/lib/tokens.ts#L9-L72)
+- [tokens.ts:9-72](file://backend/src/lib/tokens.ts#L9-72)
 - [auth.ts:7-71](file://backend/src/middleware/auth.ts#L7-L71)
 
 **Section sources**
@@ -422,6 +441,167 @@ USER ||--o{ AUDIT_LOG : "performs"
 **Section sources**
 - [schema.prisma:22-93](file://backend/prisma/schema.prisma#L22-L93)
 
+## Product Management System
+
+### Product Manager Component
+The enhanced Product Manager component provides a comprehensive product management interface with real-time validation, image uploads, and status management.
+
+**Updated** The product manager now includes:
+- Real-time form validation with immediate feedback
+- Image upload capabilities with Supabase storage integration
+- Status management (Draft/Published/Archived)
+- Indian Rupees currency formatting for prices
+- Optimistic UI updates for better user experience
+- Direct integration with backend product APIs
+
+```mermaid
+flowchart TD
+A["Product List"] --> B["New/Edit Product"]
+B --> C["Form Validation"]
+C --> D["Image Upload"]
+D --> E["Status Selection"]
+E --> F["Save to Backend"]
+F --> G["Optimistic Update"]
+G --> H["Success Notification"]
+H --> A
+```
+
+**Diagram sources**
+- [product-manager.tsx:89-514](file://frontend/components/admin/product-manager.tsx#L89-L514)
+
+Key features:
+- **Real-time Validation**: HTML5 validation attributes provide immediate feedback for required fields, length constraints, and input formats
+- **Image Upload**: Supports both file uploads via Supabase storage and direct URL pasting
+- **Status Management**: Three-state status system (Draft, Published, Archived) with visual indicators
+- **Currency Formatting**: Automatic conversion between rupees and paise with proper INR formatting
+- **Optimistic Updates**: Immediate UI feedback before server confirmation
+- **Error Handling**: Comprehensive error display with user-friendly messages
+
+**Section sources**
+- [product-manager.tsx:1-514](file://frontend/components/admin/product-manager.tsx#L1-L514)
+
+### Product Form Validation
+The product form implements comprehensive validation rules:
+
+| Field | Validation Rules | Error Handling |
+|---|---|---|
+| Name | Required, 2-120 characters | Inline validation with minLength/maxLength |
+| Price | Required, numeric, rupees format | Decimal input mode with validation |
+| Fitting Charge | Optional, numeric, rupees format | Decimal input mode |
+| Stock | Numeric, integer | Numeric input mode |
+| Category | Optional, max 80 characters | Text validation |
+| Description | Optional, max 4000 characters | Textarea with character limit |
+| Image | Optional, URL or file upload | Upload validation with fallback |
+
+**Section sources**
+- [product-manager.tsx:340-482](file://frontend/components/admin/product-manager.tsx#L340-L482)
+
+### Image Upload System
+The image upload system integrates with the backend's Supabase storage pipeline:
+
+```mermaid
+sequenceDiagram
+participant User as "Admin User"
+participant Form as "Product Form"
+participant Upload as "Upload Handler"
+participant API as "Upload API"
+participant Storage as "Supabase Storage"
+User->>Form : Select image file
+Form->>Upload : Handle file selection
+Upload->>API : POST /api/v1/admin/uploads
+API->>Storage : Store and optimize image
+Storage-->>API : Return optimized URLs
+API-->>Form : Return image URLs
+Form->>Form : Update imageUrl field
+```
+
+**Diagram sources**
+- [product-manager.tsx:178-200](file://frontend/components/admin/product-manager.tsx#L178-L200)
+- [uploads.routes.ts:1-38](file://backend/src/modules/uploads/uploads.routes.ts#L1-L38)
+
+Features:
+- **File Upload**: Accepts image files with automatic optimization
+- **URL Input**: Allows direct pasting of image URLs
+- **Storage Integration**: Uses Supabase storage with WebP optimization
+- **Fallback Support**: Graceful handling of upload failures
+- **Preview**: Shows uploaded images in the form
+
+**Section sources**
+- [product-manager.tsx:178-200](file://frontend/components/admin/product-manager.tsx#L178-L200)
+- [uploads.routes.ts:1-38](file://backend/src/modules/uploads/uploads.routes.ts#L1-L38)
+
+### Currency Formatting
+The system handles Indian Rupees (INR) formatting throughout the product management workflow:
+
+```mermaid
+flowchart LR
+A["User Input (₹4,499)"] --> B["rupeesToPaise()"]
+B --> C["Store as Paise (449900)"]
+C --> D["Display as ₹4,499"]
+```
+
+**Diagram sources**
+- [format.ts:1-47](file://frontend/lib/format.ts#L1-L47)
+
+Key functions:
+- `formatPaise()`: Converts paise to formatted INR string
+- `rupeesToPaise()`: Converts user input to paise for storage
+- `paiseToRupeesInput()`: Converts stored paise to rupees for editing
+
+**Section sources**
+- [format.ts:1-47](file://frontend/lib/format.ts#L1-L47)
+- [product-manager.tsx:53-60](file://frontend/components/admin/product-manager.tsx#L53-L60)
+
+### Status Management
+Products support three distinct statuses with different visibility rules:
+
+| Status | Visibility | Use Case |
+|---|---|---|
+| Draft | Not visible to customers | Work in progress, testing |
+| Published | Visible on storefront | Active products for sale |
+| Archived | Hidden but preserved | Discontinued products |
+
+**Section sources**
+- [product-manager.tsx:83-87](file://frontend/components/admin/product-manager.tsx#L83-L87)
+- [product-manager.tsx:443-457](file://frontend/components/admin/product-manager.tsx#L443-L457)
+
+### Backend API Integration
+The product manager integrates seamlessly with backend product APIs:
+
+```mermaid
+sequenceDiagram
+participant PM as "Product Manager"
+participant API as "Product API"
+participant Service as "Product Service"
+participant DB as "Database"
+PM->>API : GET /api/v1/admin/products
+API->>Service : listProducts()
+Service->>DB : Query products
+DB-->>Service : Product records
+Service-->>API : Formatted products
+API-->>PM : Product list
+PM->>API : POST/PUT /api/v1/admin/products
+API->>Service : create/updateProduct()
+Service->>DB : Save product
+DB-->>Service : Confirmation
+Service-->>API : Saved product
+API-->>PM : Success response
+```
+
+**Diagram sources**
+- [product-manager.tsx:98-156](file://frontend/components/admin/product-manager.tsx#L98-L156)
+- [admin-products.routes.ts:34-111](file://backend/src/modules/products/admin-products.routes.ts#L34-L111)
+
+API Endpoints:
+- `GET /api/v1/admin/products`: List all products with filtering
+- `POST /api/v1/admin/products`: Create new product
+- `PATCH /api/v1/admin/products/:id`: Update existing product
+- `DELETE /api/v1/admin/products/:id`: Delete product
+
+**Section sources**
+- [product-manager.tsx:98-156](file://frontend/components/admin/product-manager.tsx#L98-L156)
+- [admin-products.routes.ts:34-111](file://backend/src/modules/products/admin-products.routes.ts#L34-L111)
+
 ## Dependency Analysis
 The admin dashboard depends on several layers:
 
@@ -437,6 +617,10 @@ Prisma --> Postgres["Postgres"]
 AuthRoutes --> Tokens["JWT + Cookies"]
 ProtectedLayout --> AdminChrome["Admin Chrome"]
 AdminChrome --> SignOut["Sign Out Button"]
+AdminChrome --> ProductManager["Product Manager"]
+ProductManager --> ProductAPI["Product API"]
+ProductAPI --> ProductService["Product Service"]
+ProductService --> Storage["Supabase Storage"]
 ```
 
 **Diagram sources**
@@ -448,34 +632,36 @@ AdminChrome --> SignOut["Sign Out Button"]
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
 - [admin-chrome.tsx:88-204](file://frontend/components/admin/admin-chrome.tsx#L88-L204)
 - [sign-out-button.tsx:9-48](file://frontend/components/admin/sign-out-button.tsx#L9-L48)
+- [product-manager.tsx:1-514](file://frontend/components/admin/product-manager.tsx#L1-L514)
 
 Coupling observations:
 - The frontend admin layout is tightly coupled to `requireStaff` and `AdminChrome`.
 - The backend auth routes depend on environment configuration, rate limiting, validation, and token helpers.
 - The auth service depends on Prisma and the logger but isolates business rules from HTTP concerns.
 - The admin chrome is intentionally decoupled from data fetching; it receives a validated user object.
+- **Enhanced**: Product Manager is now fully integrated with backend product APIs and Supabase storage.
 
 Potential risks:
 - If the backend is unreachable, server components treat the user as signed out rather than crashing the route.
 - If Google credentials are missing, the Google button is hidden, but the rest of the auth flow remains usable.
-- Placeholder navigation items prevent 404s but may mislead users about available features.
+- **Updated**: Product management features are now fully functional, eliminating placeholder navigation issues.
 
 **Section sources**
 - [auth-server.ts:28-41](file://frontend/lib/auth-server.ts#L28-L41)
 - [auth.routes.ts:120-153](file://backend/src/modules/auth/auth.routes.ts#L120-L153)
 - [admin-chrome.tsx:25-77](file://frontend/components/admin/admin-chrome.tsx#L25-L77)
+- [product-manager.tsx:1-514](file://frontend/components/admin/product-manager.tsx#L1-L514)
 
 ## Performance Considerations
 Current performance considerations for the admin dashboard:
 
 - Use the existing Next.js rewrite so the browser sends one origin request and keeps the session cookie first-party.
 - Keep admin routes dynamic where they read cookies or call the backend; avoid assuming static prerendering semantics.
-- Cache the current user lookup per request using React’s cache helper.
+- Cache the current user lookup per request using React's cache helper.
 - Avoid unnecessary re-fetches in the admin shell; pass the user object through the layout.
 - Defer heavy UI work behind `Suspense` boundaries where appropriate.
 - Plan for shop and admin performance targets defined in the PRD: fast initial load, paginated grids, and responsive layouts.
-
-[No sources needed since this section provides general guidance]
+- **Enhanced**: Product manager uses optimistic UI updates to provide immediate feedback while maintaining data consistency.
 
 ## Troubleshooting Guide
 
@@ -489,7 +675,10 @@ Common issues and their likely causes:
 | Admin layout shows loading forever | `requireStaff` called outside `Suspense` or API unreachable | Ensure the guard is inside `Suspense` and `INTERNAL_API_URL` is reachable |
 | Sign-out does not clear session | Network failure or stale client state | The button still navigates to login even if the server call fails |
 | Environment variable errors at startup | Missing or malformed `.env` values | Review Zod validation output and required variables |
-| Admin navigation shows “Soon” | Feature not implemented yet | Products, Orders, Categories, and Settings are planned phases |
+| Product upload fails | Supabase storage not configured or file too large | Check `SUPABASE_STORAGE_*` environment variables and file size limits |
+| Product form validation errors | Invalid input format or missing required fields | Check field validation rules and error messages |
+| Currency formatting issues | Incorrect paise/rupees conversion | Verify `formatPaise()` and `rupeesToPaise()` usage |
+| Product status not updating | Backend API error or invalid status value | Check product status enum and API responses |
 
 **Section sources**
 - [auth-server.ts:28-41](file://frontend/lib/auth-server.ts#L28-L41)
@@ -497,10 +686,18 @@ Common issues and their likely causes:
 - [auth.routes.ts:219-231](file://backend/src/modules/auth/auth.routes.ts#L219-L231)
 - [env.ts:78-92](file://backend/src/config/env.ts#L78-L92)
 - [admin-chrome.tsx:25-77](file://frontend/components/admin/admin-chrome.tsx#L25-L77)
+- [product-manager.tsx:178-200](file://frontend/components/admin/product-manager.tsx#L178-L200)
 
 ## Conclusion
-The Admin Dashboard currently provides a secure, role-gated entry point into the Hunterz commerce platform. Staff can sign in with email/password or Google, receive a first-party session cookie, and see an overview shell with placeholder navigation for upcoming features. The backend validates environment configuration, manages sessions, audits authentication events, and supports Google OAuth.
+The Admin Dashboard now provides a secure, role-gated entry point into the Hunterz commerce platform with comprehensive product management capabilities. Staff can sign in with email/password or Google, receive a first-party session cookie, and access a fully functional product management system with real-time validation, image uploads, status management, and Indian Rupees currency formatting.
 
-The next steps align with the PRD: implement product and category management, public shop browsing, cart and checkout, Razorpay payments, order lifecycle management, invoices, and dashboard statistics. Until then, the dashboard is a solid foundation for adding those capabilities without changing the authentication and layout contract.
+The enhanced Product Manager component represents a significant advancement over the previous placeholder implementation, providing:
+- Complete CRUD operations for products
+- Real-time form validation with immediate feedback
+- Image upload capabilities with Supabase storage integration
+- Three-state product status management (Draft/Published/Archived)
+- Proper Indian Rupees currency handling
+- Optimistic UI updates for improved user experience
+- Seamless backend API integration
 
-[No sources needed since this section summarizes without analyzing specific files]
+The backend validates environment configuration, manages sessions, audits authentication events, supports Google OAuth, and provides robust product management APIs. The next steps align with the PRD: implement category management, order lifecycle management, invoices, and dashboard statistics. The foundation is now solid for adding those capabilities without changing the authentication and layout contract.

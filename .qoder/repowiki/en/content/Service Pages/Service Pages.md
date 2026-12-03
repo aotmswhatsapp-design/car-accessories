@@ -3,22 +3,20 @@
 <cite>
 **Referenced Files in This Document**
 - [car-accessories page.tsx](file://frontend/app/services/car-accessories/page.tsx)
-- [alloy-wheels-tyres page.tsx](file://frontend/app/services/alloy-wheels-tyres/page.tsx)
-- [ceramic-coating page.tsx](file://frontend/app/services/ceramic-coating/page.tsx)
-- [interior-upgrades page.tsx](file://frontend/app/services/interior-upgrades/page.tsx)
-- [paint-protection-film page.tsx](file://frontend/app/services/paint-protection-film/page.tsx)
-- [sound-proofing page.tsx](file://frontend/app/services/sound-proofing/page.tsx)
 - [4x4-modification page.tsx](file://frontend/app/services/4x4-modification/page.tsx)
-- [thar-mods page.tsx](file://frontend/app/services/thar-mods/page.tsx)
-- [AccessoriesHero.tsx](file://frontend/components/accessories/AccessoriesHero.tsx)
-- [WheelsHero.tsx](file://frontend/components/wheels/WheelsHero.tsx)
-- [CeramicHero.tsx](file://frontend/components/ceramic/CeramicHero.tsx)
-- [InteriorHero.tsx](file://frontend/components/interior/InteriorHero.tsx)
-- [PpfHero.tsx](file://frontend/components/ppf/PpfHero.tsx)
-- [SoundHero.tsx](file://frontend/components/sound/SoundHero.tsx)
-- [OffroadHero.tsx](file://frontend/components/offroad/OffroadHero.tsx)
-- [TharHero.tsx](file://frontend/components/thar/TharHero.tsx)
+- [shop page.tsx](file://frontend/app/shop/page.tsx)
+- [shop product page.tsx](file://frontend/app/shop/[slug]/page.tsx)
+- [Enquiry.tsx](file://frontend/components/Enquiry.tsx)
+- [Products.tsx](file://frontend/components/Products.tsx)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Updated to reflect the removal of individual service page components from the frontend/app/services directory
+- Replaced service-specific architecture with unified product catalog system documentation
+- Removed references to deleted service pages (alloy-wheels-tyres, ceramic-coating, interior-upgrades, paint-protection-film, sound-proofing, thar-mods)
+- Updated section structure to focus on remaining service pages and new shop system
+- Revised guidelines for maintaining consistency across the platform
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -26,41 +24,33 @@
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
-10. [Appendices](#appendices)
+6. [Unified Product Catalog System](#unified-product-catalog-system)
+7. [Dependency Analysis](#dependency-analysis)
+8. [Performance Considerations](#performance-considerations)
+9. [Troubleshooting Guide](#troubleshooting-guide)
+10. [Conclusion](#conclusion)
+11. [Appendices](#appendices)
 
 ## Introduction
-This document explains the service landing pages system for eight car accessory and modification services. Each service page follows a consistent structure, composes pre-built section components, and customizes content per service. The pages also implement SEO through Next.js metadata and JSON-LD structured data.
+This document explains the current state of the service landing pages system after the transition to a unified product catalog approach. The platform has moved away from individual service-specific pages toward a centralized shopping experience while maintaining some core service pages that demonstrate the established patterns.
 
-The eight service categories are:
-- Car Accessories
-- Alloy Wheels & Tyres
-- Ceramic Coating
-- Interior Upgrades
-- Paint Protection Film (PPF)
-- Sound Proofing
-- 4x4 Modification
-- Thar Mods
+The remaining service pages follow a consistent structure composed of pre-built section components and implement SEO through Next.js metadata and JSON-LD structured data. The unified product catalog system now handles product discovery, cart management, and checkout workflows.
 
-Each page is built from reusable section components such as hero, intro, what, benefits, services, standards, process, compare, fit, care, FAQ, local, and enquiry. Some services include additional sections tailored to their domain, such as coverage, zones, stages, or preparation.
+**Updated** Reflects the architectural shift from individual service pages to a unified product catalog system while documenting the remaining service page patterns.
 
 ## Project Structure
-Service pages live under `app/services/<service-slug>/page.tsx`. Each page imports its own set of section components from feature folders under `components/<feature>/`, then renders them in a fixed order inside `<main>`. Shared layout elements like `Navbar` and `Footer` wrap every page.
+Service pages now exist only for specific use cases under `app/services/<service-slug>/page.tsx`. The platform primarily uses a unified shop system at `app/shop/` for product browsing and purchasing. Each remaining service page imports its own set of section components and renders them in a fixed order inside `<main>`.
 
 ```mermaid
 graph TB
-subgraph "Next.js App Router"
+subgraph "Remaining Service Pages"
 CA["Car Accessories Page"]
-AW["Alloy Wheels & Tyres Page"]
-CC["Ceramic Coating Page"]
-IU["Interior Upgrades Page"]
-PPF["Paint Protection Film Page"]
-SP["Sound Proofing Page"]
 O4["4x4 Modification Page"]
-TH["Thar Mods Page"]
+end
+subgraph "Unified Shop System"
+SHOP["Shop Grid Page"]
+PRODUCT["Product Detail Page"]
+CART["Cart Management"]
 end
 subgraph "Section Components"
 H["Hero Sections"]
@@ -70,69 +60,33 @@ C["Compare / Fit / Care / FAQ / Local"]
 E["Enquiry Form"]
 end
 CA --> H
-AW --> H
-CC --> H
-IU --> H
-PPF --> H
-SP --> H
-O4 --> H
-TH --> H
 CA --> I
-AW --> I
-CC --> I
-IU --> I
-PPF --> I
-SP --> I
-O4 --> I
-TH --> I
 CA --> S
-AW --> S
-CC --> S
-IU --> S
-PPF --> S
-SP --> S
-O4 --> S
-TH --> S
 CA --> C
-AW --> C
-CC --> C
-IU --> C
-PPF --> C
-SP --> C
-O4 --> C
-TH --> C
 CA --> E
-AW --> E
-CC --> E
-IU --> E
-PPF --> E
-SP --> E
+O4 --> H
+O4 --> I
+O4 --> S
+O4 --> C
 O4 --> E
-TH --> E
+SHOP --> PRODUCT
+PRODUCT --> CART
 ```
 
 **Diagram sources**
 - [car-accessories page.tsx:68-92](file://frontend/app/services/car-accessories/page.tsx#L68-L92)
-- [alloy-wheels-tyres page.tsx:67-96](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L67-L96)
-- [ceramic-coating page.tsx:67-96](file://frontend/app/services/ceramic-coating/page.tsx#L67-L96)
-- [interior-upgrades page.tsx:69-95](file://frontend/app/services/interior-upgrades/page.tsx#L69-L95)
-- [paint-protection-film page.tsx:59-81](file://frontend/app/services/paint-protection-film/page.tsx#L59-L81)
-- [sound-proofing page.tsx:70-99](file://frontend/app/services/sound-proofing/page.tsx#L70-L99)
 - [4x4-modification page.tsx:68-95](file://frontend/app/services/4x4-modification/page.tsx#L68-L95)
-- [thar-mods page.tsx:70-100](file://frontend/app/services/thar-mods/page.tsx#L70-L100)
+- [shop page.tsx:29-98](file://frontend/app/shop/page.tsx#L29-L98)
+- [shop product page.tsx:32-48](file://frontend/app/shop/[slug]/page.tsx#L32-L48)
 
 **Section sources**
 - [car-accessories page.tsx:1-95](file://frontend/app/services/car-accessories/page.tsx#L1-L95)
-- [alloy-wheels-tyres page.tsx:1-97](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L1-L97)
-- [ceramic-coating page.tsx:1-97](file://frontend/app/services/ceramic-coating/page.tsx#L1-L97)
-- [interior-upgrades page.tsx:1-96](file://frontend/app/services/interior-upgrades/page.tsx#L1-L96)
-- [paint-protection-film page.tsx:1-82](file://frontend/app/services/paint-protection-film/page.tsx#L1-L82)
-- [sound-proofing page.tsx:1-100](file://frontend/app/services/sound-proofing/page.tsx#L1-L100)
 - [4x4-modification page.tsx:1-95](file://frontend/app/services/4x4-modification/page.tsx#L1-L95)
-- [thar-mods page.tsx:1-100](file://frontend/app/services/thar-mods/page.tsx#L1-L100)
+- [shop page.tsx:1-147](file://frontend/app/shop/page.tsx#L1-L147)
+- [shop product page.tsx:1-201](file://frontend/app/shop/[slug]/page.tsx#L1-L201)
 
 ## Core Components
-Every service page composes the same structural sequence:
+The remaining service pages compose the same structural sequence as before:
 - Hero
 - Intro
 - What
@@ -147,14 +101,7 @@ Every service page composes the same structural sequence:
 - Local
 - Enquiry
 
-Some services replace or extend this sequence with domain-specific sections:
-- Ceramic Coating uses Areas and Prep instead of Services and Standards.
-- PPF uses Why, Coverage, Films, Precision, and omits many standard sections.
-- Sound Proofing uses Zones and Standards.
-- 4x4 Modification uses Services and Standards.
-- Thar Mods uses Stages and Standards.
-
-The shared pattern is that each page renders a single ordered list of section components inside `<main>`, followed by the global `Enquiry` form with a service-specific default value.
+Each page renders a single ordered list of section components inside `<main>`, followed by the global `Enquiry` form with a service-specific default value. The unified shop system provides an alternative navigation path for product discovery.
 
 ```mermaid
 flowchart TD
@@ -162,19 +109,10 @@ Start(["Service Page Render"]) --> Hero["Hero Section"]
 Hero --> Intro["Intro Section"]
 Intro --> What["What Section"]
 What --> Benefits["Benefits Section"]
-Benefits --> Branch{"Service Type?"}
-Branch --> |Standard| Services["Services Section"]
-Branch --> |Ceramic| Areas["Areas Section"]
-Branch --> |PPF| Why["Why Section"]
+Benefits --> Services["Services Section"]
 Services --> Standards["Standards Section"]
-Areas --> Prep["Prep Section"]
-Why --> Coverage["Coverage Section"]
 Standards --> Process["Process Section"]
-Prep --> Process
-Coverage --> Films["Films Section"]
-Films --> Precision["Precision Section"]
 Process --> Compare["Compare Section"]
-Precision --> Compare
 Compare --> Fit["Fit Section"]
 Fit --> Care["Care Section"]
 Care --> FAQ["FAQ Section"]
@@ -185,25 +123,14 @@ Enquiry --> End(["Page Complete"])
 
 **Diagram sources**
 - [car-accessories page.tsx:73-85](file://frontend/app/services/car-accessories/page.tsx#L73-L85)
-- [ceramic-coating page.tsx:73-85](file://frontend/app/services/ceramic-coating/page.tsx#L73-L85)
-- [paint-protection-film page.tsx:64-72](file://frontend/app/services/paint-protection-film/page.tsx#L64-L72)
-- [sound-proofing page.tsx:76-88](file://frontend/app/services/sound-proofing/page.tsx#L76-L88)
 - [4x4-modification page.tsx:73-85](file://frontend/app/services/4x4-modification/page.tsx#L73-L85)
-- [thar-mods page.tsx:76-88](file://frontend/app/services/thar-mods/page.tsx#L76-L88)
 
 **Section sources**
 - [car-accessories page.tsx:68-92](file://frontend/app/services/car-accessories/page.tsx#L68-L92)
-- [ceramic-coating page.tsx:67-96](file://frontend/app/services/ceramic-coating/page.tsx#L67-L96)
-- [paint-protection-film page.tsx:59-81](file://frontend/app/services/paint-protection-film/page.tsx#L59-L81)
-- [sound-proofing page.tsx:70-99](file://frontend/app/services/sound-proofing/page.tsx#L70-L99)
 - [4x4-modification page.tsx:68-95](file://frontend/app/services/4x4-modification/page.tsx#L68-L95)
-- [thar-mods page.tsx:70-100](file://frontend/app/services/thar-mods/page.tsx#L70-L100)
 
 ## Architecture Overview
-Each service page is a server-rendered Next.js page component. It exports:
-- `metadata`: page title, description, keywords, and Open Graph fields.
-- A default function component that renders the page shell and section components.
-- A JSON-LD script block describing the service using Schema.org `Service`.
+Each remaining service page is a server-rendered Next.js page component that exports metadata, defines a service schema for JSON-LD, and renders the page shell with section components. The unified shop system complements these pages by providing product browsing and purchasing capabilities.
 
 ```mermaid
 sequenceDiagram
@@ -212,6 +139,7 @@ participant Next as "Next.js Server"
 participant Page as "Service Page Component"
 participant Sections as "Section Components"
 participant Enq as "Enquiry Form"
+participant Shop as "Shop System"
 Browser->>Next : Request service URL
 Next->>Page : Render page component
 Page->>Sections : Render ordered sections
@@ -220,26 +148,23 @@ Page->>Enq : Render enquiry with default service
 Enq-->>Page : Enquiry form HTML
 Page-->>Next : Full page HTML with metadata and JSON-LD
 Next-->>Browser : Response with structured data and content
+Browser->>Shop : Browse products
+Shop-->>Browser : Product catalog and details
 ```
 
 **Diagram sources**
 - [car-accessories page.tsx:18-91](file://frontend/app/services/car-accessories/page.tsx#L18-L91)
-- [alloy-wheels-tyres page.tsx:18-93](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L18-L93)
-- [ceramic-coating page.tsx:18-93](file://frontend/app/services/ceramic-coating/page.tsx#L18-L93)
-- [interior-upgrades page.tsx:18-92](file://frontend/app/services/interior-upgrades/page.tsx#L18-L92)
-- [paint-protection-film page.tsx:15-78](file://frontend/app/services/paint-protection-film/page.tsx#L15-L78)
-- [sound-proofing page.tsx:18-96](file://frontend/app/services/sound-proofing/page.tsx#L18-L96)
 - [4x4-modification page.tsx:18-91](file://frontend/app/services/4x4-modification/page.tsx#L18-L91)
-- [thar-mods page.tsx:18-96](file://frontend/app/services/thar-mods/page.tsx#L18-L96)
+- [shop page.tsx:29-98](file://frontend/app/shop/page.tsx#L29-L98)
 
 ## Detailed Component Analysis
 
 ### Service Page Composition Pattern
-All eight service pages follow the same composition contract:
+The remaining service pages follow the same composition contract:
 - Import Next.js `Metadata`.
 - Export `metadata` with localized title, description, keywords, and Open Graph values.
 - Define a `serviceSchema` object for JSON-LD.
-- Render `Navbar`, ordered section components, `Enquiry` with a service-specific default, and `Footer`.
+- Render `SiteNavbar`, ordered section components, `Enquiry` with a service-specific default, and `Footer`.
 - Inject JSON-LD via a script tag.
 
 ```mermaid
@@ -249,7 +174,7 @@ class ServicePage {
 +serviceSchema : Object
 +render() JSX
 }
-class Navbar
+class SiteNavbar
 class Footer
 class Enquiry
 class SectionComponents {
@@ -266,7 +191,7 @@ class SectionComponents {
 +FAQ
 +Local
 }
-ServicePage --> Navbar : "wraps"
+ServicePage --> SiteNavbar : "wraps"
 ServicePage --> SectionComponents : "composes"
 ServicePage --> Enquiry : "preselects service"
 ServicePage --> Footer : "wraps"
@@ -274,68 +199,11 @@ ServicePage --> Footer : "wraps"
 
 **Diagram sources**
 - [car-accessories page.tsx:68-92](file://frontend/app/services/car-accessories/page.tsx#L68-L92)
-- [alloy-wheels-tyres page.tsx:67-96](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L67-L96)
-- [ceramic-coating page.tsx:67-96](file://frontend/app/services/ceramic-coating/page.tsx#L67-L96)
-- [interior-upgrades page.tsx:69-95](file://frontend/app/services/interior-upgrades/page.tsx#L69-L95)
-- [paint-protection-film page.tsx:59-81](file://frontend/app/services/paint-protection-film/page.tsx#L59-L81)
-- [sound-proofing page.tsx:70-99](file://frontend/app/services/sound-proofing/page.tsx#L70-L99)
 - [4x4-modification page.tsx:68-95](file://frontend/app/services/4x4-modification/page.tsx#L68-L95)
-- [thar-mods page.tsx:70-100](file://frontend/app/services/thar-mods/page.tsx#L70-L100)
 
 **Section sources**
 - [car-accessories page.tsx:18-91](file://frontend/app/services/car-accessories/page.tsx#L18-L91)
-- [alloy-wheels-tyres page.tsx:18-93](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L18-L93)
-- [ceramic-coating page.tsx:18-93](file://frontend/app/services/ceramic-coating/page.tsx#L18-L93)
-- [interior-upgrades page.tsx:18-92](file://frontend/app/services/interior-upgrades/page.tsx#L18-L92)
-- [paint-protection-film page.tsx:15-78](file://frontend/app/services/paint-protection-film/page.tsx#L15-L78)
-- [sound-proofing page.tsx:18-96](file://frontend/app/services/sound-proofing/page.tsx#L18-L96)
 - [4x4-modification page.tsx:18-91](file://frontend/app/services/4x4-modification/page.tsx#L18-L91)
-- [thar-mods page.tsx:18-96](file://frontend/app/services/thar-mods/page.tsx#L18-L96)
-
-### Hero Section Pattern
-Each service hero component shares a common visual and structural pattern:
-- Dark background with ambient glow and grid overlays.
-- Breadcrumb navigation linking Home and Services.
-- Eyebrow label identifying the service location.
-- Large headline with shimmer styling.
-- Short tagline and descriptive paragraph.
-- Two call-to-action links, typically pointing to the enquiry anchor.
-- Three-item spec grid.
-- Image panel with overlay, light sweep, scanner line, corner brackets, and caption.
-- Bottom rail listing service-specific details.
-
-```mermaid
-flowchart TD
-HStart["Hero Entry"] --> Breadcrumb["Breadcrumb Navigation"]
-Breadcrumb --> Eyebrow["Eyebrow Label"]
-Eyebrow --> Headline["Headline and Tagline"]
-Headline --> Copy["Descriptive Paragraph"]
-Copy --> CTAs["Call-to-Action Buttons"]
-CTAs --> Specs["Spec Grid"]
-Specs --> ImagePanel["Image Panel with Overlays"]
-ImagePanel --> Rail["Detail Rail"]
-Rail --> HEnd["Hero Exit"]
-```
-
-**Diagram sources**
-- [AccessoriesHero.tsx:30-271](file://frontend/components/accessories/AccessoriesHero.tsx#L30-L271)
-- [WheelsHero.tsx:31-273](file://frontend/components/wheels/WheelsHero.tsx#L31-L273)
-- [CeramicHero.tsx:31-272](file://frontend/components/ceramic/CeramicHero.tsx#L31-L272)
-- [InteriorHero.tsx:30-272](file://frontend/components/interior/InteriorHero.tsx#L30-L272)
-- [PpfHero.tsx:31-265](file://frontend/components/ppf/PpfHero.tsx#L31-L265)
-- [SoundHero.tsx:30-272](file://frontend/components/sound/SoundHero.tsx#L30-L272)
-- [OffroadHero.tsx:31-272](file://frontend/components/offroad/OffroadHero.tsx#L31-L272)
-- [TharHero.tsx:30-272](file://frontend/components/thar/TharHero.tsx#L30-L272)
-
-**Section sources**
-- [AccessoriesHero.tsx:1-272](file://frontend/components/accessories/AccessoriesHero.tsx#L1-L272)
-- [WheelsHero.tsx:1-274](file://frontend/components/wheels/WheelsHero.tsx#L1-L274)
-- [CeramicHero.tsx:1-273](file://frontend/components/ceramic/CeramicHero.tsx#L1-L273)
-- [InteriorHero.tsx:1-273](file://frontend/components/interior/InteriorHero.tsx#L1-L273)
-- [PpfHero.tsx:1-266](file://frontend/components/ppf/PpfHero.tsx#L1-L266)
-- [SoundHero.tsx:1-273](file://frontend/components/sound/SoundHero.tsx#L1-L273)
-- [OffroadHero.tsx:1-273](file://frontend/components/offroad/OffroadHero.tsx#L1-L273)
-- [TharHero.tsx:1-273](file://frontend/components/thar/TharHero.tsx#L1-L273)
 
 ### SEO Implementation
 Each service page implements two layers of SEO:
@@ -370,88 +238,60 @@ JSONLD --> SearchEngines
 
 **Diagram sources**
 - [car-accessories page.tsx:18-61](file://frontend/app/services/car-accessories/page.tsx#L18-L61)
-- [alloy-wheels-tyres page.tsx:18-60](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L18-L60)
-- [ceramic-coating page.tsx:18-60](file://frontend/app/services/ceramic-coating/page.tsx#L18-L60)
-- [interior-upgrades page.tsx:18-61](file://frontend/app/services/interior-upgrades/page.tsx#L18-L61)
-- [paint-protection-film page.tsx:15-57](file://frontend/app/services/paint-protection-film/page.tsx#L15-L57)
-- [sound-proofing page.tsx:18-63](file://frontend/app/services/sound-proofing/page.tsx#L18-L63)
 - [4x4-modification page.tsx:18-61](file://frontend/app/services/4x4-modification/page.tsx#L18-L61)
-- [thar-mods page.tsx:18-63](file://frontend/app/services/thar-mods/page.tsx#L18-L63)
 
 **Section sources**
 - [car-accessories page.tsx:18-91](file://frontend/app/services/car-accessories/page.tsx#L18-L91)
-- [alloy-wheels-tyres page.tsx:18-93](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L18-L93)
-- [ceramic-coating page.tsx:18-93](file://frontend/app/services/ceramic-coating/page.tsx#L18-L93)
-- [interior-upgrades page.tsx:18-92](file://frontend/app/services/interior-upgrades/page.tsx#L18-L92)
-- [paint-protection-film page.tsx:15-78](file://frontend/app/services/paint-protection-film/page.tsx#L15-L78)
-- [sound-proofing page.tsx:18-96](file://frontend/app/services/sound-proofing/page.tsx#L18-L96)
 - [4x4-modification page.tsx:18-91](file://frontend/app/services/4x4-modification/page.tsx#L18-L91)
-- [thar-mods page.tsx:18-96](file://frontend/app/services/thar-mods/page.tsx#L18-L96)
 
-### Service-Specific Section Variants
+### Remaining Service-Specific Pages
 
 #### Car Accessories
 - Standard sequence: hero, intro, what, benefits, services, standards, process, compare, fit, care, FAQ, local, enquiry.
-- Enquiry defaults to “Car Accessories”.
+- Enquiry defaults to "Car Accessories".
+- Demonstrates the complete service page pattern with all standard sections.
 
 **Section sources**
 - [car-accessories page.tsx:73-85](file://frontend/app/services/car-accessories/page.tsx#L73-L85)
 
-#### Alloy Wheels & Tyres
-- Standard sequence with wheel-specific terminology.
-- Enquiry defaults to “Alloy Wheels & Tyres”.
-
-**Section sources**
-- [alloy-wheels-tyres page.tsx:73-85](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L73-L85)
-
-#### Ceramic Coating
-- Replaces Services and Standards with Areas and Prep.
-- Keeps process, compare, fit, care, FAQ, local, and enquiry.
-- Enquiry defaults to “Ceramic Coating”.
-
-**Section sources**
-- [ceramic-coating page.tsx:73-85](file://frontend/app/services/ceramic-coating/page.tsx#L73-L85)
-
-#### Interior Upgrades
-- Standard sequence focused on comfort and cabin upgrades.
-- Enquiry defaults to “Interior Upgrades”.
-
-**Section sources**
-- [interior-upgrades page.tsx:73-85](file://frontend/app/services/interior-upgrades/page.tsx#L73-L85)
-
-#### Paint Protection Film
-- Uses Why, Coverage, Films, Precision, Process, Compare, FAQ, and enquiry.
-- Omits many standard sections because PPF is more product- and installation-focused.
-- Enquiry defaults to “Paint Protection Film (PPF)”.
-
-**Section sources**
-- [paint-protection-film page.tsx:64-72](file://frontend/app/services/paint-protection-film/page.tsx#L64-L72)
-
-#### Sound Proofing
-- Uses Zones and Standards alongside the standard flow.
-- Enquiry defaults to “Sound Proofing”.
-
-**Section sources**
-- [sound-proofing page.tsx:76-88](file://frontend/app/services/sound-proofing/page.tsx#L76-L88)
-
 #### 4x4 Modification
-- Uses Services and Standards aligned with off-road builds.
-- Enquiry defaults to “4x4 Modification”.
+- Standard sequence aligned with off-road builds.
+- Enquiry defaults to "4x4 Modification".
+- Shows how service pages can be maintained alongside the unified shop system.
 
 **Section sources**
 - [4x4-modification page.tsx:73-85](file://frontend/app/services/4x4-modification/page.tsx#L73-L85)
 
-#### Thar Mods
-- Uses Stages and Standards to reflect staged build planning.
-- Enquiry defaults to “Thar Mods”.
+## Unified Product Catalog System
+The platform now primarily uses a unified product catalog system instead of individual service pages. The shop system provides:
+
+- **Product Discovery**: Browse products by category with filtering and search capabilities
+- **Product Details**: Individual product pages with images, pricing, and descriptions
+- **Cart Management**: Add-to-cart functionality with persistent cart state
+- **Checkout Flow**: Integrated ordering system with fitting slot booking
+
+```mermaid
+flowchart TD
+SHOP["Shop Grid"] --> CATEGORY["Category Filter"]
+CATEGORY --> PRODUCTS["Product List"]
+PRODUCTS --> DETAIL["Product Detail"]
+DETAIL --> CART["Add to Cart"]
+CART --> CHECKOUT["Checkout Process"]
+CHECKOUT --> CONFIRMATION["Order Confirmation"]
+```
+
+**Diagram sources**
+- [shop page.tsx:29-98](file://frontend/app/shop/page.tsx#L29-L98)
+- [shop product page.tsx:32-48](file://frontend/app/shop/[slug]/page.tsx#L32-L48)
 
 **Section sources**
-- [thar-mods page.tsx:76-88](file://frontend/app/services/thar-mods/page.tsx#L76-L88)
+- [shop page.tsx:1-147](file://frontend/app/shop/page.tsx#L1-L147)
+- [shop product page.tsx:1-201](file://frontend/app/shop/[slug]/page.tsx#L1-L201)
 
 ## Dependency Analysis
 Service pages depend on:
 - Feature-scoped section components under `components/<feature>/`.
-- Shared layout components `Navbar` and `Footer`.
+- Shared layout components `SiteNavbar` and `Footer`.
 - Shared conversion component `Enquiry`.
 
 ```mermaid
@@ -459,57 +299,30 @@ graph LR
 CA["Car Accessories Page"] --> ACC_H["AccessoriesHero"]
 CA --> ACC_S["Accessories* Sections"]
 CA --> ENQ["Enquiry"]
-AW["Alloy Wheels & Tyres Page"] --> W_H["WheelsHero"]
-AW --> W_S["Wheels* Sections"]
-AW --> ENQ
-CC["Ceramic Coating Page"] --> C_H["CeramicHero"]
-CC --> C_S["Ceramic* Sections"]
-CC --> ENQ
-IU["Interior Upgrades Page"] --> I_H["InteriorHero"]
-IU --> I_S["Interior* Sections"]
-IU --> ENQ
-PPF["PPF Page"] --> P_H["PpfHero"]
-PPF --> P_S["Ppf* Sections"]
-PPF --> ENQ
-SP["Sound Proofing Page"] --> S_H["SoundHero"]
-SP --> S_S["Sound* Sections"]
-SP --> ENQ
 O4["4x4 Modification Page"] --> O_H["OffroadHero"]
 O4 --> O_S["Offroad* Sections"]
 O4 --> ENQ
-TH["Thar Mods Page"] --> T_H["TharHero"]
-TH --> T_S["Thar* Sections"]
-TH --> ENQ
+SHOP["Shop System"] --> GRID["ShopGrid"]
+GRID --> PRODUCT["Product Cards"]
+PRODUCT --> CART["Cart Integration"]
 ```
 
 **Diagram sources**
 - [car-accessories page.tsx:2-16](file://frontend/app/services/car-accessories/page.tsx#L2-L16)
-- [alloy-wheels-tyres page.tsx:2-16](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L2-L16)
-- [ceramic-coating page.tsx:2-16](file://frontend/app/services/ceramic-coating/page.tsx#L2-L16)
-- [interior-upgrades page.tsx:2-16](file://frontend/app/services/interior-upgrades/page.tsx#L2-L16)
-- [paint-protection-film page.tsx:3-13](file://frontend/app/services/paint-protection-film/page.tsx#L3-L13)
-- [sound-proofing page.tsx:2-16](file://frontend/app/services/sound-proofing/page.tsx#L2-L16)
 - [4x4-modification page.tsx:2-16](file://frontend/app/services/4x4-modification/page.tsx#L2-L16)
-- [thar-mods page.tsx:2-16](file://frontend/app/services/thar-mods/page.tsx#L2-L16)
+- [shop page.tsx:1-147](file://frontend/app/shop/page.tsx#L1-L147)
 
 **Section sources**
 - [car-accessories page.tsx:2-16](file://frontend/app/services/car-accessories/page.tsx#L2-L16)
-- [alloy-wheels-tyres page.tsx:2-16](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L2-L16)
-- [ceramic-coating page.tsx:2-16](file://frontend/app/services/ceramic-coating/page.tsx#L2-L16)
-- [interior-upgrades page.tsx:2-16](file://frontend/app/services/interior-upgrades/page.tsx#L2-L16)
-- [paint-protection-film page.tsx:3-13](file://frontend/app/services/paint-protection-film/page.tsx#L3-L13)
-- [sound-proofing page.tsx:2-16](file://frontend/app/services/sound-proofing/page.tsx#L2-L16)
 - [4x4-modification page.tsx:2-16](file://frontend/app/services/4x4-modification/page.tsx#L2-L16)
-- [thar-mods page.tsx:2-16](file://frontend/app/services/thar-mods/page.tsx#L2-L16)
 
 ## Performance Considerations
 - Hero sections use CSS-only entrance animations and avoid runtime observers for above-the-fold rendering.
 - Images use Next.js optimized image loading with priority hints where appropriate.
 - Each page composes static section components, keeping client-side logic minimal.
 - JSON-LD is injected as a script block; keep it concise and accurate to avoid unnecessary payload growth.
+- The unified shop system uses Suspense boundaries for better loading performance.
 - Avoid adding heavy interactive libraries to hero sections to preserve initial render performance.
-
-[No sources needed since this section provides general guidance]
 
 ## Troubleshooting Guide
 Common issues when maintaining service pages:
@@ -520,62 +333,41 @@ Common issues when maintaining service pages:
 - Inconsistent metadata: Update title, description, keywords, and Open Graph together for each service.
 - Broken JSON-LD: Validate that `name`, `serviceType`, `description`, `areaServed`, and `provider` are present and consistent.
 - Hero image path mismatch: Confirm the hero image asset exists under `/services/` and matches the service slug.
+- Shop system integration: Ensure product catalog API endpoints are accessible and returning valid data.
 
 **Section sources**
 - [car-accessories page.tsx:18-91](file://frontend/app/services/car-accessories/page.tsx#L18-L91)
-- [alloy-wheels-tyres page.tsx:18-93](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L18-L93)
-- [ceramic-coating page.tsx:18-93](file://frontend/app/services/ceramic-coating/page.tsx#L18-L93)
-- [interior-upgrades page.tsx:18-92](file://frontend/app/services/interior-upgrades/page.tsx#L18-L92)
-- [paint-protection-film page.tsx:15-78](file://frontend/app/services/paint-protection-film/page.tsx#L15-L78)
-- [sound-proofing page.tsx:18-96](file://frontend/app/services/sound-proofing/page.tsx#L18-L96)
 - [4x4-modification page.tsx:18-91](file://frontend/app/services/4x4-modification/page.tsx#L18-L91)
-- [thar-mods page.tsx:18-96](file://frontend/app/services/thar-mods/page.tsx#L18-L96)
 
 ## Conclusion
-The service landing pages system uses a predictable composition model: one page per service, composed of feature-scoped section components, wrapped by shared layout and enquiry components. SEO is implemented consistently through Next.js metadata and JSON-LD structured data. Adding new services should follow the established patterns while allowing domain-specific section variants where necessary.
-
-[No sources needed since this section summarizes without analyzing specific files]
+The service landing pages system has evolved from individual service-specific pages to a hybrid approach where selected service pages demonstrate established patterns while the unified product catalog system handles most product discovery and purchasing workflows. The remaining service pages maintain consistent composition models, SEO implementation, and user experience patterns. Adding new services should follow the established patterns while considering whether a dedicated service page or integration into the unified shop system better serves the use case.
 
 ## Appendices
 
-### Guidelines for Adding a New Service Page
-1. Create a new folder under `app/services/<service-slug>/` with a `page.tsx` file.
-2. Import `Metadata` from Next.js and export a `metadata` object with:
-   - Title including the service name and Vijayawada.
-   - Description summarizing the service.
-   - Keywords targeting local search intent.
-   - Open Graph title and description.
-3. Define a `serviceSchema` object with:
-   - `@type: "Service"`
-   - `name`
-   - `serviceType`
-   - `description`
-   - `areaServed` set to Vijayawada
-   - `provider` as an `AutoRepair` entity with contact and address details.
-4. Render the page shell:
-   - `Navbar`
-   - `<main>` containing the ordered section components
-   - `Enquiry` with `defaultService` set to the service name
-   - `Footer`
-   - JSON-LD script block
-5. Choose the section sequence:
-   - Use the standard sequence for most services.
-   - Replace or add sections only when the service requires it, such as Coverage, Zones, Stages, or Prep.
-6. Create or reuse section components:
-   - Place service-specific components under `components/<feature>/`.
-   - Follow the hero pattern if creating a new hero.
-7. Validate:
-   - All imported sections are rendered.
-   - Enquiry default matches metadata and JSON-LD.
-   - JSON-LD passes validation.
-   - Hero images exist under `/services/`.
+### Guidelines for Maintaining Service Pages
+1. Use existing service pages as templates for any new service pages.
+2. Maintain consistent metadata structure with title, description, keywords, and Open Graph values.
+3. Include complete JSON-LD structured data with service schema.
+4. Follow the established section composition pattern.
+5. Ensure enquiry forms have correct default service values.
+6. Test both service pages and shop system integration.
+7. Validate SEO elements across all pages.
 
 **Section sources**
 - [car-accessories page.tsx:18-91](file://frontend/app/services/car-accessories/page.tsx#L18-L91)
-- [alloy-wheels-tyres page.tsx:18-93](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L18-L93)
-- [ceramic-coating page.tsx:18-93](file://frontend/app/services/ceramic-coating/page.tsx#L18-L93)
-- [interior-upgrades page.tsx:18-92](file://frontend/app/services/interior-upgrades/page.tsx#L18-L92)
-- [paint-protection-film page.tsx:15-78](file://frontend/app/services/paint-protection-film/page.tsx#L15-L78)
-- [sound-proofing page.tsx:18-96](file://frontend/app/services/sound-proofing/page.tsx#L18-L96)
 - [4x4-modification page.tsx:18-91](file://frontend/app/services/4x4-modification/page.tsx#L18-L91)
-- [thar-mods page.tsx:18-96](file://frontend/app/services/thar-mods/page.tsx#L18-L96)
+
+### Migration Notes
+The following service pages were removed during the migration to the unified product catalog system:
+- Alloy Wheels & Tyres
+- Ceramic Coating  
+- Interior Upgrades
+- Paint Protection Film
+- Sound Proofing
+- Thar Mods
+
+These services are now accessible through the unified shop system at `/shop` with individual product detail pages. The remaining service pages (Car Accessories and 4x4 Modification) serve as reference implementations for the established patterns.
+
+**Section sources**
+- [shop page.tsx:1-147](file://frontend/app/shop/page.tsx#L1-L147)
+- [shop product page.tsx:1-201](file://frontend/app/shop/[slug]/page.tsx#L1-L201)

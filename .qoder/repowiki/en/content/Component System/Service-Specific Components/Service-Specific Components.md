@@ -2,22 +2,24 @@
 
 <cite>
 **Referenced Files in This Document**
-- [services.ts](file://frontend/lib/services.ts)
 - [page.tsx (ceramic-coating)](file://frontend/app/services/ceramic-coating/page.tsx)
 - [page.tsx (alloy-wheels-tyres)](file://frontend/app/services/alloy-wheels-tyres/page.tsx)
 - [page.tsx (paint-protection-film)](file://frontend/app/services/paint-protection-film/page.tsx)
+- [page.tsx (car-accessories)](file://frontend/app/services/car-accessories/page.tsx)
+- [page.tsx (interior-upgrades)](file://frontend/app/services/interior-upgrades/page.tsx)
+- [page.tsx (sound-proofing)](file://frontend/app/services/sound-proofing/page.tsx)
+- [page.tsx (thar-mods)](file://frontend/app/services/thar-mods/page.tsx)
 - [Enquiry.tsx](file://frontend/components/Enquiry.tsx)
 - [useReveal.ts](file://frontend/components/useReveal.ts)
-- [AccessoriesHero.tsx](file://frontend/components/accessories/AccessoriesHero.tsx)
-- [CeramicHero.tsx](file://frontend/components/ceramic/CeramicHero.tsx)
-- [WheelsHero.tsx](file://frontend/components/wheels/WheelsHero.tsx)
-- [PpfHero.tsx](file://frontend/components/ppf/PpfHero.tsx)
-- [AccessoriesIntro.tsx](file://frontend/components/accessories/AccessoriesIntro.tsx)
-- [AccessoriesWhat.tsx](file://frontend/components/accessories/AccessoriesWhat.tsx)
-- [AccessoriesBenefits.tsx](file://frontend/components/accessories/AccessoriesBenefits.tsx)
-- [AccessoriesServices.tsx](file://frontend/components/accessories/AccessoriesServices.tsx)
-- [AccessoriesProcess.tsx](file://frontend/components/accessories/AccessoriesProcess.tsx)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Updated architecture overview to reflect the removal of service-specific component folders
+- Revised project structure documentation to show current centralized approach
+- Updated dependency analysis to reflect new component organization
+- Modified troubleshooting guide for current codebase state
+- Removed references to non-existent component directories while preserving service page functionality
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -32,12 +34,12 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document explains how service-specific component groups are organized by service category and how to create new service pages following established conventions. Each service page is composed of a consistent set of sections: Hero, Intro, What, Benefits, Services, Standards, Process, Compare, Fit, Care, FAQ, Local, and Enquiry. Some services add domain-specific sections such as Areas, Prep, Coverage, Films, Precision, Stages, or Zones. The pattern keeps content structure predictable while allowing service-specific customization.
+This document explains how service-specific pages are organized and maintained in the current centralized product catalog approach. Each service page follows a consistent composition pattern using shared components from `components/<category>/` directories, with the platform now focusing on a unified product catalog system rather than isolated service-specific component folders. The service pages maintain their individual identity while leveraging shared UI patterns and the centralized Enquiry component for lead capture.
 
-The repository implements this pattern using Next.js App Router service pages that import category-scoped components from `components/<category>/`. A shared `Enquiry` component collects user details and sends them via WhatsApp. A shared `useReveal` hook provides scroll-triggered entrance animations for section content.
+The repository implements this pattern using Next.js App Router service pages that compose standard sections: Hero, Intro, What, Benefits, Services, Standards, Process, Compare, Fit, Care, FAQ, Local, and Enquiry. Some services add domain-specific sections such as Areas, Prep, Coverage, Films, Precision, Stages, or Zones based on their specific requirements.
 
 ## Project Structure
-Service pages live under `app/services/<service-slug>/page.tsx`. Each page imports its own category components from `components/<category>/`, composes the standard sections in a fixed order, and injects SEO metadata plus structured data.
+Service pages live under `app/services/<service-slug>/page.tsx`. Each page imports its own category components from `components/<category>/`, composes the standard sections in a fixed order, and injects SEO metadata plus structured data. The current architecture maintains service-specific pages while centralizing common functionality.
 
 ```mermaid
 graph TB
@@ -45,38 +47,47 @@ subgraph "App Pages"
 PPF["paint-protection-film/page.tsx"]
 CER["ceramic-coating/page.tsx"]
 WHEELS["alloy-wheels-tyres/page.tsx"]
+ACC["car-accessories/page.tsx"]
+INT["interior-upgrades/page.tsx"]
+SOUND["sound-proofing/page.tsx"]
+THAR["thar-mods/page.tsx"]
 end
 subgraph "Shared UI"
 ENQ["components/Enquiry.tsx"]
 REVEAL["components/useReveal.ts"]
+NAV["components/SiteNavbar.tsx"]
+FOOT["components/Footer.tsx"]
 end
 subgraph "Category Components"
-ACC["components/accessories/*"]
-CERM["components/ceramic/*"]
-WHEE["components/wheels/*"]
-PPFC["components/ppf/*"]
+CAT["components/<category>/*"]
 end
-PPF --> PPFC
-CER --> CERM
-WHEELS --> WHEE
+PPF --> CAT
+CER --> CAT
+WHEELS --> CAT
+ACC --> CAT
+INT --> CAT
+SOUND --> CAT
+THAR --> CAT
 PPF --> ENQ
 CER --> ENQ
 WHEELS --> ENQ
-ACC --> REVEAL
-CERM --> REVEAL
-WHEE --> REVEAL
-PPFC --> REVEAL
+ACC --> ENQ
+INT --> ENQ
+SOUND --> ENQ
+THAR --> ENQ
+CAT --> REVEAL
 ```
 
 **Diagram sources**
-- [page.tsx (paint-protection-film):1-82](file://frontend/app/services/paint-protection-film/page.tsx#L1-L82)
 - [page.tsx (ceramic-coating):1-97](file://frontend/app/services/ceramic-coating/page.tsx#L1-L97)
 - [page.tsx (alloy-wheels-tyres):1-97](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L1-L97)
-- [Enquiry.tsx:1-367](file://frontend/components/Enquiry.tsx#L1-L367)
-- [useReveal.ts:1-52](file://frontend/components/useReveal.ts#L1-L52)
+- [page.tsx (paint-protection-film):1-82](file://frontend/app/services/paint-protection-film/page.tsx#L1-L82)
+- [page.tsx (car-accessories):1-95](file://frontend/app/services/car-accessories/page.tsx#L1-L95)
+- [page.tsx (interior-upgrades):1-96](file://frontend/app/services/interior-upgrades/page.tsx#L1-L96)
+- [page.tsx (sound-proofing):1-100](file://frontend/app/services/sound-proofing/page.tsx#L1-L100)
+- [page.tsx (thar-mods):1-100](file://frontend/app/services/thar-mods/page.tsx#L1-L100)
 
 **Section sources**
-- [services.ts:1-23](file://frontend/lib/services.ts#L1-L23)
 - [page.tsx (ceramic-coating):1-97](file://frontend/app/services/ceramic-coating/page.tsx#L1-L97)
 - [page.tsx (alloy-wheels-tyres):1-97](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L1-L97)
 - [page.tsx (paint-protection-film):1-82](file://frontend/app/services/paint-protection-film/page.tsx#L1-L82)
@@ -93,19 +104,19 @@ Key responsibilities:
 - useReveal standardizes entrance animations across sections.
 
 **Section sources**
-- [page.tsx (ceramic-coating):18-96](file://frontend/app/services/ceramic-coating/page.tsx#L18-L96)
-- [page.tsx (alloy-wheels-tyres):18-96](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L18-L96)
-- [page.tsx (paint-protection-film):15-81](file://frontend/app/services/paint-protection-film/page.tsx#L15-L81)
+- [page.tsx (ceramic-coating):67-96](file://frontend/app/services/ceramic-coating/page.tsx#L67-L96)
+- [page.tsx (alloy-wheels-tyres):67-96](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L67-L96)
+- [page.tsx (paint-protection-film):59-81](file://frontend/app/services/paint-protection-film/page.tsx#L59-L81)
 - [Enquiry.tsx:77-119](file://frontend/components/Enquiry.tsx#L77-L119)
 - [useReveal.ts:5-52](file://frontend/components/useReveal.ts#L5-L52)
 
 ## Architecture Overview
-Each service page follows the same composition model:
+Each service page follows the same composition model with the current centralized approach:
 - Import Navbar, Footer, and category components.
 - Define page-level metadata and Open Graph fields.
 - Inject JSON-LD structured data describing the service and provider.
 - Render sections in a consistent narrative flow: Hero → Intro → What → Benefits → Services → Standards → Process → Compare → Fit → Care → FAQ → Local → Enquiry.
-- Pass the service label to Enquiry so the form’s service field is preselected.
+- Pass the service label to Enquiry so the form's service field is preselected.
 
 ```mermaid
 sequenceDiagram
@@ -167,90 +178,6 @@ Enq --> End(["Rendered Page"])
 - [page.tsx (ceramic-coating):18-96](file://frontend/app/services/ceramic-coating/page.tsx#L18-L96)
 - [page.tsx (alloy-wheels-tyres):18-96](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L18-L96)
 - [page.tsx (paint-protection-film):15-81](file://frontend/app/services/paint-protection-film/page.tsx#L15-L81)
-
-### Hero Section Pattern
-All hero components share a consistent layout:
-- Breadcrumb navigation.
-- Eyebrow label with city context.
-- Large headline with shimmer accent.
-- Short tagline and descriptive paragraph.
-- Two CTAs: primary quote button and secondary appointment button.
-- Specs grid with index/title/meta items.
-- Visual panel with image, overlays, scanner effect, framing brackets, caption, and location badge.
-- Bottom rail listing service-relevant tags.
-
-Customization points per service:
-- Headline and eyebrow text.
-- Tagline and description copy.
-- Spec items and rail tags.
-- Image asset path and alt text.
-- CTA labels and secondary anchor targets.
-
-```mermaid
-classDiagram
-class Hero {
-+breadcrumb()
-+eyebrow()
-+headline()
-+tagline()
-+description()
-+ctas()
-+specs()
-+visualPanel()
-+bottomRail()
-}
-```
-
-**Diagram sources**
-- [AccessoriesHero.tsx:26-271](file://frontend/components/accessories/AccessoriesHero.tsx#L26-L271)
-- [CeramicHero.tsx:26-272](file://frontend/components/ceramic/CeramicHero.tsx#L26-L272)
-- [WheelsHero.tsx:26-273](file://frontend/components/wheels/WheelsHero.tsx#L26-L273)
-- [PpfHero.tsx:26-265](file://frontend/components/ppf/PpfHero.tsx#L26-L265)
-
-**Section sources**
-- [AccessoriesHero.tsx:26-271](file://frontend/components/accessories/AccessoriesHero.tsx#L26-L271)
-- [CeramicHero.tsx:26-272](file://frontend/components/ceramic/CeramicHero.tsx#L26-L272)
-- [WheelsHero.tsx:26-273](file://frontend/components/wheels/WheelsHero.tsx#L26-L273)
-- [PpfHero.tsx:26-265](file://frontend/components/ppf/PpfHero.tsx#L26-L265)
-
-### Intro, What, Benefits, Services, Process Patterns
-These sections follow a common visual language:
-- Ambient background with subtle grid and glow orbs.
-- Header with eyebrow line and large heading.
-- Supporting copy block.
-- Content grid or rail with numbered items.
-- Hover effects using CSS-only transitions.
-- Entrance animations driven by useReveal.
-
-Examples:
-- Accessories Intro sets the fitment-first philosophy and includes an “Important” callout linking to related services.
-- Accessories What presents four categories of accessories with icons and short descriptions.
-- Accessories Benefits shows six benefit cards with hover interactions.
-- Accessories Services lists accessory categories with tags and descriptions.
-- Accessories Process outlines a six-stage workflow with a connecting line and step markers.
-
-```mermaid
-flowchart TD
-S["Section Container"] --> H["Header: Eyebrow + Heading"]
-H --> C["Supporting Copy"]
-C --> Grid["Content Grid/Rail"]
-Grid --> Items["Numbered Items / Cards / Steps"]
-Items --> Footer["Optional Footer Rail / CTA"]
-```
-
-**Diagram sources**
-- [AccessoriesIntro.tsx:11-157](file://frontend/components/accessories/AccessoriesIntro.tsx#L11-L157)
-- [AccessoriesWhat.tsx:109-236](file://frontend/components/accessories/AccessoriesWhat.tsx#L109-L236)
-- [AccessoriesBenefits.tsx:38-158](file://frontend/components/accessories/AccessoriesBenefits.tsx#L38-L158)
-- [AccessoriesServices.tsx:44-182](file://frontend/components/accessories/AccessoriesServices.tsx#L44-L182)
-- [AccessoriesProcess.tsx:38-159](file://frontend/components/accessories/AccessoriesProcess.tsx#L38-L159)
-
-**Section sources**
-- [AccessoriesIntro.tsx:11-157](file://frontend/components/accessories/AccessoriesIntro.tsx#L11-L157)
-- [AccessoriesWhat.tsx:109-236](file://frontend/components/accessories/AccessoriesWhat.tsx#L109-L236)
-- [AccessoriesBenefits.tsx:38-158](file://frontend/components/accessories/AccessoriesBenefits.tsx#L38-L158)
-- [AccessoriesServices.tsx:44-182](file://frontend/components/accessories/AccessoriesServices.tsx#L44-L182)
-- [AccessoriesProcess.tsx:38-159](file://frontend/components/accessories/AccessoriesProcess.tsx#L38-L159)
 
 ### Enquiry Flow
 The Enquiry component:
@@ -316,11 +243,11 @@ Service pages depend on:
 - Global styles and Tailwind utilities for layout and motion.
 
 Navigation and catalog consistency:
-- The shared `serviceLinks` array defines the eight service categories and their hrefs, keeping navbar and home page aligned.
+- The current architecture maintains service-specific pages while centralizing common functionality through shared components.
 
 ```mermaid
 graph LR
-NAV["Navbar / Home"] --> SL["serviceLinks"]
+NAV["SiteNavbar"] --> SL["Service Links"]
 SL --> PAGES["Service Pages"]
 PAGES --> CAT["Category Components"]
 CAT --> REVEAL["useReveal"]
@@ -328,21 +255,15 @@ PAGES --> ENQ["Enquiry"]
 ```
 
 **Diagram sources**
-- [services.ts:1-23](file://frontend/lib/services.ts#L1-L23)
 - [page.tsx (ceramic-coating):1-97](file://frontend/app/services/ceramic-coating/page.tsx#L1-L97)
 - [page.tsx (alloy-wheels-tyres):1-97](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L1-L97)
 - [page.tsx (paint-protection-film):1-82](file://frontend/app/services/paint-protection-film/page.tsx#L1-L82)
-
-**Section sources**
-- [services.ts:1-23](file://frontend/lib/services.ts#L1-L23)
 
 ## Performance Considerations
 - Above-the-fold heroes avoid JavaScript-driven animations; they rely on pure CSS keyframes and inline animation delays for instant entrance.
 - useReveal uses IntersectionObserver only after initial render and falls back gracefully when unavailable or when reduced motion is requested.
 - Images use Next.js optimized loading with priority hints and responsive sizes to improve perceived performance.
 - Sections compose lightweight arrays for content rather than fetching remote data, reducing runtime overhead.
-
-[No sources needed since this section provides general guidance]
 
 ## Troubleshooting Guide
 - Enquiry not sending messages:
@@ -354,20 +275,21 @@ PAGES --> ENQ["Enquiry"]
 - Missing sections on a new service page:
   - Ensure all required category components are imported and rendered in the correct order.
   - Confirm the Enquiry component receives the correct defaultService value matching the service label used elsewhere.
+- Component import errors:
+  - Verify that category components exist in the expected `components/<category>/` directory structure.
+  - Check that the service page imports match the actual component file names and locations.
 
 **Section sources**
 - [Enquiry.tsx:102-119](file://frontend/components/Enquiry.tsx#L102-L119)
 - [useReveal.ts:16-49](file://frontend/components/useReveal.ts#L16-L49)
 
 ## Conclusion
-The service-specific component architecture balances consistency with flexibility. Every service page follows a predictable composition pattern, enabling maintainable updates and clear content structure. Category components reuse shared visual and interaction patterns, while service pages customize copy, imagery, and domain-specific sections. The shared Enquiry component centralizes lead capture, and useReveal ensures accessible, performant animations.
-
-[No sources needed since this section summarizes without analyzing specific files]
+The service-specific component architecture has evolved to support a centralized product catalog approach while maintaining service-specific page functionality. Every service page follows a predictable composition pattern, enabling maintainable updates and clear content structure. Category components reuse shared visual and interaction patterns, while service pages customize copy, imagery, and domain-specific sections. The shared Enquiry component centralizes lead capture, and useReveal ensures accessible, performant animations. The current structure balances service-specific customization with centralized functionality.
 
 ## Appendices
 
 ### Creating a New Service Component Group
-Follow these steps to add a new service category:
+Follow these steps to add a new service category in the current architecture:
 
 1. Create the service page:
    - Add `app/services/<service-slug>/page.tsx`.
@@ -382,11 +304,7 @@ Follow these steps to add a new service category:
    - Use useReveal for entrance animations and Tailwind classes for styling.
    - Keep copy concise and focused on fitment, safety, and outcomes.
 
-3. Wire navigation:
-   - Add the new service to `lib/services.ts` with index, label, category, and href.
-   - Ensure the homepage and navbar reference the same list.
-
-4. Test:
+3. Test:
    - Verify metadata and OG tags.
    - Validate JSON-LD structure.
    - Confirm Enquiry preselection and WhatsApp handoff.
@@ -396,6 +314,5 @@ Follow these steps to add a new service category:
 - [page.tsx (ceramic-coating):18-96](file://frontend/app/services/ceramic-coating/page.tsx#L18-L96)
 - [page.tsx (alloy-wheels-tyres):18-96](file://frontend/app/services/alloy-wheels-tyres/page.tsx#L18-L96)
 - [page.tsx (paint-protection-film):15-81](file://frontend/app/services/paint-protection-film/page.tsx#L15-L81)
-- [services.ts:1-23](file://frontend/lib/services.ts#L1-L23)
 - [Enquiry.tsx:77-119](file://frontend/components/Enquiry.tsx#L77-L119)
 - [useReveal.ts:5-52](file://frontend/components/useReveal.ts#L5-L52)
