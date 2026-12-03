@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: backend
-title: Hunterz Car Accessories REST API (Express 5 + Prisma)
+title: Hunterz Backend API (Express 5 + Prisma + Supabase)
 scope:
     - backend/
 source_files: []

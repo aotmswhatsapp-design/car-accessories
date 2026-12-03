@@ -4,14 +4,14 @@
    ========================================================================== */
 
 .footer {
-  --ft-red-spotlight: #fa6166;
-  --ft-red-mid: #e1383f;
-  --ft-red-rich: #b80c10;
+  --ft-red-spotlight: #ff8f45;
+  --ft-red-mid: #ff6a12;
+  --ft-red-rich: #e2540a;
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: #25272d;
+  background-color: #1e1f21;
   color: #ffffff;
   font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
 }
@@ -34,15 +34,15 @@
   background:
     radial-gradient(
       ellipse 70% 48% at 50% 100%,
-      rgba(96, 100, 114, 0.24) 0%,
+      rgba(86, 87, 92, 0.22) 0%,
       transparent 74%
     ),
     linear-gradient(
       180deg,
-      #272930 0%,
-      #2c2f37 36%,
-      #23252b 76%,
-      #1e2026 100%
+      #1f2023 0%,
+      #242528 36%,
+      #1d1e20 76%,
+      #161719 100%
     );
 }
 
@@ -68,8 +68,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(225, 56, 63, 0.16) 0%,
-    rgba(184, 12, 16, 0.06) 52%,
+    rgba(255, 106, 18, 0.16) 0%,
+    rgba(226, 84, 10, 0.06) 52%,
     transparent 76%
   );
   filter: blur(110px);
@@ -84,7 +84,7 @@
     90deg,
     transparent 0%,
     rgba(255, 255, 255, 0.18) 22%,
-    rgba(250, 97, 102, 0.65) 50%,
+    rgba(255, 143, 69, 0.65) 50%,
     rgba(255, 255, 255, 0.18) 78%,
     transparent 100%
   );
@@ -167,7 +167,7 @@
   overflow: hidden;
   border-radius: 999px;
   padding: 0.85rem 1.55rem;
-  background: linear-gradient(95deg, #b80c10 0%, #e1383f 56%, #fa6166 100%);
+  background: linear-gradient(95deg, #e2540a 0%, #ff6a12 52%, #ff954d 100%);
   color: #ffffff;
   font-size: 11.5px;
   font-weight: 700;
@@ -175,8 +175,8 @@
   text-transform: uppercase;
   text-decoration: none;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 12px 28px -8px rgba(184, 12, 16, 0.82);
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 12px 28px -8px rgba(255, 106, 18, 0.82);
   transition: transform 0.28s ease, filter 0.28s ease, box-shadow 0.28s ease;
 }
 
@@ -186,8 +186,8 @@
   transform: translateY(-2px);
   filter: brightness(1.07);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    0 16px 34px -8px rgba(225, 56, 63, 0.9);
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 16px 34px -8px rgba(255, 106, 18, 0.9);
 }
 
 .ctaSheen {
@@ -232,8 +232,8 @@
 .phoneCta:hover,
 .phoneCta:focus-visible {
   outline: none;
-  border-color: rgba(250, 97, 102, 0.65);
-  background: rgba(184, 12, 16, 0.2);
+  border-color: rgba(255, 143, 69, 0.68);
+  background: rgba(255, 106, 18, 0.2);
   color: #ffffff;
   transform: translateY(-1px);
 }
@@ -274,7 +274,7 @@
   bottom: 4px;
   height: 28px;
   border-radius: 999px;
-  background: rgba(225, 56, 63, 0.28);
+  background: rgba(255, 106, 18, 0.26);
   filter: blur(18px);
   opacity: 0.78;
   transition: opacity 0.4s ease;
@@ -318,9 +318,9 @@
 .socialBtn:hover,
 .socialBtn:focus-visible {
   outline: none;
-  border-color: rgba(250, 97, 102, 0.62);
-  background: rgba(184, 12, 16, 0.22);
-  color: #ff9498;
+  border-color: rgba(255, 143, 69, 0.65);
+  background: rgba(255, 106, 18, 0.22);
+  color: #ffb27a;
   transform: translateY(-2px);
 }
 
@@ -350,8 +350,8 @@
 .whatsappPill:hover,
 .whatsappPill:focus-visible {
   outline: none;
-  border-color: rgba(250, 97, 102, 0.62);
-  background: rgba(184, 12, 16, 0.22);
+  border-color: rgba(255, 143, 69, 0.65);
+  background: rgba(255, 106, 18, 0.22);
   color: #ffffff;
   transform: translateY(-2px);
 }
@@ -361,7 +361,7 @@
   height: 6px;
   border-radius: 999px;
   background: var(--ft-red-spotlight);
-  box-shadow: 0 0 10px rgba(250, 97, 102, 0.9);
+  box-shadow: 0 0 10px rgba(255, 143, 69, 0.9);
 }
 
 .columnHeading {
@@ -463,7 +463,7 @@
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #ff8488;
+  color: #ffb27a;
   text-decoration: none;
   transition: color 0.26s ease, gap 0.26s ease;
 }
@@ -528,6 +528,6 @@
 }
 
 .backTopLink:hover {
-  color: #ff8488;
+  color: #ffb27a;
   transform: translateY(-2px);
 }

@@ -4,20 +4,20 @@
    ========================================================================== */
 
 .section {
-  /* Hero Crimson Palette (synced with Herosection.module.css) */
-  --tb-red-spotlight: #fa6166;
-  --tb-red-mid: #e1383f;
-  --tb-red-rich: #b80c10;
-  --tb-red-deep: #70070b;
+  /* Hero Flame Orange Palette (synced with Herosection glowing dial) */
+  --tb-red-spotlight: #ff8f45;
+  --tb-red-mid: #ff6a12;
+  --tb-red-rich: #e2540a;
+  --tb-red-deep: #8f3004;
 
-  /* Automotive Titanium / Gunmetal Showroom Grey Palette */
-  --tb-grey-top: #34363b;
+  /* Warm Neutral Charcoal / Gunmetal Showroom Grey Palette */
+  --tb-grey-top: #1e1f21;
   --tb-card-divider: rgba(255, 255, 255, 0.09);
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  /* Solid top edge matches Herosection's bottom curve (#34363b) seamlessly */
+  /* Solid top edge matches Herosection's bottom curve (#1e1f21) seamlessly */
   background-color: var(--tb-grey-top);
   color: #ffffff;
   font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
@@ -36,7 +36,7 @@
   overflow: hidden;
 }
 
-/* Layered metallic grey studio wash — top 0% edge stays exact #34363b
+/* Layered warm charcoal grey studio wash — top 0% edge stays exact #1e1f21
    so Herosection's bottom curve fuses with zero visible seam. */
 .greyStudioWash {
   position: absolute;
@@ -44,17 +44,17 @@
   background:
     radial-gradient(
       ellipse 72% 44% at 50% 48%,
-      rgba(104, 108, 120, 0.42) 0%,
-      rgba(72, 76, 86, 0.2) 48%,
+      rgba(92, 92, 96, 0.34) 0%,
+      rgba(58, 59, 62, 0.18) 48%,
       transparent 100%
     ),
     linear-gradient(
       180deg,
-      #34363b 0%,
-      #34363b 5%,
-      #383b42 38%,
-      #313339 76%,
-      #292b30 100%
+      #1e1f21 0%,
+      #1e1f21 4%,
+      #27282b 34%,
+      #252629 74%,
+      #202124 100%
     );
 }
 
@@ -95,11 +95,11 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(225, 56, 63, 0.2) 0%,
-    rgba(184, 12, 16, 0.1) 42%,
+    rgba(255, 106, 18, 0.18) 0%,
+    rgba(226, 84, 10, 0.08) 42%,
     transparent 72%
   );
-  filter: blur(70px);
+  filter: blur(74px);
 }
 
 .crimsonBloomRight {
@@ -111,11 +111,11 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(250, 97, 102, 0.14) 0%,
-    rgba(184, 12, 16, 0.08) 45%,
+    rgba(255, 143, 69, 0.14) 0%,
+    rgba(226, 84, 10, 0.07) 45%,
     transparent 74%
   );
-  filter: blur(85px);
+  filter: blur(88px);
 }
 
 .bottomRim {
@@ -127,7 +127,7 @@
     90deg,
     transparent 0%,
     rgba(255, 255, 255, 0.14) 24%,
-    rgba(250, 97, 102, 0.45) 50%,
+    rgba(255, 143, 69, 0.45) 50%,
     rgba(255, 255, 255, 0.14) 76%,
     transparent 100%
   );
@@ -233,7 +233,7 @@
   color: transparent;
   -webkit-text-fill-color: transparent;
   filter:
-    drop-shadow(0 6px 18px rgba(184, 12, 16, 0.36))
+    drop-shadow(0 6px 18px rgba(255, 106, 18, 0.36))
     drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
 }
 
@@ -268,7 +268,7 @@
     var(--tb-red-mid) 52%,
     rgba(255, 255, 255, 0.14) 100%
   );
-  box-shadow: 0 0 12px rgba(225, 56, 63, 0.45);
+  box-shadow: 0 0 12px rgba(255, 106, 18, 0.45);
 }
 
 .description {
@@ -304,7 +304,7 @@
   height: 5px;
   border-radius: 999px;
   background: var(--tb-red-spotlight);
-  box-shadow: 0 0 8px rgba(250, 97, 102, 0.8);
+  box-shadow: 0 0 8px rgba(255, 143, 69, 0.85);
 }
 
 .metaDivider {
@@ -350,17 +350,17 @@
 
 .accCard.isActive {
   flex: 2.8;
-  border-color: rgba(250, 97, 102, 0.52);
+  border-color: rgba(255, 143, 69, 0.56);
   box-shadow:
     0 24px 50px -16px rgba(0, 0, 0, 0.68),
-    0 0 28px -10px rgba(225, 56, 63, 0.4);
+    0 0 28px -10px rgba(255, 106, 18, 0.42);
 }
 
 .accCard:focus-visible {
-  border-color: rgba(250, 97, 102, 0.85);
+  border-color: rgba(255, 143, 69, 0.85);
 }
 
-/* Hero Crimson laser rim beam along top edge of active accordion card */
+/* Flame Orange laser rim beam along top edge of active accordion card */
 .accRimBeam {
   position: absolute;
   inset-inline: 0;
@@ -371,12 +371,12 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(225, 56, 63, 0.85) 22%,
-    rgba(255, 224, 224, 0.96) 50%,
-    rgba(225, 56, 63, 0.85) 78%,
+    rgba(255, 106, 18, 0.88) 22%,
+    rgba(255, 224, 196, 0.96) 50%,
+    rgba(255, 106, 18, 0.88) 78%,
     transparent 100%
   );
-  box-shadow: 0 0 14px rgba(250, 97, 102, 0.82);
+  box-shadow: 0 0 14px rgba(255, 106, 18, 0.85);
   transform: scaleX(0);
   opacity: 0;
   transition:
@@ -705,17 +705,17 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border: 1.5px solid rgba(250, 97, 102, 0.52);
+  border: 1.5px solid rgba(255, 143, 69, 0.52);
   background: radial-gradient(
     circle at 35% 30%,
-    rgba(250, 97, 102, 0.22) 0%,
-    rgba(184, 12, 16, 0.1) 60%,
-    rgba(24, 12, 14, 0.4) 100%
+    rgba(255, 143, 69, 0.22) 0%,
+    rgba(255, 106, 18, 0.1) 60%,
+    rgba(24, 16, 10, 0.4) 100%
   );
   color: var(--tb-red-spotlight);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 0 18px rgba(184, 12, 16, 0.24);
+    0 0 18px rgba(255, 106, 18, 0.24);
   transition:
     border-color 0.3s ease,
     box-shadow 0.3s ease,
@@ -723,10 +723,10 @@
 }
 
 .assuranceItem:hover .badgeRing {
-  border-color: rgba(255, 160, 164, 0.85);
+  border-color: rgba(255, 178, 122, 0.85);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 0 22px rgba(225, 56, 63, 0.48);
+    0 0 22px rgba(255, 106, 18, 0.48);
   transform: scale(1.06);
 }
 
@@ -734,7 +734,7 @@
   position: absolute;
   inset: -4px;
   border-radius: 999px;
-  border: 1px dashed rgba(250, 97, 102, 0.3);
+  border: 1px dashed rgba(255, 143, 69, 0.34);
   opacity: 0.55;
   transition: opacity 0.3s ease;
 }

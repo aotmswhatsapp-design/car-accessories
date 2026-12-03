@@ -1,6 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import {
+  ADMIN_BADGE,
+  ADMIN_BTN_GLASS,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_GLASS_CARD,
+  ADMIN_GLASS_CARD_HOVER,
+  ADMIN_LINK_DECOR,
+  ADMIN_PILL_ACTIVE,
+  ADMIN_PILL_IDLE,
+  ADMIN_SECTION_HEADING,
+  ADMIN_SKELETON,
+  ADMIN_TITLE_LINK,
+} from "@/components/admin/admin-ui";
 import { Notice, PageHeader } from "@/components/admin/panel";
 import { getAdminSummary, getEnquiries, getOrders } from "@/lib/admin-api";
 import { formatPaise, formatStoreTime } from "@/lib/format";
@@ -8,24 +21,24 @@ import { SUMMARY_RANGES, type EnquiryStatus, type OrderStatus, type SummaryRange
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Overview | Hunterz Admin",
+  title: "Admin | Hunterz Admin",
   robots: { index: false, follow: false },
 };
 
 const ENQUIRY_TONE: Record<EnquiryStatus, string> = {
-  NEW: "border-flame-500/40 bg-flame-500/10 text-flame-200",
-  CONTACTED: "border-sky-400/35 bg-sky-400/10 text-sky-200",
-  QUOTED: "border-amber-400/35 bg-amber-400/10 text-amber-200",
-  WON: "border-emerald-400/35 bg-emerald-400/10 text-emerald-200",
-  LOST: "border-white/15 bg-white/[0.04] text-white/40",
+  NEW: "border-flame-400/55 bg-flame-500/20 text-flame-200",
+  CONTACTED: "border-sky-400/45 bg-sky-400/15 text-sky-100",
+  QUOTED: "border-amber-400/45 bg-amber-400/15 text-amber-100",
+  WON: "border-emerald-400/45 bg-emerald-400/15 text-emerald-100",
+  LOST: "border-white/20 bg-white/[0.08] text-white/60",
 };
 
 const ORDER_TONE: Record<OrderStatus, string> = {
-  NEW: "border-flame-500/40 bg-flame-500/10 text-flame-200",
-  CONFIRMED: "border-sky-400/35 bg-sky-400/10 text-sky-200",
-  READY: "border-amber-400/35 bg-amber-400/10 text-amber-200",
-  COMPLETED: "border-emerald-400/35 bg-emerald-400/10 text-emerald-200",
-  CANCELLED: "border-red-400/30 bg-red-400/10 text-red-200",
+  NEW: "border-flame-400/55 bg-flame-500/20 text-flame-200",
+  CONFIRMED: "border-sky-400/45 bg-sky-400/15 text-sky-100",
+  READY: "border-amber-400/45 bg-amber-400/15 text-amber-100",
+  COMPLETED: "border-emerald-400/45 bg-emerald-400/15 text-emerald-100",
+  CANCELLED: "border-red-400/45 bg-red-500/15 text-red-200",
 };
 
 const RANGE_LABELS: Record<SummaryRange, string> = {
@@ -35,7 +48,6 @@ const RANGE_LABELS: Record<SummaryRange, string> = {
   all: "All time",
 };
 
-/** `en-CA` renders ISO-style `YYYY-MM-DD`, which is what the booking filter wants. */
 const IST_DAY = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Kolkata",
   year: "numeric",
@@ -60,28 +72,19 @@ export default function AdminOverviewPage({
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        eyebrow="Control panel"
-        title="Overview"
-        description="What came in, what sold and what is running out. Website enquiries and storefront bookings land here the moment they are sent."
+        eyebrow="Control Panel"
+        title="Admin Dashboard"
+        description="Live showroom telemetry from the database — bookings, revenue, incoming website enquiries, and real-time inventory alerts."
         action={
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/admin/orders/new"
-              className="rounded-full bg-flame-500 px-4 py-2 font-display text-[9.5px] font-semibold uppercase tracking-[0.16em] text-ink-950 transition-colors hover:bg-flame-400"
-            >
-              New booking
+          <div className="flex flex-wrap gap-2.5">
+            <Link href="/admin/orders/new" className={ADMIN_BTN_PRIMARY}>
+              + New Booking
             </Link>
-            <Link
-              href="/admin/products"
-              className="rounded-full border border-white/12 px-4 py-2 font-display text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/60 transition-colors hover:border-flame-500/45 hover:text-flame-200"
-            >
-              Add a product
+            <Link href="/admin/products" className={ADMIN_BTN_GLASS}>
+              Add Product
             </Link>
-            <Link
-              href="/admin/enquiries"
-              className="rounded-full border border-white/12 px-4 py-2 font-display text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/60 transition-colors hover:border-flame-500/45 hover:text-flame-200"
-            >
-              Open inbox
+            <Link href="/admin/enquiries" className={ADMIN_BTN_GLASS}>
+              Open Inbox
             </Link>
           </div>
         }
@@ -101,20 +104,18 @@ async function Live({
 }) {
   const range = rangeOf((await searchParams).range);
 
-  // One summary for the tiles and alerts; two small slices of the booking queue
-  // for the panels. The sidebar reads the same cached summary.
   const [summary, pending, latestOrders, enquiries] = await Promise.all([
     getAdminSummary(range),
-    getOrders({ status: "NEW", perPage: 4, sort: "oldest" }),
-    getOrders({ perPage: 4 }),
+    getOrders({ status: "NEW", perPage: 5, sort: "oldest" }),
+    getOrders({ perPage: 5 }),
     getEnquiries(),
   ]);
 
   if (!summary) {
     return (
       <Notice>
-        The API did not answer. Check that the backend is running on port 4000, then reload this
-        page.
+        The API did not answer. Check that the backend is running on port 4000, then click Refresh
+        DB or reload this page.
       </Notice>
     );
   }
@@ -133,56 +134,56 @@ async function Live({
     tone: "plain" | "flame" | "amber" | "danger";
   }[] = [
     {
-      label: `${period.label} bookings`,
+      label: `${period.label} Bookings`,
       value: period.orders.total,
       note: `${period.orders.new} new · ${period.orders.cancelled} cancelled`,
       href: periodOrdersHref,
       tone: "plain",
     },
     {
-      label: `${period.label} revenue`,
+      label: `${period.label} Revenue`,
       value: formatPaise(period.orders.value),
-      note: "Cancelled bookings excluded",
+      note: `All-time booked: ${formatPaise(summary.orders.value)}`,
       href: periodOrdersHref,
-      tone: "plain",
+      tone: "flame",
     },
     {
-      label: `${period.label} enquiries`,
+      label: `${period.label} Enquiries`,
       value: period.enquiries.total,
-      note: `${period.enquiries.new} not contacted yet`,
+      note: `${period.enquiries.new} waiting for first contact`,
       href: "/admin/enquiries",
       tone: period.enquiries.new > 0 ? "flame" : "plain",
     },
     {
-      label: "Pending bookings",
+      label: "Pending Bookings",
       value: summary.orders.open,
-      note: `${summary.orders.new} waiting on the first call`,
+      note: `${summary.orders.new} waiting on first call`,
       href: "/admin/orders",
       tone: summary.orders.open > 0 ? "flame" : "plain",
     },
     {
-      label: "Low stock",
-      value: inventory.low,
-      note: `At or below ${inventory.threshold} units`,
-      href: "/admin/products?stock=low",
-      tone: inventory.low > 0 ? "amber" : "plain",
+      label: "Catalogue Products",
+      value: summary.products.total,
+      note: `${summary.products.published} live · ${summary.products.draft} draft`,
+      href: "/admin/products",
+      tone: "plain",
     },
     {
-      label: "Out of stock",
-      value: inventory.out,
-      note: "Counted products at zero",
-      href: "/admin/products?stock=out",
-      tone: inventory.out > 0 ? "danger" : "plain",
+      label: "Stock Alerts",
+      value: `${inventory.low} / ${inventory.out}`,
+      note: `${inventory.low} low (≤${inventory.threshold}) · ${inventory.out} out of stock`,
+      href: inventory.out > 0 ? "/admin/products?stock=out" : "/admin/products?stock=low",
+      tone: inventory.out > 0 ? "danger" : inventory.low > 0 ? "amber" : "plain",
     },
   ];
 
-  const recentEnquiries = (enquiries ?? []).slice(0, 4);
+  const recentEnquiries = (enquiries ?? []).slice(0, 5);
   const pendingOrders = pending?.orders ?? [];
   const recentOrders = latestOrders?.orders ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
-      <nav aria-label="Statistics period" className="flex flex-wrap gap-1.5">
+    <div className="flex flex-col gap-6">
+      <nav aria-label="Statistics period" className="flex flex-wrap items-center gap-2">
         {RANGES.map((option) => {
           const active = option.key === range;
           const href = option.key === "all" ? "/admin" : `/admin?range=${option.key}`;
@@ -192,97 +193,95 @@ async function Live({
               key={option.key}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={cn(
-                "rounded-full border px-3 py-1.5 font-display text-[9.5px] font-medium uppercase tracking-[0.14em] transition-colors duration-200",
-                active
-                  ? "border-flame-500/45 bg-flame-500/15 text-flame-200"
-                  : "border-white/10 text-white/45 hover:border-white/25 hover:text-white/75",
-              )}
+              className={active ? ADMIN_PILL_ACTIVE : ADMIN_PILL_IDLE}
             >
               {option.label}
             </Link>
           );
         })}
-        <span className="ml-auto self-center text-[9.5px] uppercase tracking-[0.14em] text-white/25">
-          Totals are all-time · tiles follow the period
+        <span className="ml-auto text-[12.5px] font-medium uppercase tracking-[0.12em] text-white/55">
+          Live database totals · tiles follow selected period
         </span>
       </nav>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {/* ── KPI Glass Tiles ─────────────────────────────────────────── */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {tiles.map((tile) => (
           <Link
             key={tile.label}
             href={tile.href}
             className={cn(
-              "group rounded-xl border bg-ink-900/50 p-4 transition-colors duration-200",
-              tile.tone === "flame" && "border-flame-500/35 hover:border-flame-500/60",
-              tile.tone === "amber" && "border-amber-400/30 hover:border-amber-400/55",
-              tile.tone === "danger" && "border-red-400/30 hover:border-red-400/55",
-              tile.tone === "plain" && "border-border hover:border-flame-500/25",
+              ADMIN_GLASS_CARD_HOVER,
+              "group flex flex-col justify-between p-5 sm:p-6",
+              tile.tone === "flame" && "border-flame-400/45",
+              tile.tone === "amber" && "border-amber-400/40",
+              tile.tone === "danger" && "border-red-400/40",
             )}
           >
-            <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/35">
-              {tile.label}
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[12.5px] font-bold uppercase tracking-[0.16em] text-white/75 underline decoration-flame-400/50 decoration-[1.5px] underline-offset-[5px]">
+                {tile.label}
+              </p>
+              <span
+                aria-hidden
+                className="text-[16px] text-white/35 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-flame-300"
+              >
+                ↗
+              </span>
+            </div>
+
             <p
               className={cn(
-                "mt-3 font-display leading-none",
-                typeof tile.value === "string" ? "text-[22px]" : "text-3xl",
-                tile.tone === "flame" && "text-flame-300",
+                "mt-4 font-display font-bold leading-none tabular-nums",
+                typeof tile.value === "string" ? "text-[32px] sm:text-[36px]" : "text-[38px] sm:text-[42px]",
+                tile.tone === "flame" &&
+                  "bg-gradient-to-b from-white via-flame-200 to-flame-400 bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(255,106,18,0.45)]",
                 tile.tone === "amber" && "text-amber-200",
                 tile.tone === "danger" && "text-red-200",
-                tile.tone === "plain" && "text-white/85",
+                tile.tone === "plain" && "text-white",
               )}
             >
               {tile.value}
             </p>
-            <p className="mt-2 text-[10px] leading-relaxed text-white/25">{tile.note}</p>
+
+            <p className="mt-3 text-[13.5px] leading-relaxed text-white/65">{tile.note}</p>
           </Link>
         ))}
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
-        <section className="flex flex-col rounded-xl border border-border bg-ink-900/40 p-5">
+      {/* ── Live Queue & Activity Glass Panels ──────────────────────── */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className={cn(ADMIN_GLASS_CARD, "flex flex-col p-6")}>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/45">
-              Waiting on a call
-            </h2>
-            <Link
-              href="/admin/orders"
-              className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-flame-300/80 transition-colors hover:text-flame-200"
-            >
-              All bookings ↗
+            <h2 className={ADMIN_SECTION_HEADING}>Waiting on a Call</h2>
+            <Link href="/admin/orders" className={cn(ADMIN_LINK_DECOR, "text-[13px] uppercase tracking-[0.12em]")}>
+              All Orders ↗
             </Link>
           </div>
 
           {pendingOrders.length === 0 ? (
-            <p className="mt-4 text-[12px] leading-relaxed text-white/35">
-              Nothing new. Every booking in the queue has been opened by staff.
+            <p className="mt-5 text-[14.5px] leading-relaxed text-white/60">
+              Nothing new right now. Every booking in the database has been opened by staff.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-white/[0.06]">
+            <ul className="mt-4 divide-y divide-white/[0.1]">
               {pendingOrders.map((order) => (
-                <li key={order.id} className="flex items-start justify-between gap-3 py-2.5">
+                <li key={order.id} className="flex items-start justify-between gap-3 py-3.5">
                   <div className="min-w-0">
                     <Link
                       href={`/admin/orders/${order.id}`}
-                      className="truncate text-[12.5px] text-white/80 transition-colors hover:text-flame-200"
+                      className={cn(ADMIN_TITLE_LINK, "block truncate text-[15.5px]")}
                     >
-                      <span className="mr-1.5 font-display text-[10px] tracking-[0.1em] text-flame-300/85">
+                      <span className="mr-2 font-display text-[13px] tracking-[0.1em] text-flame-300">
                         {order.code}
                       </span>
                       {order.name}
                     </Link>
-                    <p className="truncate text-[10.5px] text-white/35">
+                    <p className="mt-1 truncate text-[13.5px] text-white/60">
                       {order.phone} · {formatPaise(order.total)} · {formatStoreTime(order.createdAt)}
                     </p>
                   </div>
-                  <span
-                    className={cn(
-                      "shrink-0 rounded-full border px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.12em]",
-                      ORDER_TONE[order.status],
-                    )}
-                  >
+                  <span className={cn(ADMIN_BADGE, "shrink-0", ORDER_TONE[order.status])}>
                     {order.status}
                   </span>
                 </li>
@@ -291,40 +290,39 @@ async function Live({
           )}
         </section>
 
-        <section className="flex flex-col rounded-xl border border-border bg-ink-900/40 p-5">
+        <section className={cn(ADMIN_GLASS_CARD, "flex flex-col p-6")}>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/45">
-              Stock alerts
-            </h2>
+            <h2 className={ADMIN_SECTION_HEADING}>Stock Alerts</h2>
             <Link
               href="/admin/products?stock=low"
-              className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-flame-300/80 transition-colors hover:text-flame-200"
+              className={cn(ADMIN_LINK_DECOR, "text-[13px] uppercase tracking-[0.12em]")}
             >
               Catalogue ↗
             </Link>
           </div>
 
           {inventory.items.length === 0 ? (
-            <p className="mt-4 text-[12px] leading-relaxed text-white/35">
-              Every counted product is above {inventory.threshold} units.{" "}
-              {inventory.threshold === 1 ? "" : "Nothing to restock right now."}
+            <p className="mt-5 text-[14.5px] leading-relaxed text-white/60">
+              Every counted product is above {inventory.threshold} units. Nothing to restock right
+              now.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-white/[0.06]">
+            <ul className="mt-4 divide-y divide-white/[0.1]">
               {inventory.items.map((item) => (
-                <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
+                <li key={item.id} className="flex items-center justify-between gap-3 py-3.5">
                   <div className="min-w-0">
-                    <p className="truncate text-[12.5px] text-white/80">{item.name}</p>
-                    <p className="truncate text-[10.5px] text-white/35">
+                    <p className="truncate text-[15.5px] font-semibold text-white">{item.name}</p>
+                    <p className="mt-0.5 truncate text-[13.5px] text-white/60">
                       {item.category ?? "Uncategorised"}
                     </p>
                   </div>
                   <span
                     className={cn(
-                      "shrink-0 rounded-full border px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.12em]",
+                      ADMIN_BADGE,
+                      "shrink-0",
                       item.stock === 0
-                        ? "border-red-400/30 bg-red-400/10 text-red-200"
-                        : "border-amber-400/35 bg-amber-400/10 text-amber-200",
+                        ? "border-red-400/45 bg-red-500/20 text-red-200"
+                        : "border-amber-400/45 bg-amber-400/15 text-amber-100",
                     )}
                   >
                     {item.stock === 0 ? "Out" : `${item.stock} left`}
@@ -335,40 +333,34 @@ async function Live({
           )}
         </section>
 
-        <section className="flex flex-col rounded-xl border border-border bg-ink-900/40 p-5">
+        <section className={cn(ADMIN_GLASS_CARD, "flex flex-col p-6")}>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/45">
-              Latest enquiries
-            </h2>
+            <h2 className={ADMIN_SECTION_HEADING}>Latest Enquiries</h2>
             <Link
               href="/admin/enquiries"
-              className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-flame-300/80 transition-colors hover:text-flame-200"
+              className={cn(ADMIN_LINK_DECOR, "text-[13px] uppercase tracking-[0.12em]")}
             >
-              View all ↗
+              View All ↗
             </Link>
           </div>
 
           {recentEnquiries.length === 0 ? (
-            <p className="mt-4 text-[12px] leading-relaxed text-white/35">
-              Nothing yet. As soon as someone sends the enquiry form on the website it appears
-              here.
+            <p className="mt-5 text-[14.5px] leading-relaxed text-white/60">
+              No enquiries yet. As soon as a customer submits the website form it appears live here.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-white/[0.06]">
+            <ul className="mt-4 divide-y divide-white/[0.1]">
               {recentEnquiries.map((enquiry) => (
-                <li key={enquiry.id} className="flex items-start justify-between gap-3 py-2.5">
+                <li key={enquiry.id} className="flex items-start justify-between gap-3 py-3.5">
                   <div className="min-w-0">
-                    <p className="truncate text-[12.5px] text-white/80">{enquiry.name}</p>
-                    <p className="truncate text-[10.5px] text-white/35">
+                    <p className="truncate text-[15.5px] font-semibold text-white">
+                      {enquiry.name}
+                    </p>
+                    <p className="mt-0.5 truncate text-[13.5px] text-white/60">
                       {enquiry.service} · {formatStoreTime(enquiry.createdAt)}
                     </p>
                   </div>
-                  <span
-                    className={cn(
-                      "shrink-0 rounded-full border px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.12em]",
-                      ENQUIRY_TONE[enquiry.status],
-                    )}
-                  >
+                  <span className={cn(ADMIN_BADGE, "shrink-0", ENQUIRY_TONE[enquiry.status])}>
                     {enquiry.status}
                   </span>
                 </li>
@@ -377,52 +369,44 @@ async function Live({
           )}
         </section>
 
-        <section className="flex flex-col rounded-xl border border-border bg-ink-900/40 p-5">
+        <section className={cn(ADMIN_GLASS_CARD, "flex flex-col p-6")}>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/45">
-              Latest bookings
-            </h2>
+            <h2 className={ADMIN_SECTION_HEADING}>Latest Orders</h2>
             <Link
               href="/admin/orders"
-              className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-flame-300/80 transition-colors hover:text-flame-200"
+              className={cn(ADMIN_LINK_DECOR, "text-[13px] uppercase tracking-[0.12em]")}
             >
-              View all ↗
+              View All ↗
             </Link>
           </div>
 
           {recentOrders.length === 0 ? (
-            <p className="mt-4 text-[12px] leading-relaxed text-white/35">
-              Nothing yet. A cart checked out from the shop lands here with its items, total and
-              contact number.
+            <p className="mt-5 text-[14.5px] leading-relaxed text-white/60">
+              No orders yet. Storefront checkouts and walk-in counter bookings land here live.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-white/[0.06]">
+            <ul className="mt-4 divide-y divide-white/[0.1]">
               {recentOrders.map((order) => {
                 const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
                 return (
-                  <li key={order.id} className="flex items-start justify-between gap-3 py-2.5">
+                  <li key={order.id} className="flex items-start justify-between gap-3 py-3.5">
                     <div className="min-w-0">
                       <Link
                         href={`/admin/orders/${order.id}`}
-                        className="truncate text-[12.5px] text-white/80 transition-colors hover:text-flame-200"
+                        className={cn(ADMIN_TITLE_LINK, "block truncate text-[15.5px]")}
                       >
-                        <span className="mr-1.5 font-display text-[10px] tracking-[0.1em] text-flame-300/85">
+                        <span className="mr-2 font-display text-[13px] tracking-[0.1em] text-flame-300">
                           {order.code}
                         </span>
                         {order.name}
                       </Link>
-                      <p className="truncate text-[10.5px] text-white/35">
+                      <p className="mt-1 truncate text-[13.5px] text-white/60">
                         {formatPaise(order.total)} · {itemCount} item{itemCount === 1 ? "" : "s"} ·{" "}
                         {formatStoreTime(order.createdAt)}
                       </p>
                     </div>
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-full border px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.12em]",
-                        ORDER_TONE[order.status],
-                      )}
-                    >
+                    <span className={cn(ADMIN_BADGE, "shrink-0", ORDER_TONE[order.status])}>
                       {order.status}
                     </span>
                   </li>
@@ -445,22 +429,16 @@ const RANGES: { key: SummaryRange; label: string }[] = [
 
 function OverviewSkeleton() {
   return (
-    <div className="flex flex-col gap-4" aria-hidden>
-      <div className="h-8 w-96 animate-pulse rounded-full bg-white/[0.04]" />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="flex flex-col gap-6" aria-hidden>
+      <div className={cn(ADMIN_SKELETON, "h-10 w-96 rounded-full")} />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {[0, 1, 2, 3, 4, 5].map((tile) => (
-          <div
-            key={tile}
-            className="h-[104px] animate-pulse rounded-xl border border-border bg-ink-900/40"
-          />
+          <div key={tile} className={cn(ADMIN_SKELETON, "h-[146px]")} />
         ))}
       </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         {[0, 1, 2, 3].map((panel) => (
-          <div
-            key={panel}
-            className="h-[188px] animate-pulse rounded-xl border border-border bg-ink-900/40"
-          />
+          <div key={panel} className={cn(ADMIN_SKELETON, "h-[240px]")} />
         ))}
       </div>
     </div>

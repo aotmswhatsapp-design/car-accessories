@@ -1,1 +1,0 @@
-Node/Express 5 REST API for the Hunterz car accessories platform, providing authenticated admin endpoints and public storefront routes backed by Supabase PostgreSQL via Prisma.

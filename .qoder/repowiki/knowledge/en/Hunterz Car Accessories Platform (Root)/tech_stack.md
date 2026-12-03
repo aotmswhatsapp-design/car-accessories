@@ -1,1 +1,0 @@
-Next.js App Router + Tailwind CSS (PostCSS at repo root), Express 5 + Prisma on Supabase Postgres.

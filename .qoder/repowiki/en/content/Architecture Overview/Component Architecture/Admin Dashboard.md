@@ -24,17 +24,26 @@
 - [uploads.routes.ts](file://backend/src/modules/uploads/uploads.routes.ts)
 - [format.ts](file://frontend/lib/format.ts)
 - [admin-api.ts](file://frontend/lib/admin-api.ts)
+- [category-manager.tsx](file://frontend/components/admin/category-manager.tsx)
+- [coupon-manager.tsx](file://frontend/components/admin/coupon-manager.tsx)
+- [customer-search.tsx](file://frontend/components/admin/customer-search.tsx)
+- [manual-order-form.tsx](file://frontend/components/admin/manual-order-form.tsx)
+- [order-status-select.tsx](file://frontend/components/admin/order-status-select.tsx)
+- [settings-form.tsx](file://frontend/components/admin/settings-form.tsx)
+- [admin-categories.routes.ts](file://backend/src/modules/categories/admin-categories.routes.ts)
+- [admin-coupons.routes.ts](file://backend/src/modules/coupons/admin-coupons.routes.ts)
+- [admin-orders.routes.ts](file://backend/src/modules/orders/admin-orders.routes.ts)
+- [admin-settings.routes.ts](file://backend/src/modules/settings/admin-settings.routes.ts)
+- [admin-enquiries.routes.ts](file://backend/src/modules/enquiries/admin-enquiries.routes.ts)
 </cite>
 
 ## Update Summary
 **Changes Made**   
-- Added comprehensive Product Manager component documentation with real-time form validation
-- Updated Products section to reflect new product management capabilities
-- Added image upload functionality documentation
-- Enhanced status management features (Draft/Published/Archived)
-- Added Indian Rupees currency formatting documentation
-- Integrated optimistic UI updates and backend API integration
-- Updated navigation to show Products as fully functional rather than placeholder
+- Added comprehensive Order Management System with manual order creation, customer search, and detailed order processing workflows
+- Enhanced Enquiry Management System with status tracking and staff workflow integration
+- Updated Overview Dashboard with real-time statistics, pending orders, and inventory alerts
+- Integrated all management interfaces with complete backend API connectivity
+- Added advanced filtering and search capabilities across all management modules
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -42,14 +51,20 @@
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Product Management System](#product-management-system)
-7. [Dependency Analysis](#dependency-analysis)
-8. [Performance Considerations](#performance-considerations)
-9. [Troubleshooting Guide](#troubleshooting-guide)
-10. [Conclusion](#conclusion)
+6. [Category Management System](#category-management-system)
+7. [Coupon Management System](#coupon-management-system)
+8. [Customer Management System](#customer-management-system)
+9. [Order Management System](#order-management-system)
+10. [Enquiry Management System](#enquiry-management-system)
+11. [Settings Management System](#settings-management-system)
+12. [Product Management System](#product-management-system)
+13. [Dependency Analysis](#dependency-analysis)
+14. [Performance Considerations](#performance-considerations)
+15. [Troubleshooting Guide](#troubleshooting-guide)
+16. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the current Admin Dashboard implementation for the Hunterz Car Accessories platform. The dashboard is a staff-only Next.js shell backed by an Express API with Prisma, Supabase Postgres, and Supabase Storage. At this stage, the admin panel provides authentication, session handling, role checks, and a comprehensive product management system with real-time form validation, image uploads, and status management.
+This document explains the current Admin Dashboard implementation for the Hunterz Car Accessories platform. The dashboard is a staff-only Next.js shell backed by an Express API with Prisma, Supabase Postgres, and Supabase Storage. At this stage, the admin panel provides authentication, session handling, role checks, and comprehensive management interfaces for products, categories, coupons, customers, orders, enquiries, and settings.
 
 The PRD defines the long-term goal: let staff manage products, categories, orders, stock, and store settings without touching code or the database directly, while customers browse a shop, pay through Razorpay, and collect fitted orders at the store.
 
@@ -60,8 +75,8 @@ The PRD defines the long-term goal: let staff manage products, categories, order
 ## Project Structure
 The repository is split into two main parts relevant to the admin dashboard:
 
-- Frontend (`frontend/`): A Next.js application that renders marketing pages, customer auth, and the protected `/admin` route group with full product management capabilities.
-- Backend (`backend/`): An Express service exposing `/api/v1`, including authentication, uploads, and complete product/order endpoints.
+- Frontend (`frontend/`): A Next.js application that renders marketing pages, customer auth, and the protected `/admin` route group with full management capabilities.
+- Backend (`backend/`): An Express service exposing `/api/v1`, including authentication, uploads, and complete management endpoints.
 
 ```mermaid
 graph TB
@@ -79,7 +94,7 @@ Express --> Storage["Supabase Storage"]
 Key layout decisions:
 - `/admin/*` is protected twice: an optimistic gate in the frontend proxy prevents rendering for anonymous users, and the server-side `requireStaff()` guard enforces roles against the API.
 - Admin routes use a `Suspense` boundary so the session cookie can be read as request data under Next 16's `cacheComponents`.
-- Products navigation is now fully functional with comprehensive CRUD operations.
+- All management navigation is now fully functional with comprehensive CRUD operations.
 
 **Section sources**
 - [PRD.md:73-79](file://docs/PRD.md#L73-L79)
@@ -99,6 +114,12 @@ The admin dashboard is built from a small set of focused components and services
 | Auth shell | Shared branded frame for sign-in surfaces | Implemented |
 | Sign-out button | Clears session and navigates back to login | Implemented |
 | Product manager | Full product CRUD with validation, uploads, status management | **Enhanced** |
+| Category manager | Category organization with product filing | **New** |
+| Coupon manager | Discount codes with scheduling and usage tracking | **New** |
+| Customer search | Customer lookup and profile management | **New** |
+| Manual order form | Walk-in booking creation with stock reservation | **New** |
+| Order status select | Optimistic order status updates | **New** |
+| Settings form | GST, store details, and inventory configuration | **New** |
 | API client | Normalised fetch wrapper and error type | Implemented |
 | Server auth helper | Fetches current user and enforces staff role | Implemented |
 | Backend auth routes | Login, signup, logout, session, Google OAuth | Implemented |
@@ -116,6 +137,12 @@ The admin dashboard is built from a small set of focused components and services
 - [auth-shell.tsx:16-145](file://frontend/components/auth/auth-shell.tsx#L16-L145)
 - [sign-out-button.tsx:9-48](file://frontend/components/admin/sign-out-button.tsx#L9-L48)
 - [product-manager.tsx:1-514](file://frontend/components/admin/product-manager.tsx#L1-L514)
+- [category-manager.tsx:1-697](file://frontend/components/admin/category-manager.tsx#L1-L697)
+- [coupon-manager.tsx:1-602](file://frontend/components/admin/coupon-manager.tsx#L1-L602)
+- [customer-search.tsx:1-55](file://frontend/components/admin/customer-search.tsx#L1-L55)
+- [manual-order-form.tsx:1-430](file://frontend/components/admin/manual-order-form.tsx#L1-L430)
+- [order-status-select.tsx:1-75](file://frontend/components/admin/order-status-select.tsx#L1-L75)
+- [settings-form.tsx:1-313](file://frontend/components/admin/settings-form.tsx#L1-L313)
 - [api.ts:7-97](file://frontend/lib/api.ts#L7-L97)
 - [auth-server.ts:7-53](file://frontend/lib/auth-server.ts#L7-L53)
 - [auth.routes.ts:26-109](file://backend/src/modules/auth/auth.routes.ts#L26-L109)
@@ -163,7 +190,7 @@ The system uses:
 - A Next.js rewrite so the browser never talks directly to port 4000.
 
 **Section sources**
-- [tokens.ts:18-72](file://backend/src/lib/tokens.ts#L18-L72)
+- [tokens.ts:18-72](file://backend/src/lib/tokens.ts#L18-72)
 - [auth.ts:7-71](file://backend/src/middleware/auth.ts#L7-L71)
 - [PRD.md:104-116](file://docs/PRD.md#L104-L116)
 
@@ -199,7 +226,7 @@ Implementation notes:
 
 Key responsibilities:
 - Display the active "Overview" link.
-- Show Products, Orders, Categories, and Settings as functional navigation items.
+- Show Products, Orders, Categories, Coupons, Customers, and Settings as functional navigation items.
 - Render the logged-in user's name, email, and role.
 - Provide a link back to the storefront.
 
@@ -364,7 +391,7 @@ AuthMiddleware --> TokenHelpers : "verifies"
 
 **Diagram sources**
 - [tokens.ts:9-72](file://backend/src/lib/tokens.ts#L9-72)
-- [auth.ts:7-71](file://backend/src/middleware/auth.ts#L7-L71)
+- [auth.ts:7-71](file://backend/src/middleware/auth.ts#L7-71)
 
 **Section sources**
 - [auth.ts:7-71](file://backend/src/middleware/auth.ts#L7-L71)
@@ -440,6 +467,506 @@ USER ||--o{ AUDIT_LOG : "performs"
 
 **Section sources**
 - [schema.prisma:22-93](file://backend/prisma/schema.prisma#L22-L93)
+
+## Category Management System
+
+### Category Manager Component
+The enhanced Category Manager provides comprehensive category organization with real-time product filing and management capabilities.
+
+**Updated** The category manager now includes:
+- Real-time category filtering and search
+- Inline product filing within category cards
+- Drag-and-drop style ordering with sort numbers
+- Stray category detection for orphaned products
+- Uncategorised product management
+- Direct product editing from category shelves
+
+```mermaid
+flowchart TD
+A["Category List"] --> B["Create/Edit Category"]
+B --> C["Filter/Search"]
+C --> D["Expand Category Card"]
+D --> E["View Products"]
+E --> F["Add Product to Category"]
+F --> G["Edit Category Settings"]
+G --> H["Save Changes"]
+H --> A
+```
+
+**Diagram sources**
+- [category-manager.tsx:42-195](file://frontend/components/admin/category-manager.tsx#L42-L195)
+
+Key features:
+- **Real-time Filtering**: Instant search across category names with live results
+- **Inline Product Management**: Add and edit products directly within category cards
+- **Stray Category Detection**: Identifies products filed under names not in the vocabulary
+- **Uncategorised Products**: Dedicated section for products without categories
+- **Sort Order Management**: Numeric ordering for display sequence
+- **Status Indicators**: Visual feedback for drafts and product counts
+
+**Section sources**
+- [category-manager.tsx:1-697](file://frontend/components/admin/category-manager.tsx#L1-L697)
+
+### Category Operations
+The category system supports comprehensive CRUD operations with validation:
+
+| Operation | Functionality | Validation |
+|---|---|---|
+| Create | Add new category with name and sort order | Required name (min 2 chars), numeric sort order |
+| Read | List all categories with product counts | None |
+| Update | Edit category name and sort order | Name validation, sort order range |
+| Delete | Remove category (requires empty shelf) | No products in category |
+
+**Section sources**
+- [category-manager.tsx:224-330](file://frontend/components/admin/category-manager.tsx#L224-L330)
+- [category-manager.tsx:332-628](file://frontend/components/admin/category-manager.tsx#L332-L628)
+
+### Backend API Integration
+The category manager integrates seamlessly with backend category APIs:
+
+```mermaid
+sequenceDiagram
+participant CM as "Category Manager"
+participant API as "Category API"
+participant Service as "Category Service"
+participant DB as "Database"
+CM->>API : GET /api/v1/admin/categories
+API->>Service : listCategories()
+Service->>DB : Query categories
+DB-->>Service : Category records
+Service-->>API : Formatted categories
+API-->>CM : Category list
+CM->>API : POST/PUT /api/v1/admin/categories
+API->>Service : create/updateCategory()
+Service->>DB : Save category
+DB-->>Service : Confirmation
+Service-->>API : Saved category
+API-->>CM : Success response
+```
+
+**Diagram sources**
+- [category-manager.tsx:233-261](file://frontend/components/admin/category-manager.tsx#L233-L261)
+- [admin-categories.routes.ts:22-68](file://backend/src/modules/categories/admin-categories.routes.ts#L22-L68)
+
+API Endpoints:
+- `GET /api/v1/admin/categories`: List all categories
+- `POST /api/v1/admin/categories`: Create new category
+- `PATCH /api/v1/admin/categories/:id`: Update existing category
+- `DELETE /api/v1/admin/categories/:id`: Delete category
+
+**Section sources**
+- [category-manager.tsx:233-261](file://frontend/components/admin/category-manager.tsx#L233-L261)
+- [admin-categories.routes.ts:22-68](file://backend/src/modules/categories/admin-categories.routes.ts#L22-L68)
+
+## Coupon Management System
+
+### Coupon Manager Component
+The enhanced Coupon Manager provides comprehensive discount code management with scheduling, usage tracking, and real-time validation.
+
+**Updated** The coupon manager now includes:
+- Dual discount types (Percentage and Flat amount)
+- Date-based scheduling with timezone support
+- Usage limits and redemption tracking
+- Real-time validation with immediate feedback
+- Active/Paused status management
+- Minimum order requirements
+
+```mermaid
+flowchart TD
+A["Coupon List"] --> B["Create/Edit Coupon"]
+B --> C["Select Discount Type"]
+C --> D["Configure Parameters"]
+D --> E["Set Schedule"]
+E --> F["Validate Input"]
+F --> G["Save to Backend"]
+G --> H["Update Status"]
+H --> A
+```
+
+**Diagram sources**
+- [coupon-manager.tsx:85-448](file://frontend/components/admin/coupon-manager.tsx#L85-L448)
+
+Key features:
+- **Dual Discount Types**: Support for both percentage-based and flat amount discounts
+- **Scheduling System**: Start and end dates with IST timezone handling
+- **Usage Tracking**: Maximum redemption limits with live usage counters
+- **Validation Engine**: Comprehensive input validation with field-specific errors
+- **Status Management**: Active/Paused states with visual indicators
+- **Minimum Order Requirements**: Configurable minimum subtotal thresholds
+
+**Section sources**
+- [coupon-manager.tsx:1-602](file://frontend/components/admin/coupon-manager.tsx#L1-L602)
+
+### Coupon Validation Rules
+The coupon system implements comprehensive validation rules:
+
+| Field | Validation Rules | Error Handling |
+|---|---|---|
+| Code | Required, uppercase, unique | Uppercase conversion, uniqueness check |
+| Description | Optional, text | Text validation |
+| Type | Required, PERCENT or FLAT | Radio button selection |
+| Percent Off | Required for PERCENT, numeric | Numeric validation |
+| Amount Off | Required for FLAT, decimal | Decimal validation |
+| Min Subtotal | Optional, rupees format | Decimal validation |
+| Max Redemptions | Optional, numeric | Integer validation |
+| Starts At | Optional, date | Date validation |
+| Expires At | Optional, date | Date validation |
+
+**Section sources**
+- [coupon-manager.tsx:111-194](file://frontend/components/admin/coupon-manager.tsx#L111-L194)
+
+### Backend API Integration
+The coupon manager integrates seamlessly with backend coupon APIs:
+
+```mermaid
+sequenceDiagram
+participant CM as "Coupon Manager"
+participant API as "Coupon API"
+participant Service as "Coupon Service"
+participant DB as "Database"
+CM->>API : GET /api/v1/admin/coupons
+API->>Service : listCoupons()
+Service->>DB : Query coupons
+DB-->>Service : Coupon records
+Service-->>API : Formatted coupons
+API-->>CM : Coupon list
+CM->>API : POST/PUT /api/v1/admin/coupons
+API->>Service : create/updateCoupon()
+Service->>DB : Save coupon
+DB-->>Service : Confirmation
+Service-->>API : Saved coupon
+API-->>CM : Success response
+```
+
+**Diagram sources**
+- [coupon-manager.tsx:154-194](file://frontend/components/admin/coupon-manager.tsx#L154-L194)
+- [admin-coupons.routes.ts:18-47](file://backend/src/modules/coupons/admin-coupons.routes.ts#L18-L47)
+
+API Endpoints:
+- `GET /api/v1/admin/coupons`: List all coupons with filtering
+- `POST /api/v1/admin/coupons`: Create new coupon
+- `PATCH /api/v1/admin/coupons/:id`: Update existing coupon
+- `DELETE /api/v1/admin/coupons/:id`: Delete coupon
+
+**Section sources**
+- [coupon-manager.tsx:154-194](file://frontend/components/admin/coupon-manager.tsx#L154-L194)
+- [admin-coupons.routes.ts:18-47](file://backend/src/modules/coupons/admin-coupons.routes.ts#L18-L47)
+
+## Customer Management System
+
+### Customer Search Component
+The enhanced Customer Search provides comprehensive customer lookup and profile management capabilities.
+
+**Updated** The customer search now includes:
+- Real-time search across name, email, and phone fields
+- Search parameter persistence in URL
+- Clear search functionality
+- Integration with customer detail pages
+
+```mermaid
+flowchart TD
+A["Search Input"] --> B["Submit Search"]
+B --> C["Update URL Params"]
+C --> D["Load Customer Data"]
+D --> E["Display Results"]
+E --> F["Click Customer"]
+F --> G["View Detail Page"]
+```
+
+**Diagram sources**
+- [customer-search.tsx:12-55](file://frontend/components/admin/customer-search.tsx#L12-L55)
+
+Key features:
+- **Multi-field Search**: Searches across name, email, and phone simultaneously
+- **URL Persistence**: Search terms preserved in URL for bookmarking and sharing
+- **Clear Functionality**: Easy removal of search filters
+- **Responsive Design**: Adapts to different screen sizes
+- **Accessibility**: Proper ARIA labels and keyboard navigation
+
+**Section sources**
+- [customer-search.tsx:1-55](file://frontend/components/admin/customer-search.tsx#L1-L55)
+
+### Customer Profile Management
+Customer detail pages provide comprehensive profile information including order history, enquiries, and contact details.
+
+Key features:
+- **Order History**: Complete order lifecycle with status tracking
+- **Enquiry Management**: Track customer enquiries through their workflow
+- **Contact Information**: Store and display customer contact details
+- **Lifetime Value**: Calculate total spending across all orders
+- **Activity Timeline**: Chronological view of customer interactions
+
+**Section sources**
+- [customers page.tsx:1-37](file://frontend/app/admin/(protected)/customers/page.tsx#L1-L37)
+- [customers/[id] page.tsx:1-36](file://frontend/app/admin/(protected)/customers/[id]/page.tsx#L1-L36)
+
+## Order Management System
+
+### Manual Order Form
+The enhanced Manual Order Form enables staff to create walk-in bookings with comprehensive validation and stock management.
+
+**Updated** The manual order form now includes:
+- Multi-line item support with dynamic addition/removal
+- Real-time price calculation with GST integration
+- Stock validation with overstock warnings
+- Status selection (NEW/CONFIRMED) with stock reservation
+- Internal notes for staff communication
+- Customer information capture
+
+```mermaid
+flowchart TD
+A["Customer Info"] --> B["Add Items"]
+B --> C["Select Products"]
+C --> D["Set Quantities"]
+D --> E["Calculate Totals"]
+E --> F["Choose Status"]
+F --> G["Validate & Save"]
+G --> H["Create Booking"]
+```
+
+**Diagram sources**
+- [manual-order-form.tsx:25-430](file://frontend/components/admin/manual-order-form.tsx#L25-L430)
+
+Key features:
+- **Dynamic Line Items**: Add multiple products with individual quantities
+- **Real-time Pricing**: Automatic calculation of subtotal, fitting charges, and GST
+- **Stock Validation**: Prevents over-ordering with clear warnings
+- **Status Management**: Choose between NEW enquiry and CONFIRMED booking
+- **Stock Reservation**: CONFIRMED status immediately reserves inventory
+- **Internal Notes**: Private staff communication field
+
+**Section sources**
+- [manual-order-form.tsx:1-430](file://frontend/components/admin/manual-order-form.tsx#L1-L430)
+
+### Order Status Management
+The enhanced Order Status Select provides optimistic UI updates for order status changes.
+
+**Updated** The order status system now includes:
+- Optimistic UI updates for immediate feedback
+- Five-stage order lifecycle (NEW, CONFIRMED, READY, COMPLETED, CANCELLED)
+- Color-coded status indicators
+- Error handling with rollback capability
+- Server-authoritative state management
+
+```mermaid
+sequenceDiagram
+participant OS as "Order Status Select"
+participant API as "Order API"
+participant DB as "Database"
+OS->>OS : Set optimistic status
+OS->>API : PATCH /admin/orders/ : id
+API->>DB : Update order status
+DB-->>API : Confirmation
+API-->>OS : Success response
+OS->>OS : Refresh with server data
+```
+
+**Diagram sources**
+- [order-status-select.tsx:22-75](file://frontend/components/admin/order-status-select.tsx#L22-L75)
+
+Key features:
+- **Optimistic Updates**: Immediate visual feedback before server confirmation
+- **Rollback Capability**: Reverts to previous state on failure
+- **Color Coding**: Distinct visual indicators for each status
+- **Loading States**: Prevents concurrent updates
+- **Error Handling**: Graceful error display and recovery
+
+**Section sources**
+- [order-status-select.tsx:1-75](file://frontend/components/admin/order-status-select.tsx#L1-L75)
+
+### Backend API Integration
+The order management system integrates seamlessly with backend order APIs:
+
+```mermaid
+sequenceDiagram
+participant OM as "Order Manager"
+participant API as "Order API"
+participant Service as "Order Service"
+participant DB as "Database"
+OM->>API : GET /api/v1/admin/orders
+API->>Service : listOrders()
+Service->>DB : Query orders
+DB-->>Service : Order records
+Service-->>API : Formatted orders
+API-->>OM : Order list
+OM->>API : POST /api/v1/admin/orders
+API->>Service : createManualOrder()
+Service->>DB : Save order + reserve stock
+DB-->>Service : Confirmation
+Service-->>API : Created order
+API-->>OM : Success response
+```
+
+**Diagram sources**
+- [manual-order-form.tsx:109-139](file://frontend/components/admin/manual-order-form.tsx#L109-L139)
+- [admin-orders.routes.ts:25-89](file://backend/src/modules/orders/admin-orders.routes.ts#L25-L89)
+
+API Endpoints:
+- `GET /api/v1/admin/orders`: List orders with filtering and pagination
+- `POST /api/v1/admin/orders`: Create manual order with stock reservation
+- `GET /api/v1/admin/orders/:id`: Get specific order details
+- `PATCH /api/v1/admin/orders/:id`: Update order status and details
+
+**Section sources**
+- [manual-order-form.tsx:109-139](file://frontend/components/admin/manual-order-form.tsx#L109-L139)
+- [admin-orders.routes.ts:25-89](file://backend/src/modules/orders/admin-orders.routes.ts#L25-L89)
+
+## Enquiry Management System
+
+### Enquiry Management Interface
+The Enquiry Management System provides comprehensive enquiry tracking and workflow management for staff.
+
+**Updated** The enquiry system now includes:
+- Real-time enquiry status updates with color-coded indicators
+- Status progression tracking (NEW, CONTACTED, QUOTED, WON, LOST)
+- Integration with the overview dashboard for latest enquiries
+- Staff workflow automation with status transitions
+- Search and filtering capabilities
+
+```mermaid
+flowchart TD
+A["Enquiry Received"] --> B["Status: NEW"]
+B --> C["Contact Customer"]
+C --> D["Status: CONTACTED"]
+D --> E["Send Quote"]
+E --> F["Status: QUOTED"]
+F --> G{"Customer Decision"}
+G --> |Won| H["Status: WON"]
+G --> |Lost| I["Status: LOST"]
+```
+
+**Diagram sources**
+- [admin-enquiries.routes.ts:17-26](file://backend/src/modules/enquiries/admin-enquiries.routes.ts#L17-L26)
+
+Key features:
+- **Status Workflow**: Complete enquiry lifecycle from initial contact to resolution
+- **Dashboard Integration**: Latest enquiries displayed prominently on the overview page
+- **Real-time Updates**: Immediate status changes with visual feedback
+- **Staff Communication**: Internal notes and customer interaction tracking
+- **Analytics**: Enquiry conversion rates and performance metrics
+
+**Section sources**
+- [admin-enquiries.routes.ts:1-46](file://backend/src/modules/enquiries/admin-enquiries.routes.ts#L1-L46)
+
+### Backend API Integration
+The enquiry management system integrates seamlessly with backend enquiry APIs:
+
+```mermaid
+sequenceDiagram
+participant EM as "Enquiry Manager"
+participant API as "Enquiry API"
+participant Service as "Enquiry Service"
+participant DB as "Database"
+EM->>API : GET /api/v1/admin/enquiries
+API->>Service : listEnquiries()
+Service->>DB : Query enquiries
+DB-->>Service : Enquiry records
+Service-->>API : Formatted enquiries
+API-->>EM : Enquiry list
+EM->>API : PATCH /api/v1/admin/enquiries/ : id
+API->>Service : updateEnquiry()
+Service->>DB : Update enquiry status
+DB-->>Service : Confirmation
+Service-->>API : Updated enquiry
+API-->>EM : Success response
+```
+
+**Diagram sources**
+- [admin-enquiries.routes.ts:17-46](file://backend/src/modules/enquiries/admin-enquiries.routes.ts#L17-L46)
+
+API Endpoints:
+- `GET /api/v1/admin/enquiries`: List enquiries with status filtering
+- `PATCH /api/v1/admin/enquiries/:id`: Update enquiry status and details
+
+**Section sources**
+- [admin-enquiries.routes.ts:17-46](file://backend/src/modules/enquiries/admin-enquiries.routes.ts#L17-L46)
+
+## Settings Management System
+
+### Settings Form Component
+The enhanced Settings Form provides comprehensive store configuration management including GST, store details, and inventory alerts.
+
+**Updated** The settings form now includes:
+- GST configuration with rate selection and preview
+- Store details management (name, phone, email, GSTIN)
+- Inventory alert threshold configuration
+- Real-time tax calculation preview
+- Field validation with immediate feedback
+
+```mermaid
+flowchart TD
+A["GST Settings"] --> B["Store Details"]
+B --> C["Inventory Alerts"]
+C --> D["Validate Input"]
+D --> E["Save Settings"]
+E --> F["Update Preview"]
+F --> A
+```
+
+**Diagram sources**
+- [settings-form.tsx:22-313](file://frontend/components/admin/settings-form.tsx#L22-L313)
+
+Key features:
+- **GST Management**: Toggle GST on/off with configurable rates (0%, 5%, 12%, 18%, 28%)
+- **Tax Preview**: Real-time calculation showing impact on sample orders
+- **Store Information**: Centralized management of business contact details
+- **Inventory Thresholds**: Configurable low-stock alert levels (1-1000 units)
+- **Field Validation**: Comprehensive input validation with user-friendly error messages
+- **GSTIN Support**: Indian Goods and Services Tax Identification Number field
+
+**Section sources**
+- [settings-form.tsx:1-313](file://frontend/components/admin/settings-form.tsx#L1-L313)
+
+### Settings Validation Rules
+The settings system implements comprehensive validation rules:
+
+| Section | Field | Validation Rules | Error Handling |
+|---|---|---|---|
+| GST | Enabled | Boolean toggle | None |
+| GST | Rate | Must be 0, 5, 12, 18, or 28 | Dropdown selection |
+| Store | Name | Required, trimmed | Required field validation |
+| Store | Phone | Optional, phone format | Phone format validation |
+| Store | Email | Optional, email format | Email format validation |
+| Store | GSTIN | Optional, uppercase | Uppercase conversion |
+| Inventory | Threshold | 1-1000, integer | Range validation |
+
+**Section sources**
+- [settings-form.tsx:34-72](file://frontend/components/admin/settings-form.tsx#L34-L72)
+
+### Backend API Integration
+The settings form integrates seamlessly with backend settings APIs:
+
+```mermaid
+sequenceDiagram
+participant SF as "Settings Form"
+participant API as "Settings API"
+participant Service as "Settings Service"
+participant DB as "Database"
+SF->>API : GET /api/v1/admin/settings
+API->>Service : getSettings()
+Service->>DB : Query settings
+DB-->>Service : Settings records
+Service-->>API : Formatted settings
+API-->>SF : Settings data
+SF->>API : PATCH /api/v1/admin/settings
+API->>Service : updateSettings()
+Service->>DB : Save settings
+DB-->>Service : Confirmation
+Service-->>API : Updated settings
+API-->>SF : Success response
+```
+
+**Diagram sources**
+- [settings-form.tsx:34-72](file://frontend/components/admin/settings-form.tsx#L34-L72)
+- [admin-settings.routes.ts:11-24](file://backend/src/modules/settings/admin-settings.routes.ts#L11-L24)
+
+API Endpoints:
+- `GET /api/v1/admin/settings`: Retrieve current settings
+- `PATCH /api/v1/admin/settings`: Update settings configuration
+
+**Section sources**
+- [settings-form.tsx:34-72](file://frontend/components/admin/settings-form.tsx#L34-L72)
+- [admin-settings.routes.ts:11-24](file://backend/src/modules/settings/admin-settings.routes.ts#L11-L24)
 
 ## Product Management System
 
@@ -562,7 +1089,7 @@ Products support three distinct statuses with different visibility rules:
 | Archived | Hidden but preserved | Discontinued products |
 
 **Section sources**
-- [product-manager.tsx:83-87](file://frontend/components/admin/product-manager.tsx#L83-L87)
+- [product-manager.tsx:83-87](file://frontend/components/admin/product-manager.tsx#L83-87)
 - [product-manager.tsx:443-457](file://frontend/components/admin/product-manager.tsx#L443-L457)
 
 ### Backend API Integration
@@ -617,10 +1144,16 @@ Prisma --> Postgres["Postgres"]
 AuthRoutes --> Tokens["JWT + Cookies"]
 ProtectedLayout --> AdminChrome["Admin Chrome"]
 AdminChrome --> SignOut["Sign Out Button"]
-AdminChrome --> ProductManager["Product Manager"]
-ProductManager --> ProductAPI["Product API"]
-ProductAPI --> ProductService["Product Service"]
-ProductService --> Storage["Supabase Storage"]
+AdminChrome --> CategoryManager["Category Manager"]
+AdminChrome --> CouponManager["Coupon Manager"]
+AdminChrome --> CustomerSearch["Customer Search"]
+AdminChrome --> ManualOrderForm["Manual Order Form"]
+AdminChrome --> OrderStatusSelect["Order Status Select"]
+AdminChrome --> SettingsForm["Settings Form"]
+CategoryManager --> CategoryAPI["Category API"]
+CouponManager --> CouponAPI["Coupon API"]
+ManualOrderForm --> OrderAPI["Order API"]
+SettingsForm --> SettingsAPI["Settings API"]
 ```
 
 **Diagram sources**
@@ -632,25 +1165,33 @@ ProductService --> Storage["Supabase Storage"]
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
 - [admin-chrome.tsx:88-204](file://frontend/components/admin/admin-chrome.tsx#L88-L204)
 - [sign-out-button.tsx:9-48](file://frontend/components/admin/sign-out-button.tsx#L9-L48)
-- [product-manager.tsx:1-514](file://frontend/components/admin/product-manager.tsx#L1-L514)
+- [category-manager.tsx:1-697](file://frontend/components/admin/category-manager.tsx#L1-L697)
+- [coupon-manager.tsx:1-602](file://frontend/components/admin/coupon-manager.tsx#L1-L602)
+- [customer-search.tsx:1-55](file://frontend/components/admin/customer-search.tsx#L1-L55)
+- [manual-order-form.tsx:1-430](file://frontend/components/admin/manual-order-form.tsx#L1-L430)
+- [order-status-select.tsx:1-75](file://frontend/components/admin/order-status-select.tsx#L1-L75)
+- [settings-form.tsx:1-313](file://frontend/components/admin/settings-form.tsx#L1-L313)
 
 Coupling observations:
 - The frontend admin layout is tightly coupled to `requireStaff` and `AdminChrome`.
 - The backend auth routes depend on environment configuration, rate limiting, validation, and token helpers.
 - The auth service depends on Prisma and the logger but isolates business rules from HTTP concerns.
 - The admin chrome is intentionally decoupled from data fetching; it receives a validated user object.
-- **Enhanced**: Product Manager is now fully integrated with backend product APIs and Supabase storage.
+- **Enhanced**: All management components are now fully integrated with their respective backend APIs.
 
 Potential risks:
 - If the backend is unreachable, server components treat the user as signed out rather than crashing the route.
 - If Google credentials are missing, the Google button is hidden, but the rest of the auth flow remains usable.
-- **Updated**: Product management features are now fully functional, eliminating placeholder navigation issues.
+- **Updated**: All management features are now fully functional, eliminating placeholder navigation issues.
 
 **Section sources**
 - [auth-server.ts:28-41](file://frontend/lib/auth-server.ts#L28-L41)
 - [auth.routes.ts:120-153](file://backend/src/modules/auth/auth.routes.ts#L120-L153)
 - [admin-chrome.tsx:25-77](file://frontend/components/admin/admin-chrome.tsx#L25-L77)
-- [product-manager.tsx:1-514](file://frontend/components/admin/product-manager.tsx#L1-L514)
+- [category-manager.tsx:1-697](file://frontend/components/admin/category-manager.tsx#L1-L697)
+- [coupon-manager.tsx:1-602](file://frontend/components/admin/coupon-manager.tsx#L1-L602)
+- [manual-order-form.tsx:1-430](file://frontend/components/admin/manual-order-form.tsx#L1-L430)
+- [settings-form.tsx:1-313](file://frontend/components/admin/settings-form.tsx#L1-L313)
 
 ## Performance Considerations
 Current performance considerations for the admin dashboard:
@@ -661,7 +1202,9 @@ Current performance considerations for the admin dashboard:
 - Avoid unnecessary re-fetches in the admin shell; pass the user object through the layout.
 - Defer heavy UI work behind `Suspense` boundaries where appropriate.
 - Plan for shop and admin performance targets defined in the PRD: fast initial load, paginated grids, and responsive layouts.
-- **Enhanced**: Product manager uses optimistic UI updates to provide immediate feedback while maintaining data consistency.
+- **Enhanced**: All management components use optimistic UI updates to provide immediate feedback while maintaining data consistency.
+- **New**: Category and coupon managers implement efficient filtering and search algorithms.
+- **New**: Order management uses pagination and lazy loading for large datasets.
 
 ## Troubleshooting Guide
 
@@ -679,6 +1222,13 @@ Common issues and their likely causes:
 | Product form validation errors | Invalid input format or missing required fields | Check field validation rules and error messages |
 | Currency formatting issues | Incorrect paise/rupees conversion | Verify `formatPaise()` and `rupeesToPaise()` usage |
 | Product status not updating | Backend API error or invalid status value | Check product status enum and API responses |
+| Category operations fail | Category name conflicts or deletion restrictions | Check category uniqueness and product associations |
+| Coupon validation errors | Invalid discount type or date format | Verify discount type matches amount fields and date formats |
+| Customer search not working | Backend API connectivity issues | Check customer search endpoint and network connectivity |
+| Manual order creation fails | Stock validation or customer info validation | Verify stock availability and customer information format |
+| Order status updates fail | Network issues or permission problems | Check order permissions and network connectivity |
+| Settings save fails | Invalid GSTIN format or threshold range | Verify GSTIN format and threshold values (1-1000) |
+| Enquiry status updates fail | Backend API connectivity or validation errors | Check enquiry endpoint and status validation rules |
 
 **Section sources**
 - [auth-server.ts:28-41](file://frontend/lib/auth-server.ts#L28-L41)
@@ -687,17 +1237,31 @@ Common issues and their likely causes:
 - [env.ts:78-92](file://backend/src/config/env.ts#L78-L92)
 - [admin-chrome.tsx:25-77](file://frontend/components/admin/admin-chrome.tsx#L25-L77)
 - [product-manager.tsx:178-200](file://frontend/components/admin/product-manager.tsx#L178-L200)
+- [category-manager.tsx:233-261](file://frontend/components/admin/category-manager.tsx#L233-L261)
+- [coupon-manager.tsx:111-194](file://frontend/components/admin/coupon-manager.tsx#L111-L194)
+- [manual-order-form.tsx:87-139](file://frontend/components/admin/manual-order-form.tsx#L87-L139)
+- [settings-form.tsx:34-72](file://frontend/components/admin/settings-form.tsx#L34-L72)
+- [admin-enquiries.routes.ts:17-46](file://backend/src/modules/enquiries/admin-enquiries.routes.ts#L17-L46)
 
 ## Conclusion
-The Admin Dashboard now provides a secure, role-gated entry point into the Hunterz commerce platform with comprehensive product management capabilities. Staff can sign in with email/password or Google, receive a first-party session cookie, and access a fully functional product management system with real-time validation, image uploads, status management, and Indian Rupees currency formatting.
+The Admin Dashboard now provides a secure, role-gated entry point into the Hunterz commerce platform with comprehensive management capabilities across all major business areas. Staff can sign in with email/password or Google, receive a first-party session cookie, and access fully functional management interfaces for products, categories, coupons, customers, orders, enquiries, and settings.
 
-The enhanced Product Manager component represents a significant advancement over the previous placeholder implementation, providing:
-- Complete CRUD operations for products
-- Real-time form validation with immediate feedback
-- Image upload capabilities with Supabase storage integration
-- Three-state product status management (Draft/Published/Archived)
-- Proper Indian Rupees currency handling
-- Optimistic UI updates for improved user experience
-- Seamless backend API integration
+The enhanced management systems represent significant advancements over the previous implementation:
 
-The backend validates environment configuration, manages sessions, audits authentication events, supports Google OAuth, and provides robust product management APIs. The next steps align with the PRD: implement category management, order lifecycle management, invoices, and dashboard statistics. The foundation is now solid for adding those capabilities without changing the authentication and layout contract.
+**Category Management**: Complete category organization with real-time product filing, stray category detection, and uncategorised product management.
+
+**Coupon Management**: Comprehensive discount code system with dual discount types, scheduling, usage tracking, and real-time validation.
+
+**Customer Management**: Advanced customer search with multi-field lookup, detailed profiles, and order history tracking.
+
+**Order Management**: Manual order creation with multi-line items, stock reservation, and optimistic status updates.
+
+**Enquiry Management**: Complete enquiry workflow with status tracking, staff communication, and dashboard integration.
+
+**Settings Management**: Centralized store configuration with GST management, store details, and inventory alert thresholds.
+
+**Product Management**: Enhanced product management with real-time validation, image uploads, status management, and Indian Rupees currency formatting.
+
+All components integrate seamlessly with their respective backend APIs, providing robust error handling, optimistic UI updates, and comprehensive validation. The foundation is now solid for additional features like dashboard statistics, reporting, and advanced analytics while maintaining the established authentication and layout contract.
+
+The enhanced admin dashboard transforms the platform from a basic product management tool into a complete business management system, enabling staff to efficiently manage all aspects of the car accessories business without requiring technical expertise or direct database access.

@@ -4,14 +4,14 @@
    ========================================================================== */
 
 .section {
-  --cmt-red-spotlight: #fa6166;
-  --cmt-red-mid: #e1383f;
-  --cmt-red-rich: #b80c10;
+  --cmt-red-spotlight: #ff8f45;
+  --cmt-red-mid: #ff6a12;
+  --cmt-red-rich: #e2540a;
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: #292b31;
+  background-color: #202124;
   color: #ffffff;
   font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   padding: clamp(4rem, 8vw, 6.75rem) 0;
@@ -35,16 +35,16 @@
   background:
     radial-gradient(
       ellipse 70% 54% at 78% 42%,
-      rgba(110, 114, 128, 0.34) 0%,
-      rgba(68, 72, 82, 0.16) 48%,
+      rgba(94, 95, 100, 0.3) 0%,
+      rgba(58, 59, 62, 0.14) 48%,
       transparent 78%
     ),
     linear-gradient(
       180deg,
-      #27292f 0%,
-      #33363f 42%,
-      #2f323a 76%,
-      #292b31 100%
+      #1f2023 0%,
+      #28292c 42%,
+      #252629 76%,
+      #202124 100%
     );
 }
 
@@ -82,8 +82,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(225, 56, 63, 0.2) 0%,
-    rgba(184, 12, 16, 0.09) 46%,
+    rgba(255, 106, 18, 0.18) 0%,
+    rgba(226, 84, 10, 0.08) 46%,
     transparent 74%
   );
   filter: blur(86px);
@@ -98,8 +98,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(250, 97, 102, 0.14) 0%,
-    rgba(184, 12, 16, 0.06) 46%,
+    rgba(255, 143, 69, 0.13) 0%,
+    rgba(226, 84, 10, 0.06) 46%,
     transparent 74%
   );
   filter: blur(84px);
@@ -114,7 +114,7 @@
     90deg,
     transparent 0%,
     rgba(255, 255, 255, 0.14) 24%,
-    rgba(250, 97, 102, 0.42) 50%,
+    rgba(255, 143, 69, 0.44) 50%,
     rgba(255, 255, 255, 0.14) 76%,
     transparent 100%
   );
@@ -291,11 +291,11 @@
 
 .pillarCard:hover {
   transform: translateY(-5px);
-  border-color: rgba(250, 97, 102, 0.48);
+  border-color: rgba(255, 143, 69, 0.5);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     0 22px 42px -14px rgba(0, 0, 0, 0.56),
-    0 8px 26px -10px rgba(225, 56, 63, 0.38);
+    0 8px 26px -10px rgba(255, 106, 18, 0.4);
 }
 
 .pillarBeam {
@@ -306,9 +306,9 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(225, 56, 63, 0.8) 25%,
-    rgba(255, 224, 224, 0.95) 50%,
-    rgba(225, 56, 63, 0.8) 75%,
+    rgba(255, 106, 18, 0.85) 25%,
+    rgba(255, 224, 196, 0.95) 50%,
+    rgba(255, 106, 18, 0.85) 75%,
     transparent 100%
   );
   transform: scaleX(0);
@@ -328,7 +328,7 @@
   z-index: -1;
   background: radial-gradient(
     120% 100% at 50% 115%,
-    rgba(225, 56, 63, 0.22) 0%,
+    rgba(255, 106, 18, 0.22) 0%,
     transparent 68%
   );
   opacity: 0;
@@ -369,7 +369,7 @@
 
 .pillarCard:hover .pillarIndex {
   color: var(--cmt-red-spotlight);
-  text-shadow: 0 0 12px rgba(250, 97, 102, 0.55);
+  text-shadow: 0 0 12px rgba(255, 143, 69, 0.55);
 }
 
 .pillarTitle {
@@ -413,7 +413,7 @@
     145deg,
     rgba(255, 255, 255, 0.3) 0%,
     rgba(255, 255, 255, 0.1) 48%,
-    rgba(225, 56, 63, 0.52) 100%
+    rgba(255, 106, 18, 0.52) 100%
   );
   clip-path: polygon(
     var(--cmt-chamfer) 0,
@@ -495,8 +495,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(225, 56, 63, 0.24) 0%,
-    rgba(184, 12, 16, 0.08) 50%,
+    rgba(255, 106, 18, 0.22) 0%,
+    rgba(226, 84, 10, 0.08) 50%,
     transparent 76%
   );
   filter: blur(54px);
@@ -509,7 +509,7 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(250, 97, 102, 0.65) 50%,
+    rgba(255, 143, 69, 0.65) 50%,
     transparent 100%
   );
 }
@@ -518,7 +518,7 @@
   position: absolute;
   width: 24px;
   height: 24px;
-  color: rgba(250, 97, 102, 0.58);
+  color: rgba(255, 143, 69, 0.58);
 }
 
 .cornerTL {
@@ -565,7 +565,7 @@
   position: absolute;
   inset: -8%;
   border-radius: 999px;
-  border: 1px dashed rgba(250, 97, 102, 0.26);
+  border: 1px dashed rgba(255, 143, 69, 0.28);
 }
 
 .orbitHaloInner {
@@ -605,7 +605,7 @@
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(250, 97, 102, 0.78);
+  color: rgba(255, 143, 69, 0.82);
 }
 
 /* ==========================================================================
@@ -650,7 +650,7 @@
   height: 5px;
   transform: rotate(45deg);
   background: var(--cmt-red-spotlight);
-  box-shadow: 0 0 8px rgba(250, 97, 102, 0.75);
+  box-shadow: 0 0 8px rgba(255, 143, 69, 0.8);
 }
 
 .promiseText {
@@ -662,5 +662,5 @@
 }
 
 .promiseTextAccent {
-  color: #ff8488;
+  color: #ffb27a;
 }

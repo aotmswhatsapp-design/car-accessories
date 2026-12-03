@@ -151,3 +151,16 @@ export const getAdminCoupons = cache(async (): Promise<Coupon[] | null> => {
 export const getAdminSettings = cache(async (): Promise<StoreSettings | null> => {
   return getJson<StoreSettings>("/admin/settings");
 });
+
+export type DatabaseHealth = {
+  ok: boolean;
+  service: string;
+  database: "up" | "down";
+  uptimeSeconds: number;
+  time: string;
+};
+
+/** Live backend + Prisma database readiness check (`SELECT 1`). */
+export const getDatabaseHealth = cache(async (): Promise<DatabaseHealth | null> => {
+  return getJson<DatabaseHealth>("/health");
+});

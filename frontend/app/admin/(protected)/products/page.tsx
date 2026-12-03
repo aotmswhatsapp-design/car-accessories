@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ADMIN_LINK_DECOR, ADMIN_SKELETON } from "@/components/admin/admin-ui";
 import { EmptyState, Notice, PageHeader } from "@/components/admin/panel";
 import { Pager } from "@/components/admin/pager";
 import { ProductFilters } from "@/components/admin/product-filters";
@@ -15,6 +16,7 @@ import {
   type ProductStatus,
   type ProductStockFilter,
 } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Products | Hunterz Admin",
@@ -39,10 +41,10 @@ export default function ProductsPage({ searchParams }: { searchParams: SearchPar
       <PageHeader
         eyebrow="Catalogue"
         title="Products"
-        description="Search the catalogue, restock counted items and publish in bulk. Tick a product for the landing strip to lead the home page with it; untick stock tracking for made-to-order services that never run out."
+        description="Live product inventory from the database. Search, restock, publish in bulk, or feature accessories on the storefront landing strip."
       />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px] xl:items-start">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-start">
         <div className="order-2 xl:order-1">
           <Suspense fallback={<ProductsSkeleton />}>
             <ProductList searchParams={searchParams} />
@@ -77,8 +79,8 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
   if (!result) {
     return (
       <Notice>
-        The API did not answer. Check that the backend is running on port 4000, then reload this
-        page.
+        The API did not answer. Check that the backend is running on port 4000, then click Refresh
+        DB or reload this page.
       </Notice>
     );
   }
@@ -88,7 +90,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
   const threshold = settings?.inventory.lowStockThreshold ?? 5;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <ProductFilters
         categories={categories ?? []}
         current={{ q, category, status, stock, sort }}
@@ -98,7 +100,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
         filtered ? (
           <EmptyState title="No products match">
             Nothing in the catalogue fits those filters.{" "}
-            <Link href="/admin/products" className="text-flame-300 hover:text-flame-200">
+            <Link href="/admin/products" className={ADMIN_LINK_DECOR}>
               Clear the filters
             </Link>{" "}
             to see everything again.
@@ -145,23 +147,15 @@ async function ProductPanel() {
 
 function ProductsSkeleton() {
   return (
-    <div className="flex flex-col gap-2" aria-hidden>
-      <div className="h-16 animate-pulse rounded-lg border border-white/10 bg-white/[0.02]" />
+    <div className="flex flex-col gap-3" aria-hidden>
+      <div className={cn(ADMIN_SKELETON, "h-20")} />
       {[0, 1, 2].map((row) => (
-        <div
-          key={row}
-          className="h-[104px] animate-pulse rounded-xl border border-border bg-ink-900/40"
-        />
+        <div key={row} className={cn(ADMIN_SKELETON, "h-[126px]")} />
       ))}
     </div>
   );
 }
 
 function FormSkeleton() {
-  return (
-    <div
-      aria-hidden
-      className="h-[560px] animate-pulse rounded-xl border border-border bg-ink-900/40"
-    />
-  );
+  return <div aria-hidden className={cn(ADMIN_SKELETON, "h-[620px]")} />;
 }

@@ -3,12 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 /**
- * Clears the session server-side and then hard-navigates to the login page.
- * `router.replace` keeps the signed-out admin page out of the history stack.
+ * Clears the session server-side and navigates to the admin login page.
  */
 export function SignOutButton({ className }: { className?: string }) {
   const router = useRouter();
@@ -28,20 +27,21 @@ export function SignOutButton({ className }: { className?: string }) {
   }
 
   return (
-    <Button
+    <button
       type="button"
-      variant="ghost"
-      size="sm"
-      className={className}
       onClick={signOut}
       disabled={pending}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border border-white/[0.16] bg-white/[0.06] px-3.5 py-1.5 text-[12.5px] font-semibold text-white/80 backdrop-blur-md transition-all hover:border-flame-400/55 hover:bg-flame-500/15 hover:text-flame-200 disabled:opacity-50",
+        className,
+      )}
     >
       {pending ? (
         <Loader2 aria-hidden className="h-3.5 w-3.5 animate-spin" />
       ) : (
-        <LogOut aria-hidden className="h-3.5 w-3.5" />
+        <LogOut aria-hidden className="h-3.5 w-3.5 text-flame-300" />
       )}
       Sign out
-    </Button>
+    </button>
   );
 }

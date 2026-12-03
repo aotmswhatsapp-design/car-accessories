@@ -228,16 +228,16 @@ export default function WhyHunterz({
                 >
                   <defs>
                     <linearGradient id="whyPathGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="rgba(250, 97, 102, 0.72)" />
-                      <stop offset="45%" stopColor="rgba(255, 255, 255, 0.45)" />
-                      <stop offset="100%" stopColor="rgba(250, 97, 102, 0.78)" />
+                      <stop offset="0%" stopColor="rgba(255, 143, 69, 0.78)" />
+                      <stop offset="45%" stopColor="rgba(255, 224, 198, 0.55)" />
+                      <stop offset="100%" stopColor="rgba(255, 106, 18, 0.84)" />
                     </linearGradient>
                   </defs>
 
-                  {/* Soft crimson-glow trace beneath the animated dashed line */}
+                  {/* Soft flame-orange glow trace beneath the animated dashed line */}
                   <path
                     d={pathD}
-                    stroke="rgba(225, 56, 63, 0.24)"
+                    stroke="rgba(255, 106, 18, 0.24)"
                     strokeWidth="6"
                     fill="none"
                     strokeLinecap="round"

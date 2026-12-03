@@ -4,14 +4,14 @@
    ========================================================================== */
 
 .section {
-  --enq-red-spotlight: #fa6166;
-  --enq-red-mid: #e1383f;
-  --enq-red-rich: #b80c10;
+  --enq-red-spotlight: #ff8f45;
+  --enq-red-mid: #ff6a12;
+  --enq-red-rich: #e2540a;
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: #292b31;
+  background-color: #202124;
   color: #ffffff;
   font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   padding: clamp(4rem, 8vw, 6.75rem) 0;
@@ -35,16 +35,16 @@
   background:
     radial-gradient(
       ellipse 72% 58% at 74% 46%,
-      rgba(104, 108, 122, 0.34) 0%,
-      rgba(68, 72, 82, 0.14) 50%,
+      rgba(92, 93, 98, 0.3) 0%,
+      rgba(58, 59, 62, 0.14) 50%,
       transparent 80%
     ),
     linear-gradient(
       180deg,
-      #282a30 0%,
-      #33363f 44%,
-      #2d3038 78%,
-      #26282e 100%
+      #1f2023 0%,
+      #28292c 44%,
+      #242528 78%,
+      #1e1f22 100%
     );
 }
 
@@ -69,8 +69,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(225, 56, 63, 0.18) 0%,
-    rgba(184, 12, 16, 0.08) 46%,
+    rgba(255, 106, 18, 0.17) 0%,
+    rgba(226, 84, 10, 0.07) 46%,
     transparent 74%
   );
   filter: blur(88px);
@@ -85,8 +85,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(250, 97, 102, 0.16) 0%,
-    rgba(184, 12, 16, 0.07) 48%,
+    rgba(255, 143, 69, 0.14) 0%,
+    rgba(226, 84, 10, 0.06) 48%,
     transparent 76%
   );
   filter: blur(90px);
@@ -101,7 +101,7 @@
     90deg,
     transparent 0%,
     rgba(255, 255, 255, 0.14) 24%,
-    rgba(250, 97, 102, 0.45) 50%,
+    rgba(255, 143, 69, 0.45) 50%,
     rgba(255, 255, 255, 0.14) 76%,
     transparent 100%
   );
@@ -255,11 +255,11 @@
 .contactRowLink:focus-visible {
   outline: none;
   transform: translateX(4px);
-  border-color: rgba(250, 97, 102, 0.48);
+  border-color: rgba(255, 143, 69, 0.5);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
     0 16px 32px -14px rgba(0, 0, 0, 0.54),
-    0 6px 20px -10px rgba(225, 56, 63, 0.36);
+    0 6px 20px -10px rgba(255, 106, 18, 0.38);
 }
 
 .contactSheen {
@@ -287,11 +287,11 @@
   flex-shrink: 0;
   place-items: center;
   border-radius: 999px;
-  border: 1px solid rgba(250, 97, 102, 0.38);
+  border: 1px solid rgba(255, 143, 69, 0.38);
   background: radial-gradient(
     circle at 35% 30%,
-    rgba(250, 97, 102, 0.2) 0%,
-    rgba(184, 12, 16, 0.08) 70%
+    rgba(255, 143, 69, 0.2) 0%,
+    rgba(255, 106, 18, 0.08) 70%
   );
   color: var(--enq-red-spotlight);
   transition:
@@ -301,8 +301,8 @@
 }
 
 .contactRowLink:hover .contactIconWrap {
-  border-color: rgba(255, 162, 166, 0.8);
-  box-shadow: 0 0 16px rgba(225, 56, 63, 0.42);
+  border-color: rgba(255, 178, 122, 0.85);
+  box-shadow: 0 0 16px rgba(255, 106, 18, 0.46);
   transform: scale(1.06);
 }
 
@@ -377,9 +377,9 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(225, 56, 63, 0.72) 25%,
-    rgba(255, 224, 224, 0.95) 50%,
-    rgba(225, 56, 63, 0.72) 75%,
+    rgba(255, 106, 18, 0.78) 25%,
+    rgba(255, 224, 196, 0.95) 50%,
+    rgba(255, 106, 18, 0.78) 75%,
     transparent 100%
   );
 }
@@ -394,7 +394,7 @@
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(225, 56, 63, 0.2) 0%,
+    rgba(255, 106, 18, 0.2) 0%,
     transparent 70%
   );
   filter: blur(48px);
@@ -406,7 +406,7 @@
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: #ff8488;
+  color: #ffb27a;
 }
 
 .formTitle {
@@ -471,9 +471,9 @@
 }
 
 .input:focus {
-  border-color: rgba(250, 97, 102, 0.72);
+  border-color: rgba(255, 143, 69, 0.76);
   background: rgba(18, 19, 26, 0.82);
-  box-shadow: 0 0 0 3px rgba(225, 56, 63, 0.16);
+  box-shadow: 0 0 0 3px rgba(255, 106, 18, 0.18);
 }
 
 .selectWrap {
@@ -519,11 +519,11 @@
   border-radius: 14px;
   padding: 0.85rem 1.25rem;
   cursor: pointer;
-  background: linear-gradient(95deg, #b80c10 0%, #e1383f 56%, #fa6166 100%);
+  background: linear-gradient(95deg, #e2540a 0%, #ff6a12 52%, #ff954d 100%);
   color: #ffffff;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 14px 32px -10px rgba(184, 12, 16, 0.82);
+    0 14px 32px -10px rgba(255, 106, 18, 0.82);
   transition:
     transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.28s ease,
@@ -537,7 +537,7 @@
   filter: brightness(1.07);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 18px 38px -10px rgba(225, 56, 63, 0.9);
+    0 18px 38px -10px rgba(255, 106, 18, 0.92);
 }
 
 .submitSheen {

@@ -4,21 +4,22 @@
    ========================================================================== */
 
 .section {
-  --prod-red-spotlight: #fa6166;
-  --prod-red-mid: #e1383f;
-  --prod-red-rich: #b80c10;
+  --prod-red-spotlight: #ff8f45;
+  --prod-red-mid: #ff6a12;
+  --prod-red-rich: #e2540a;
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: #292b31;
+  /* Exact match to Herosection's bottom curve (#1e1f21) for zero seam */
+  background-color: #1e1f21;
   color: #ffffff;
   font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   padding: clamp(4rem, 8vw, 6.5rem) 0;
 }
 
 /* ==========================================================================
-   Grey Backdrop + Luminous Orbs for Authentic Frosted Glass Refraction
+   Warm Charcoal Backdrop + Flame-Orange Showroom Orbs for Frosted Glass
    ========================================================================== */
 
 .backdrop {
@@ -32,13 +33,21 @@
 .greyWash {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    #282a30 0%,
-    #31343d 44%,
-    #2e3139 76%,
-    #292b31 100%
-  );
+  background:
+    radial-gradient(
+      ellipse 74% 46% at 50% 48%,
+      rgba(92, 92, 96, 0.28) 0%,
+      rgba(58, 59, 62, 0.14) 50%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      #1e1f21 0%,
+      #1e1f21 5%,
+      #27282b 38%,
+      #252629 76%,
+      #1e1f21 100%
+    );
 }
 
 .studioGrid {
@@ -49,22 +58,22 @@
     linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   background-size: 64px 64px;
-  mask-image: radial-gradient(115% 88% at 50% 42%, #000000 18%, transparent 86%);
-  -webkit-mask-image: radial-gradient(115% 88% at 50% 42%, #000000 18%, transparent 86%);
+  mask-image: radial-gradient(115% 84% at 50% 48%, #000000 14%, transparent 86%);
+  -webkit-mask-image: radial-gradient(115% 84% at 50% 48%, #000000 14%, transparent 86%);
 }
 
-/* Rich glowing ambient orbs behind the card grid so backdrop-filter glass glows */
+/* Warm flame-orange & titanium orbs behind the card grid so frosted glass glows in hero palette */
 .glassOrbBlueLeft {
   position: absolute;
   left: 4%;
-  top: 24%;
+  top: 26%;
   width: clamp(320px, 38vw, 560px);
   height: clamp(320px, 38vw, 560px);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(37, 118, 245, 0.34) 0%,
-    rgba(24, 72, 184, 0.16) 46%,
+    rgba(255, 106, 18, 0.22) 0%,
+    rgba(226, 84, 10, 0.1) 46%,
     transparent 74%
   );
   filter: blur(88px);
@@ -79,8 +88,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(24, 168, 242, 0.28) 0%,
-    rgba(28, 92, 212, 0.14) 48%,
+    rgba(255, 154, 78, 0.18) 0%,
+    rgba(196, 82, 18, 0.09) 48%,
     transparent 76%
   );
   filter: blur(92px);
@@ -89,31 +98,23 @@
 .glassOrbCrimsonTop {
   position: absolute;
   left: 50%;
-  top: -10%;
+  top: 8%;
   width: clamp(320px, 42vw, 600px);
   height: clamp(240px, 28vw, 400px);
   transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(225, 56, 63, 0.2) 0%,
-    rgba(184, 12, 16, 0.08) 50%,
+    rgba(255, 118, 32, 0.16) 0%,
+    rgba(226, 84, 10, 0.06) 50%,
     transparent 74%
   );
   filter: blur(86px);
 }
 
+/* Hidden so Herosection's curved bottom arc flows directly into Products without a hard straight line */
 .topRim {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.15) 50%,
-    transparent 100%
-  );
+  display: none;
 }
 
 .bottomRim {
@@ -125,7 +126,7 @@
     90deg,
     transparent 0%,
     rgba(255, 255, 255, 0.14) 24%,
-    rgba(250, 97, 102, 0.42) 50%,
+    rgba(255, 143, 69, 0.44) 50%,
     rgba(255, 255, 255, 0.14) 76%,
     transparent 100%
   );
@@ -224,7 +225,7 @@
   max-width: 39rem;
   font-size: clamp(0.95rem, 1.1vw, 1.05rem);
   line-height: 1.68;
-  color: rgba(238, 242, 250, 0.78);
+  color: rgba(242, 238, 234, 0.78);
 }
 
 /* ==========================================================================
@@ -261,7 +262,7 @@
   display: flex;
 }
 
-/* Main Glassmorphic Card */
+/* Main Glassmorphic Card — Smoked Obsidian-Titanium Glass + Flame-Orange Refraction */
 .glassCard {
   position: relative;
   isolation: isolate;
@@ -270,22 +271,22 @@
   width: 100%;
   padding: 1.15rem 1.15rem 1.25rem;
   border-radius: 26px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   background:
     linear-gradient(
       148deg,
-      rgba(255, 255, 255, 0.17) 0%,
-      rgba(130, 175, 255, 0.14) 34%,
-      rgba(28, 72, 168, 0.24) 72%,
-      rgba(22, 114, 198, 0.3) 100%
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 190, 140, 0.08) 34%,
+      rgba(34, 31, 30, 0.44) 72%,
+      rgba(255, 106, 18, 0.14) 100%
     );
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
-    0 24px 48px -16px rgba(0, 0, 0, 0.48),
-    0 6px 18px -6px rgba(18, 66, 168, 0.26);
+    inset 0 1px 1px rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(255, 143, 69, 0.14),
+    0 24px 48px -16px rgba(0, 0, 0, 0.56),
+    0 6px 18px -6px rgba(255, 106, 18, 0.18);
   overflow: hidden;
   transition:
     transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
@@ -301,7 +302,7 @@
   pointer-events: none;
   background: radial-gradient(
     90% 55% at 18% 0%,
-    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 240, 226, 0.22) 0%,
     rgba(255, 255, 255, 0.05) 45%,
     transparent 75%
   );
@@ -309,12 +310,12 @@
 
 .glassCard:hover {
   transform: translateY(-6px);
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: rgba(255, 143, 69, 0.5);
   box-shadow:
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
-    0 32px 60px -16px rgba(0, 0, 0, 0.58),
-    0 12px 32px -10px rgba(34, 124, 240, 0.38);
+    inset 0 1px 1.5px rgba(255, 224, 198, 0.52),
+    inset 0 -1px 0 rgba(255, 143, 69, 0.24),
+    0 32px 60px -16px rgba(0, 0, 0, 0.64),
+    0 12px 32px -10px rgba(255, 106, 18, 0.34);
 }
 
 /* Sweeping diagonal glass highlight on hover */
@@ -353,14 +354,14 @@
   gap: 0.35rem;
   padding: 0.36rem 0.8rem;
   border-radius: 999px;
-  background: linear-gradient(95deg, #ff6c6b 0%, #f0464e 100%);
+  background: linear-gradient(95deg, #ff8538 0%, #f5501a 100%);
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.03em;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 6px 16px -4px rgba(240, 70, 78, 0.62);
+    0 6px 16px -4px rgba(255, 106, 18, 0.62);
 }
 
 .categoryBadge {
@@ -407,9 +408,9 @@
 }
 
 .bookmarkBtn.isSaved {
-  color: #ff7a7e;
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 130, 136, 0.42);
+  color: #ff8f45;
+  background: rgba(255, 106, 18, 0.16);
+  border-color: rgba(255, 143, 69, 0.48);
 }
 
 /* Center Product Visual Stage — pure floating image, no box/border/clipping */
@@ -487,7 +488,7 @@
   font-size: 0.84rem;
   font-weight: 500;
   line-height: 1.45;
-  color: rgba(226, 236, 255, 0.72);
+  color: rgba(242, 238, 234, 0.72);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -517,7 +518,7 @@
   font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: rgba(226, 236, 255, 0.62);
+  color: rgba(242, 238, 234, 0.62);
 }
 
 /* Bottom Vibrant Emerald Green Button (Matches Reference CTA + WhatsApp) */
@@ -580,11 +581,11 @@
   min-height: 410px;
   padding: 1.15rem;
   border-radius: 26px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   background: linear-gradient(
     148deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(40, 80, 160, 0.16) 100%
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 106, 18, 0.1) 100%
   );
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -669,7 +670,7 @@
     width: 26px;
     height: 26px;
     border-radius: 8px;
-    background: rgba(8, 18, 38, 0.32);
+    background: rgba(20, 18, 17, 0.42);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }

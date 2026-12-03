@@ -4,14 +4,14 @@
    ========================================================================== */
 
 .section {
-  --rch-red-spotlight: #fa6166;
-  --rch-red-mid: #e1383f;
-  --rch-red-rich: #b80c10;
+  --rch-red-spotlight: #ff8f45;
+  --rch-red-mid: #ff6a12;
+  --rch-red-rich: #e2540a;
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: #2b2d33;
+  background-color: #212224;
   color: #ffffff;
   font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   padding: clamp(4rem, 8vw, 6.75rem) 0;
@@ -35,16 +35,16 @@
   background:
     radial-gradient(
       ellipse 68% 54% at 24% 48%,
-      rgba(108, 112, 126, 0.34) 0%,
-      rgba(68, 72, 82, 0.16) 48%,
+      rgba(94, 95, 100, 0.3) 0%,
+      rgba(58, 59, 62, 0.14) 48%,
       transparent 78%
     ),
     linear-gradient(
       180deg,
-      #2a2c32 0%,
-      #343740 44%,
-      #2e3139 78%,
-      #282a30 100%
+      #202124 0%,
+      #292a2d 44%,
+      #252629 78%,
+      #1f2023 100%
     );
 }
 
@@ -69,8 +69,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(225, 56, 63, 0.18) 0%,
-    rgba(184, 12, 16, 0.08) 45%,
+    rgba(255, 106, 18, 0.17) 0%,
+    rgba(226, 84, 10, 0.07) 45%,
     transparent 74%
   );
   filter: blur(84px);
@@ -85,8 +85,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(250, 97, 102, 0.15) 0%,
-    rgba(184, 12, 16, 0.07) 45%,
+    rgba(255, 143, 69, 0.14) 0%,
+    rgba(226, 84, 10, 0.06) 45%,
     transparent 74%
   );
   filter: blur(84px);
@@ -101,7 +101,7 @@
     90deg,
     transparent 0%,
     rgba(255, 255, 255, 0.14) 24%,
-    rgba(250, 97, 102, 0.42) 50%,
+    rgba(255, 143, 69, 0.44) 50%,
     rgba(255, 255, 255, 0.14) 76%,
     transparent 100%
   );
@@ -152,10 +152,10 @@
 }
 
 .portraitFrame:hover {
-  border-color: rgba(250, 97, 102, 0.48);
+  border-color: rgba(255, 143, 69, 0.52);
   box-shadow:
     0 34px 66px -18px rgba(0, 0, 0, 0.64),
-    0 0 34px -10px rgba(225, 56, 63, 0.35);
+    0 0 34px -10px rgba(255, 106, 18, 0.38);
 }
 
 .storefrontImg {
@@ -207,11 +207,11 @@
   width: 3px;
   background: linear-gradient(
     180deg,
-    #ff989c 0%,
+    #ffc799 0%,
     var(--rch-red-mid) 56%,
     transparent 100%
   );
-  box-shadow: 0 0 18px rgba(225, 56, 63, 0.78);
+  box-shadow: 0 0 18px rgba(255, 106, 18, 0.8);
   transform-origin: top;
 }
 
@@ -222,8 +222,8 @@
   width: 26px;
   height: 26px;
   pointer-events: none;
-  border-top: 1.5px solid rgba(250, 97, 102, 0.62);
-  border-right: 1.5px solid rgba(250, 97, 102, 0.62);
+  border-top: 1.5px solid rgba(255, 143, 69, 0.65);
+  border-right: 1.5px solid rgba(255, 143, 69, 0.65);
 }
 
 /* Frosted Glass Vijayawada Location HUD Card */
@@ -253,7 +253,7 @@
   border-radius: 999px;
   flex-shrink: 0;
   background: linear-gradient(180deg, var(--rch-red-spotlight), var(--rch-red-rich));
-  box-shadow: 0 0 12px rgba(225, 56, 63, 0.7);
+  box-shadow: 0 0 12px rgba(255, 106, 18, 0.7);
 }
 
 .badgeKicker {
@@ -370,7 +370,7 @@
   height: 2px;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--rch-red-spotlight), var(--rch-red-rich));
-  box-shadow: 0 0 12px rgba(225, 56, 63, 0.55);
+  box-shadow: 0 0 12px rgba(255, 106, 18, 0.55);
 }
 
 .accentRuleHair {
@@ -423,7 +423,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #ff9498;
+  color: #ffb27a;
 }
 
 .locationDot {
@@ -431,7 +431,7 @@
   height: 6px;
   border-radius: 999px;
   background: var(--rch-red-spotlight);
-  box-shadow: 0 0 10px rgba(250, 97, 102, 0.9);
+  box-shadow: 0 0 10px rgba(255, 143, 69, 0.9);
 }
 
 .walkinTag {
@@ -464,8 +464,8 @@
 .directionsLink:hover,
 .directionsLink:focus-visible {
   outline: none;
-  border-color: rgba(250, 97, 102, 0.65);
-  background: rgba(184, 12, 16, 0.22);
+  border-color: rgba(255, 143, 69, 0.68);
+  background: rgba(255, 106, 18, 0.22);
   color: #ffffff;
   transform: translateY(-1px);
 }

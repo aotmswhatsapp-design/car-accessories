@@ -2,6 +2,14 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_GLASS_CARD,
+  ADMIN_GLASS_INSET,
+  ADMIN_INPUT,
+  ADMIN_LABEL,
+  ADMIN_SECTION_HEADING,
+} from "@/components/admin/admin-ui";
 import { apiFetch, apiUpload, ApiRequestError } from "@/lib/api";
 import { rupeesToPaise } from "@/lib/format";
 import type { Category, ProductStatus } from "@/lib/types";
@@ -9,28 +17,10 @@ import { cn } from "@/lib/utils";
 
 const MAX_PHOTOS = 8;
 
-const field =
-  "mt-2 w-full rounded-lg border border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-[16px] text-white placeholder:text-white/25 outline-none transition-colors duration-200 focus:border-flame-500/60 focus:bg-white/[0.04] sm:text-[12.5px]";
-
-const label = "block text-[8px] font-semibold uppercase tracking-[0.26em] text-white/35";
-
-/**
- * Add-product form. Photos are uploaded first through the existing admin media
- * pipeline (WebP + thumbnail on the backend) and only the resulting public URLs
- * are attached to the product, so a failed save never leaves a broken image
- * record behind — at worst an unreferenced object in the bucket.
- *
- * The category suggestions come from the managed list, but the field stays free
- * text: typing a new name adds it to the vocabulary on save.
- *
- * The categories screen mounts this same form inside a category, where
- * `defaultCategory` pre-files the product and `embedded` drops the panel look so
- * it sits inside the card instead of on top of it.
- */
 export function ProductForm({
   categories,
   defaultCategory,
-  heading = "Add product",
+  heading = "Add Product",
   embedded = false,
 }: {
   categories: Category[];
@@ -163,29 +153,24 @@ export function ProductForm({
     <form
       onSubmit={onSubmit}
       className={cn(
-        "relative overflow-hidden rounded-xl border",
-        embedded
-          ? "border-white/10 bg-ink-950/45 p-3.5"
-          : "border-border bg-ink-900/50 p-4 sm:p-5",
+        embedded ? cn(ADMIN_GLASS_INSET, "p-4 sm:p-5") : cn(ADMIN_GLASS_CARD, "overflow-hidden p-5 sm:p-6"),
       )}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-flame-500/45 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-flame-400/70 to-transparent"
       />
 
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-[12px] uppercase tracking-[0.2em] text-white/80">
-          {heading}
-        </h2>
-        <span className="rounded border border-white/10 px-1.5 py-0.5 text-[8px] uppercase tracking-[0.14em] text-white/35">
+        <h2 className={ADMIN_SECTION_HEADING}>{heading}</h2>
+        <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-flame-200">
           {form.status === "PUBLISHED" ? "Goes live" : "Draft"}
         </span>
       </div>
 
-      <div className="mt-4 space-y-4">
+      <div className="mt-5 space-y-4">
         <div>
-          <label htmlFor="p-name" className={label}>
+          <label htmlFor="p-name" className={ADMIN_LABEL}>
             Product name
           </label>
           <input
@@ -194,14 +179,14 @@ export function ProductForm({
             value={form.name}
             onChange={(event) => set("name")(event.target.value)}
             placeholder="e.g. Ambient Light Kit"
-            className={field}
+            className={cn(ADMIN_INPUT, "mt-2")}
           />
-          {fieldErrors.name && <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.name}</p>}
+          {fieldErrors.name && <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.name}</p>}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3.5">
           <div>
-            <label htmlFor="p-price" className={label}>
+            <label htmlFor="p-price" className={ADMIN_LABEL}>
               Price (₹)
             </label>
             <input
@@ -211,15 +196,13 @@ export function ProductForm({
               value={form.price}
               onChange={(event) => set("price")(event.target.value)}
               placeholder="4499"
-              className={field}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
-            {fieldErrors.price && (
-              <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.price}</p>
-            )}
+            {fieldErrors.price && <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.price}</p>}
           </div>
 
           <div>
-            <label htmlFor="p-fitting" className={label}>
+            <label htmlFor="p-fitting" className={ADMIN_LABEL}>
               Fitting (₹)
             </label>
             <input
@@ -228,15 +211,15 @@ export function ProductForm({
               value={form.fittingCharge}
               onChange={(event) => set("fittingCharge")(event.target.value)}
               placeholder="500"
-              className={field}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
             {fieldErrors.fittingCharge && (
-              <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.fittingCharge}</p>
+              <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.fittingCharge}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="p-stock" className={label}>
+            <label htmlFor="p-stock" className={ADMIN_LABEL}>
               Stock
             </label>
             <input
@@ -245,12 +228,12 @@ export function ProductForm({
               value={form.stock}
               disabled={!form.trackStock}
               onChange={(event) => set("stock")(event.target.value)}
-              className={cn(field, "disabled:opacity-40")}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
           </div>
 
           <div>
-            <label htmlFor="p-category" className={label}>
+            <label htmlFor="p-category" className={ADMIN_LABEL}>
               Category
             </label>
             <input
@@ -259,7 +242,7 @@ export function ProductForm({
               value={form.category}
               onChange={(event) => set("category")(event.target.value)}
               placeholder="Interior"
-              className={field}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
             <datalist id="p-category-options">
               {categories.map((category) => (
@@ -269,28 +252,25 @@ export function ProductForm({
           </div>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-white/10 px-3 py-2.5 transition-colors hover:border-white/20">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/[0.14] bg-white/[0.04] px-3.5 py-3 transition-colors hover:border-flame-400/40">
           <input
             type="checkbox"
             checked={form.trackStock}
-            onChange={(event) =>
-              setForm((prev) => ({ ...prev, trackStock: event.target.checked }))
-            }
-            className="mt-0.5 h-3.5 w-3.5 accent-flame-500"
+            onChange={(event) => setForm((prev) => ({ ...prev, trackStock: event.target.checked }))}
+            className="mt-1 h-4 w-4 accent-flame-500"
           />
           <span>
-            <span className="block text-[10px] uppercase tracking-[0.16em] text-white/70">
+            <span className="block text-[13px] font-bold uppercase tracking-[0.12em] text-white/90">
               Count this stock
             </span>
-            <span className="mt-1 block text-[10px] leading-relaxed text-white/30">
-              Untick for made-to-order services such as paint protection or ceramic coating — they
-              are booked, never counted, and never run out.
+            <span className="mt-1 block text-[12.5px] leading-relaxed text-white/60">
+              Untick for made-to-order services such as PPF or ceramic coating.
             </span>
           </span>
         </label>
 
         <div>
-          <label htmlFor="p-summary" className={label}>
+          <label htmlFor="p-summary" className={ADMIN_LABEL}>
             One-line summary
           </label>
           <input
@@ -298,12 +278,12 @@ export function ProductForm({
             value={form.summary}
             onChange={(event) => set("summary")(event.target.value)}
             placeholder="Shown under the name on the product card"
-            className={field}
+            className={cn(ADMIN_INPUT, "mt-2")}
           />
         </div>
 
         <div>
-          <label htmlFor="p-description" className={label}>
+          <label htmlFor="p-description" className={ADMIN_LABEL}>
             Description
           </label>
           <textarea
@@ -312,31 +292,31 @@ export function ProductForm({
             value={form.description}
             onChange={(event) => set("description")(event.target.value)}
             placeholder="Fitting notes, warranty, compatibility…"
-            className={cn(field, "resize-none leading-relaxed")}
+            className={cn(ADMIN_INPUT, "mt-2 resize-none leading-relaxed")}
           />
         </div>
 
         <div>
-          <span className={label}>Photos</span>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span className={ADMIN_LABEL}>Photos</span>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
             {files.map((file, index) => (
               <span
                 key={`${file.name}-${index}`}
-                className="group relative inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] py-1 pl-2.5 pr-1.5 text-[10px] text-white/60"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] py-1 pl-3 pr-1.5 text-[12.5px] text-white/85"
               >
                 {file.name.length > 22 ? `${file.name.slice(0, 20)}…` : file.name}
                 <button
                   type="button"
                   onClick={() => removeFile(index)}
                   aria-label={`Remove ${file.name}`}
-                  className="grid h-4 w-4 place-items-center rounded-full bg-white/10 text-[9px] text-white/70 hover:bg-flame-500 hover:text-ink-950"
+                  className="grid h-5 w-5 place-items-center rounded-full bg-white/15 text-[12px] text-white hover:bg-flame-500 hover:text-black"
                 >
                   ×
                 </button>
               </span>
             ))}
 
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-white/15 px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] text-white/45 transition-colors hover:border-flame-500/50 hover:text-flame-300">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-flame-400/50 bg-flame-500/[0.08] px-4 py-2 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-flame-200 transition-colors hover:border-flame-300 hover:bg-flame-500/20">
               + Add photos
               <input
                 type="file"
@@ -350,25 +330,23 @@ export function ProductForm({
               />
             </label>
           </div>
-          <p className="mt-1.5 text-[10px] text-white/25">
-            Up to {MAX_PHOTOS} images · JPEG, PNG or WebP · 5 MB each. The first is the cover.
+          <p className="mt-2 text-[12.5px] text-white/55">
+            Up to {MAX_PHOTOS} images · JPEG, PNG or WebP · 5 MB each. First is the cover.
           </p>
-          {fieldErrors.images && (
-            <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.images}</p>
-          )}
+          {fieldErrors.images && <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.images}</p>}
         </div>
 
         <fieldset>
-          <legend className={label}>Visibility</legend>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <legend className={ADMIN_LABEL}>Visibility</legend>
+          <div className="mt-2.5 grid grid-cols-2 gap-2.5">
             {(["DRAFT", "PUBLISHED"] as const).map((option) => (
               <label
                 key={option}
                 className={cn(
-                  "flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-[10px] uppercase tracking-[0.16em] transition-colors",
+                  "flex cursor-pointer items-center justify-center rounded-xl border px-3 py-2.5 text-[13px] font-semibold uppercase tracking-[0.12em] transition-all",
                   form.status === option
-                    ? "border-flame-500/50 bg-flame-500/10 text-flame-200"
-                    : "border-white/10 text-white/45 hover:border-white/20 hover:text-white/70",
+                    ? "border-flame-400/65 bg-flame-500/20 text-flame-100 shadow-[0_6px_18px_-8px_rgba(255,106,18,0.55)]"
+                    : "border-white/[0.14] bg-white/[0.04] text-white/70 hover:border-white/25 hover:text-white",
                 )}
               >
                 <input
@@ -384,20 +362,18 @@ export function ProductForm({
             ))}
           </div>
 
-          <label className="mt-2 flex cursor-pointer items-start gap-2.5 rounded-lg border border-white/10 px-3 py-2.5 transition-colors hover:border-white/20">
+          <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-white/[0.14] bg-white/[0.04] px-3.5 py-3 transition-colors hover:border-flame-400/40">
             <input
               type="checkbox"
               checked={form.featured}
-              onChange={(event) =>
-                setForm((prev) => ({ ...prev, featured: event.target.checked }))
-              }
-              className="mt-0.5 h-3.5 w-3.5 accent-flame-500"
+              onChange={(event) => setForm((prev) => ({ ...prev, featured: event.target.checked }))}
+              className="mt-1 h-4 w-4 accent-flame-500"
             />
             <span>
-              <span className="block text-[10px] uppercase tracking-[0.16em] text-white/70">
+              <span className="block text-[13px] font-bold uppercase tracking-[0.12em] text-white/90">
                 Landing strip
               </span>
-              <span className="mt-1 block text-[10px] leading-relaxed text-white/30">
+              <span className="mt-1 block text-[12.5px] leading-relaxed text-white/60">
                 Show this product in the shop strip on the home page.
               </span>
             </span>
@@ -409,27 +385,19 @@ export function ProductForm({
         <p
           role="status"
           className={cn(
-            "mt-4 rounded-lg border px-3 py-2 text-[11.5px] leading-relaxed",
+            "mt-4 rounded-xl border px-4 py-3 text-[13.5px] leading-relaxed",
             banner.kind === "ok"
-              ? "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-200/90"
-              : "border-red-400/25 bg-red-400/[0.07] text-red-200/90",
+              ? "border-emerald-400/35 bg-emerald-400/[0.1] text-emerald-100"
+              : "border-red-400/35 bg-red-500/[0.12] text-red-200",
           )}
         >
           {banner.text}
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={busy}
-        className="mt-4 flex w-full items-center justify-between rounded-lg bg-flame-500 px-4 py-3 text-left transition-colors duration-200 hover:bg-flame-400 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <span className="font-display text-[11px] font-medium uppercase tracking-[0.16em] text-ink-950">
-          {busy ? (statusLine ?? "Saving…") : "Add product"}
-        </span>
-        <span aria-hidden className="text-ink-950">
-          →
-        </span>
+      <button type="submit" disabled={busy} className={cn(ADMIN_BTN_PRIMARY, "mt-5 w-full rounded-xl py-3.5")}>
+        <span>{busy ? (statusLine ?? "Saving…") : "Add Product"}</span>
+        <span aria-hidden>→</span>
       </button>
     </form>
   );

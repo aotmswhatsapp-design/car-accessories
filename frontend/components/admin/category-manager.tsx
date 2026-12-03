@@ -4,6 +4,18 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  ADMIN_BADGE,
+  ADMIN_BTN_COMPACT,
+  ADMIN_BTN_DANGER,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_GLASS_CARD,
+  ADMIN_GLASS_CARD_HOVER,
+  ADMIN_GLASS_INSET,
+  ADMIN_INPUT,
+  ADMIN_LABEL,
+  ADMIN_SECTION_HEADING,
+} from "@/components/admin/admin-ui";
 import { ProductEditor } from "@/components/admin/product-editor";
 import { ProductForm } from "@/components/admin/product-form";
 import { ApiRequestError, apiFetch } from "@/lib/api";
@@ -11,34 +23,16 @@ import { formatPaise } from "@/lib/format";
 import type { Category, Product, ProductStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const field =
-  "w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-[16px] text-white placeholder:text-white/25 outline-none transition-colors duration-200 focus:border-flame-500/60 focus:bg-white/[0.04] sm:text-[12px]";
-
-const label = "block text-[8px] font-semibold uppercase tracking-[0.26em] text-white/35";
-
-const button =
-  "rounded-md border px-2.5 py-1.5 text-[9.5px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50";
-
 const STATUS_TONE: Record<ProductStatus, string> = {
-  PUBLISHED: "border-emerald-400/35 bg-emerald-400/10 text-emerald-200",
-  DRAFT: "border-amber-400/35 bg-amber-400/10 text-amber-200",
-  ARCHIVED: "border-white/15 bg-white/[0.04] text-white/40",
+  PUBLISHED: "border-emerald-400/45 bg-emerald-400/15 text-emerald-100",
+  DRAFT: "border-amber-400/45 bg-amber-400/15 text-amber-100",
+  ARCHIVED: "border-white/20 bg-white/[0.08] text-white/60",
 };
 
-/** Uploads store a display WebP and a derived `-thumb.webp` next to it. */
 function thumbOf(url: string): string {
   return url.endsWith(".webp") ? url.replace(/\.webp$/, "-thumb.webp") : url;
 }
 
-/**
- * Categories are a small vocabulary, not a taxonomy: products store the name,
- * so renaming one here re-points every product that carries the old spelling.
- *
- * Each category opens onto its own shelf — the products filed under it, a way
- * to add another one without leaving the screen, and the rename/reorder/delete
- * controls tucked underneath. Products with no category are listed last, since
- * nothing else in the dashboard would surface them.
- */
 export function CategoryManager({
   categories,
   products,
@@ -76,11 +70,6 @@ export function CategoryManager({
   const filed = categories.reduce((sum, category) => sum + category.productCount, 0);
   const drafts = products.filter((product) => product.status !== "PUBLISHED").length;
 
-  /**
-   * A product can carry a name that is not in the vocabulary (renamed rows,
-   * imports). Those must still be visible here, or a shelf would lie about the
-   * catalogue.
-   */
   const strayGroups = React.useMemo(() => {
     const known = new Set(categories.map((category) => category.name));
 
@@ -90,10 +79,10 @@ export function CategoryManager({
   }, [categories, grouped]);
 
   return (
-    <div className="flex flex-col gap-4">
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="flex flex-col gap-5">
+      <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
         <Stat title="Categories" value={categories.length} />
-        <Stat title="Products filed" value={filed} />
+        <Stat title="Products Filed" value={filed} />
         <Stat title="Drafts" value={drafts} />
         <Stat title="Unfiled" value={uncategorised.length} warn={uncategorised.length > 0} />
       </ul>
@@ -101,31 +90,30 @@ export function CategoryManager({
       <CreateCategoryForm />
 
       {categories.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-[11.5px] leading-relaxed text-white/35">
-          No categories yet. Add the first one above — the shop filter bar picks it up as soon as it
-          exists, and its card opens so you can file products straight into it.
+        <p className="rounded-2xl border border-dashed border-white/20 bg-white/[0.04] px-6 py-8 text-center text-[15px] leading-relaxed text-white/65 backdrop-blur-xl">
+          No categories yet. Add the first one above — the shop filter bar picks it up right away.
         </p>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Filter categories…"
               aria-label="Filter categories"
-              className={`${field} max-w-[240px]`}
+              className={cn(ADMIN_INPUT, "max-w-[300px]")}
             />
-            <span className="text-[9.5px] uppercase tracking-[0.14em] text-white/25">
-              {visible.length} of {categories.length}
+            <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-white/60">
+              {visible.length} of {categories.length} categories
             </span>
           </div>
 
           {visible.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-[11.5px] leading-relaxed text-white/35">
+            <p className="rounded-2xl border border-dashed border-white/20 bg-white/[0.04] px-6 py-8 text-center text-[15px] leading-relaxed text-white/65 backdrop-blur-xl">
               Nothing matches “{query.trim()}”. Clear the filter to see every category.
             </p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-3">
               {visible.map((category) => (
                 <li key={category.id}>
                   <CategoryCard
@@ -141,21 +129,19 @@ export function CategoryManager({
       )}
 
       {strayGroups.length > 0 && (
-        <section className="rounded-xl border border-amber-400/20 bg-amber-400/[0.03] p-3.5">
-          <h2 className="font-display text-[11px] uppercase tracking-[0.18em] text-amber-200/80">
-            Filed under a name that is not in the list
-          </h2>
-          <p className="mt-1.5 text-[10.5px] leading-relaxed text-white/30">
-            These products carry a category the filter bar does not offer. Edit one to move it onto
-            a category above, or add the missing name as a category.
+        <section className={cn(ADMIN_GLASS_CARD, "border-amber-400/35 p-5")}>
+          <h2 className={ADMIN_SECTION_HEADING}>Filed Under Unlisted Category</h2>
+          <p className="mt-2.5 text-[14px] leading-relaxed text-white/65">
+            These products carry a category name not in the managed list. Edit one to re-file it, or
+            add the missing name above.
           </p>
 
           {strayGroups.map(([name, list]) => (
-            <div key={name} className="mt-3 flex flex-col gap-2">
-              <p className="text-[9.5px] uppercase tracking-[0.14em] text-white/40">
+            <div key={name} className="mt-4 flex flex-col gap-2.5">
+              <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-amber-200">
                 {name} · {list.length} product{list.length === 1 ? "" : "s"}
               </p>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-2.5">
                 {list.map((product) => (
                   <li key={product.id}>
                     <ProductLine product={product} categories={categories} />
@@ -168,20 +154,19 @@ export function CategoryManager({
       )}
 
       {uncategorised.length > 0 && (
-        <section className="rounded-xl border border-border bg-ink-900/30 p-3.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-display text-[11px] uppercase tracking-[0.18em] text-white/70">
-              Not in a category
-            </h2>
-            <span className="rounded border border-white/[0.07] px-2 py-1 text-[8.5px] uppercase tracking-[0.14em] text-white/30">
+        <section className={cn(ADMIN_GLASS_CARD, "p-5")}>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className={ADMIN_SECTION_HEADING}>Not In a Category</h2>
+            <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-white/75">
               {uncategorised.length} product{uncategorised.length === 1 ? "" : "s"}
             </span>
           </div>
-          <p className="mt-1.5 text-[10.5px] leading-relaxed text-white/30">
-            These never appear under a filter chip on the shop. Open one and give it a category.
+          <p className="mt-2.5 text-[14px] leading-relaxed text-white/65">
+            These products never appear under a filter chip on the storefront. Open one to assign a
+            category.
           </p>
 
-          <ul className="mt-3 flex flex-col gap-2">
+          <ul className="mt-4 flex flex-col gap-2.5">
             {uncategorised.map((product) => (
               <li key={product.id}>
                 <ProductLine product={product} categories={categories} />
@@ -194,7 +179,6 @@ export function CategoryManager({
   );
 }
 
-/** One number from the shelf, so the screen opens with an answer instead of a list. */
 function Stat({
   title,
   value,
@@ -205,14 +189,14 @@ function Stat({
   warn?: boolean;
 }) {
   return (
-    <li className="rounded-lg border border-border bg-ink-900/40 px-3 py-2.5">
-      <span className="block text-[8px] font-semibold uppercase tracking-[0.26em] text-white/30">
+    <li className={cn(ADMIN_GLASS_CARD, "px-5 py-4")}>
+      <span className="block text-[12px] font-bold uppercase tracking-[0.16em] text-white/65 underline decoration-flame-400/50 decoration-[1.5px] underline-offset-[4px]">
         {title}
       </span>
       <span
         className={cn(
-          "mt-1 block font-display text-[15px] leading-none",
-          warn ? "text-amber-200" : "text-white/85",
+          "mt-3 block font-display text-[32px] font-bold leading-none",
+          warn ? "text-amber-200" : "text-white",
         )}
       >
         {value}
@@ -249,7 +233,7 @@ function CreateCategoryForm() {
         }),
       });
 
-      setNotice(`"${name.trim()}" is in the filter bar. Open it below to add products.`);
+      setNotice(`"${name.trim()}" is live in the filter bar. Open it below to add products.`);
       setName("");
       setSortOrder("");
       router.refresh();
@@ -261,18 +245,20 @@ function CreateCategoryForm() {
   };
 
   return (
-    <form onSubmit={create} className="rounded-xl border border-border bg-ink-900/50 p-4 sm:p-5">
-      <h2 className="font-display text-[12px] uppercase tracking-[0.2em] text-white/80">
-        New category
-      </h2>
-      <p className="mt-1.5 text-[11px] leading-relaxed text-white/35">
-        It appears in the shop filter bar and in the product form. The order field decides where
-        its chip sits — lower numbers first.
+    <form onSubmit={create} className={cn(ADMIN_GLASS_CARD, "overflow-hidden p-5 sm:p-6")}>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-flame-400/70 to-transparent"
+      />
+
+      <h2 className={ADMIN_SECTION_HEADING}>New Category</h2>
+      <p className="mt-2.5 text-[14.5px] leading-relaxed text-white/70">
+        Appears in the shop filter bar and in the product form. Lower order numbers appear first.
       </p>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px_auto] sm:items-end">
+      <div className="mt-5 grid gap-3.5 sm:grid-cols-[minmax(0,1fr)_140px_auto] sm:items-end">
         <div>
-          <label htmlFor="c-name" className={label}>
+          <label htmlFor="c-name" className={ADMIN_LABEL}>
             Name
           </label>
           <input
@@ -281,12 +267,12 @@ function CreateCategoryForm() {
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="e.g. Roof Rails"
-            className={`${field} mt-2`}
+            className={cn(ADMIN_INPUT, "mt-2")}
           />
         </div>
 
         <div>
-          <label htmlFor="c-order" className={label}>
+          <label htmlFor="c-order" className={ADMIN_LABEL}>
             Order
           </label>
           <input
@@ -295,23 +281,23 @@ function CreateCategoryForm() {
             value={sortOrder}
             onChange={(event) => setSortOrder(event.target.value)}
             placeholder="0"
-            className={`${field} mt-2`}
+            className={cn(ADMIN_INPUT, "mt-2")}
           />
         </div>
 
         <button
           type="submit"
           disabled={busy || name.trim().length < 2}
-          className="h-[38px] rounded-lg bg-flame-500 px-4 font-display text-[10px] font-medium uppercase tracking-[0.16em] text-ink-950 transition-colors hover:bg-flame-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className={cn(ADMIN_BTN_PRIMARY, "h-[46px] rounded-xl px-6")}
         >
-          {busy ? "Adding…" : "Add"}
+          {busy ? "Adding…" : "+ Add"}
         </button>
       </div>
 
       {error && (
         <p
           role="alert"
-          className="mt-3 rounded-lg border border-red-400/25 bg-red-400/[0.07] px-3 py-2 text-[11.5px] text-red-200/90"
+          className="mt-4 rounded-xl border border-red-400/35 bg-red-500/[0.12] px-4 py-3 text-[14px] text-red-200"
         >
           {error}
         </p>
@@ -320,7 +306,7 @@ function CreateCategoryForm() {
       {notice && (
         <p
           role="status"
-          className="mt-3 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.07] px-3 py-2 text-[11.5px] text-emerald-200/90"
+          className="mt-4 rounded-xl border border-emerald-400/35 bg-emerald-400/[0.1] px-4 py-3 text-[14px] text-emerald-100"
         >
           {notice}
         </p>
@@ -397,8 +383,9 @@ function CategoryCard({
   return (
     <article
       className={cn(
-        "overflow-hidden rounded-xl border bg-ink-900/50 transition-colors duration-200",
-        open ? "border-flame-500/30" : "border-border hover:border-white/15",
+        ADMIN_GLASS_CARD_HOVER,
+        "overflow-hidden",
+        open && "border-flame-400/55",
       )}
     >
       <button
@@ -406,64 +393,55 @@ function CategoryCard({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls={`cat-body-${category.id}`}
-        className="flex w-full items-center gap-3 p-3.5 text-left"
+        className="flex w-full items-center gap-4 p-4 text-left sm:p-5"
       >
         <span
           aria-hidden
           className={cn(
-            "grid h-9 w-9 shrink-0 place-items-center rounded-lg border font-display text-[10px] transition-colors duration-200",
+            "grid h-11 w-11 shrink-0 place-items-center rounded-xl border font-display text-[14px] font-bold transition-colors duration-200",
             open
-              ? "border-flame-500/40 bg-flame-500/10 text-flame-200"
-              : "border-white/10 bg-white/[0.03] text-white/40",
+              ? "border-flame-400/60 bg-flame-500/20 text-flame-100"
+              : "border-white/15 bg-white/[0.06] text-white/75",
           )}
         >
           {String(category.sortOrder).padStart(2, "0")}
         </span>
 
         <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-2">
-            <span className="font-display text-[13px] uppercase tracking-[0.08em] text-white/90">
+          <span className="flex flex-wrap items-center gap-2.5">
+            <span className="font-display text-[17px] font-bold uppercase tracking-[0.06em] text-white underline decoration-flame-400/50 decoration-[1.5px] underline-offset-[4px]">
               {category.name}
             </span>
-            <span
-              className={cn(
-                "rounded border px-2 py-0.5 text-[8.5px] uppercase tracking-[0.14em]",
-                category.productCount > 0
-                  ? "border-white/10 text-white/45"
-                  : "border-white/[0.07] text-white/25",
-              )}
-            >
+            <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white/75">
               {category.productCount} product{category.productCount === 1 ? "" : "s"}
             </span>
             {drafts > 0 && (
-              <span className="rounded border border-amber-400/30 bg-amber-400/[0.08] px-2 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-amber-200/90">
+              <span className="rounded-full border border-amber-400/45 bg-amber-400/15 px-2.5 py-0.5 text-[11.5px] font-bold uppercase tracking-[0.1em] text-amber-100">
                 {drafts} draft{drafts === 1 ? "" : "s"}
               </span>
             )}
           </span>
-          <span className="mt-1 block truncate text-[9.5px] uppercase tracking-[0.14em] text-white/25">
-            /{category.slug}
-          </span>
+          <span className="mt-1 block truncate text-[13px] text-white/50">/{category.slug}</span>
         </span>
 
         {products.length > 0 && (
-          <span aria-hidden className="hidden shrink-0 items-center gap-1 sm:flex">
+          <span aria-hidden className="hidden shrink-0 items-center gap-1.5 sm:flex">
             {products.slice(0, 4).map((product) => {
               const cover = product.images[0];
 
               return (
                 <span
                   key={product.id}
-                  className="relative h-7 w-7 overflow-hidden rounded border border-white/10 bg-white/[0.03]"
+                  className="relative h-9 w-9 overflow-hidden rounded-lg border border-white/15 bg-black/25"
                 >
                   {cover ? (
-                    <Image src={thumbOf(cover)} alt="" fill sizes="28px" className="object-cover" />
+                    <Image src={thumbOf(cover)} alt="" fill sizes="36px" className="object-cover" />
                   ) : null}
                 </span>
               );
             })}
             {products.length > 4 && (
-              <span className="text-[9px] uppercase tracking-[0.14em] text-white/30">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-white/60">
                 +{products.length - 4}
               </span>
             )}
@@ -473,8 +451,8 @@ function CategoryCard({
         <span
           aria-hidden
           className={cn(
-            "shrink-0 text-[9px] text-white/30 transition-transform duration-300",
-            open ? "rotate-180 text-flame-400" : "",
+            "shrink-0 text-[13px] text-white/60 transition-transform duration-300",
+            open && "rotate-180 text-flame-300",
           )}
         >
           ▼
@@ -482,23 +460,23 @@ function CategoryCard({
       </button>
 
       {open && (
-        <div id={`cat-body-${category.id}`} className="border-t border-white/[0.07] p-3.5">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.26em] text-white/25">
+        <div id={`cat-body-${category.id}`} className="border-t border-white/[0.12] p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[12.5px] font-bold uppercase tracking-[0.18em] text-flame-300">
               Products in {category.name}
             </p>
-            <span className="text-[9.5px] uppercase tracking-[0.14em] text-white/25">
+            <span className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-white/60">
               {category.productCount} total
             </span>
           </div>
 
           {products.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-white/10 px-3 py-4 text-center text-[11.5px] text-white/35">
+            <p className="rounded-xl border border-dashed border-white/15 bg-white/[0.03] px-4 py-5 text-center text-[14px] text-white/65">
               Nothing filed under {category.name} yet.
             </p>
           ) : (
             <>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-2.5">
                 {products.map((product) => (
                   <li key={product.id}>
                     <ProductLine product={product} categories={categories} />
@@ -506,32 +484,30 @@ function CategoryCard({
                 ))}
               </ul>
               {truncated && (
-                <p className="mt-2 text-[10px] text-white/25">
+                <p className="mt-2.5 text-[13px] text-white/55">
                   Showing {products.length} of {category.productCount} — the rest are on the
-                  products screen.
+                  Products screen.
                 </p>
               )}
             </>
           )}
 
-          <div className="mt-3">
+          <div className="mt-4">
             <button
               type="button"
               onClick={() => setAdding((value) => !value)}
               aria-expanded={adding}
               className={cn(
-                button,
-                "w-full border-dashed py-2.5",
-                adding
-                  ? "border-white/10 text-white/35 hover:text-white/60"
-                  : "border-flame-500/35 text-flame-200/90 hover:border-flame-500/60 hover:bg-flame-500/[0.07]",
+                ADMIN_BTN_COMPACT,
+                "w-full border-dashed py-3 text-[13px]",
+                !adding && "border-flame-400/50 bg-flame-500/10 text-flame-200",
               )}
             >
               {adding ? "Close the form" : `+ Add a product to ${category.name}`}
             </button>
 
             {adding ? (
-              <div className="mt-3">
+              <div className="mt-3.5">
                 <ProductForm
                   categories={categories}
                   defaultCategory={category.name}
@@ -542,26 +518,26 @@ function CategoryCard({
             ) : null}
           </div>
 
-          <div className="mt-4 border-t border-white/[0.07] pt-3">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.26em] text-white/25">
-              Category settings
+          <div className="mt-5 border-t border-white/[0.12] pt-4">
+            <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-flame-300">
+              Category Settings
             </p>
 
-            <div className="mt-2 flex flex-wrap items-end gap-2">
-              <div className="min-w-[160px] flex-1">
-                <label htmlFor={`cat-${category.id}`} className={label}>
+            <div className="mt-3 flex flex-wrap items-end gap-3">
+              <div className="min-w-[180px] flex-1">
+                <label htmlFor={`cat-${category.id}`} className={ADMIN_LABEL}>
                   Name
                 </label>
                 <input
                   id={`cat-${category.id}`}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  className={`${field} mt-1.5`}
+                  className={cn(ADMIN_INPUT, "mt-2")}
                 />
               </div>
 
-              <div className="w-20">
-                <label htmlFor={`cat-order-${category.id}`} className={label}>
+              <div className="w-28">
+                <label htmlFor={`cat-order-${category.id}`} className={ADMIN_LABEL}>
                   Order
                 </label>
                 <input
@@ -569,16 +545,16 @@ function CategoryCard({
                   inputMode="numeric"
                   value={sortOrder}
                   onChange={(event) => setSortOrder(event.target.value)}
-                  className={`${field} mt-1.5`}
+                  className={cn(ADMIN_INPUT, "mt-2")}
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={save}
                   disabled={busy !== null || !dirty || name.trim().length < 2}
-                  className={`${button} border-flame-500/40 bg-flame-500/10 text-flame-200 hover:bg-flame-500/20`}
+                  className={cn(ADMIN_BTN_PRIMARY, "h-[44px] rounded-xl px-5")}
                 >
                   {busy === "save" ? "Saving…" : "Save"}
                 </button>
@@ -589,15 +565,15 @@ function CategoryCard({
                       type="button"
                       onClick={remove}
                       disabled={busy !== null}
-                      className={`${button} border-red-400/40 bg-red-400/10 text-red-200 hover:bg-red-400/20`}
+                      className={cn(ADMIN_BTN_DANGER, "h-[44px] rounded-xl px-4")}
                     >
-                      {busy === "delete" ? "Deleting…" : "Confirm delete"}
+                      {busy === "delete" ? "Deleting…" : "Confirm"}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirming(false)}
                       disabled={busy !== null}
-                      className={`${button} border-white/10 text-white/45 hover:text-white/70`}
+                      className={cn(ADMIN_BTN_COMPACT, "h-[44px] rounded-xl px-4")}
                     >
                       Cancel
                     </button>
@@ -607,7 +583,7 @@ function CategoryCard({
                     type="button"
                     onClick={() => setConfirming(true)}
                     disabled={busy !== null}
-                    className={`${button} border-white/10 text-white/35 hover:border-red-400/40 hover:text-red-200`}
+                    className={cn(ADMIN_BTN_DANGER, "h-[44px] rounded-xl px-4")}
                   >
                     Delete
                   </button>
@@ -615,11 +591,11 @@ function CategoryCard({
               </div>
             </div>
 
-            <p className="mt-2 text-[9.5px] uppercase tracking-[0.14em] text-white/25">
-              Renaming re-files every product using it · deleting needs the shelf empty
+            <p className="mt-2.5 text-[12.5px] text-white/55">
+              Renaming re-files every product using it · deleting requires an empty shelf.
             </p>
 
-            {error && <p className="mt-1.5 text-[10px] text-red-300/85">{error}</p>}
+            {error && <p className="mt-2 text-[13px] text-red-300">{error}</p>}
           </div>
         </div>
       )}
@@ -627,7 +603,6 @@ function CategoryCard({
   );
 }
 
-/** One product as it appears on a category shelf: photo, price, stock, actions. */
 function ProductLine({
   product,
   categories,
@@ -638,34 +613,30 @@ function ProductLine({
   const cover = product.images[0];
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-white/[0.07] bg-white/[0.015] p-2.5">
-      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md border border-white/10 bg-white/[0.03]">
+    <div className={cn(ADMIN_GLASS_INSET, "flex items-center gap-3.5 p-3")}>
+      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-black/25">
         {cover ? (
-          <Image src={thumbOf(cover)} alt="" fill sizes="48px" className="object-cover" />
+          <Image src={thumbOf(cover)} alt="" fill sizes="56px" className="object-cover" />
         ) : (
-          <span aria-hidden className="grid h-full place-items-center text-[14px] text-white/15">
+          <span aria-hidden className="grid h-full place-items-center text-[16px] text-white/25">
             ▢
           </span>
         )}
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <p className="truncate text-[12px] font-medium text-white/85">{product.name}</p>
-          <span
-            className={`rounded-full border px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.14em] ${STATUS_TONE[product.status]}`}
-          >
-            {product.status}
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="truncate text-[15px] font-semibold text-white">{product.name}</p>
+          <span className={cn(ADMIN_BADGE, STATUS_TONE[product.status])}>{product.status}</span>
           {product.featured && (
-            <span className="rounded border border-flame-500/35 bg-flame-500/10 px-1.5 py-0.5 text-[8px] uppercase tracking-[0.14em] text-flame-200">
+            <span className="rounded-full border border-flame-400/50 bg-flame-500/20 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-flame-200">
               Strip
             </span>
           )}
         </div>
 
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] text-white/40">
-          <span className="font-medium text-white/80">{formatPaise(product.price)}</span>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13.5px] text-white/70">
+          <span className="font-semibold text-flame-300">{formatPaise(product.price)}</span>
           <span>
             {!product.trackStock
               ? "Made to order"
@@ -677,14 +648,14 @@ function ProductLine({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-2">
         {product.status === "PUBLISHED" && (
           <Link
             href={`/shop/${product.slug}`}
             target="_blank"
             rel="noreferrer"
             aria-label={`Open ${product.name} in the shop`}
-            className={`${button} hidden border-white/10 text-white/40 hover:border-white/25 hover:text-white/70 sm:inline-block`}
+            className={cn(ADMIN_BTN_COMPACT, "hidden sm:inline-flex")}
           >
             View ↗
           </Link>

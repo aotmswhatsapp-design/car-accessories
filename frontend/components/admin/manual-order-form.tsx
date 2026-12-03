@@ -3,25 +3,25 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  ADMIN_BTN_COMPACT,
+  ADMIN_BTN_DANGER,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_GLASS_CARD,
+  ADMIN_GLASS_INSET,
+  ADMIN_INPUT,
+  ADMIN_LABEL,
+  ADMIN_LINK_DECOR,
+  ADMIN_OPTION,
+  ADMIN_SECTION_HEADING,
+} from "@/components/admin/admin-ui";
 import { ApiRequestError, apiFetch } from "@/lib/api";
 import { formatPaise } from "@/lib/format";
 import type { Order, Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const field =
-  "mt-1.5 w-full rounded-lg border border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-[16px] text-white placeholder:text-white/25 outline-none transition-colors duration-200 focus:border-flame-500/60 focus:bg-white/[0.04] sm:text-[12.5px]";
-
-const label = "block text-[8px] font-semibold uppercase tracking-[0.26em] text-white/35";
-
-const panel = "rounded-xl border border-border bg-ink-900/50 p-4 sm:p-5";
-
 type Line = { key: number; productId: string; quantity: number };
 
-/**
- * Counter booking. The browser never sends money: products, fitting and GST
- * are priced again by the API when the booking is written, exactly like the
- * storefront cart. `CONFIRMED` also reserves the stock immediately.
- */
 export function ManualOrderForm({
   products,
   taxRate,
@@ -46,10 +46,8 @@ export function ManualOrderForm({
   const [banner, setBanner] = React.useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
 
-  const setCustomerField =
-    (key: keyof typeof customer) =>
-    (value: string) =>
-      setCustomer((previous) => ({ ...previous, [key]: value }));
+  const setCustomerField = (key: keyof typeof customer) => (value: string) =>
+    setCustomer((previous) => ({ ...previous, [key]: value }));
 
   const addLine = () => {
     const key = nextKey.current;
@@ -58,7 +56,9 @@ export function ManualOrderForm({
   };
 
   const removeLine = (key: number) => {
-    setLines((previous) => (previous.length === 1 ? previous : previous.filter((line) => line.key !== key)));
+    setLines((previous) =>
+      previous.length === 1 ? previous : previous.filter((line) => line.key !== key),
+    );
   };
 
   const patchLine = (key: number, patch: Partial<Pick<Line, "productId" | "quantity">>) => {
@@ -67,7 +67,10 @@ export function ManualOrderForm({
     );
   };
 
-  const byId = React.useMemo(() => new Map(products.map((product) => [product.id, product])), [products]);
+  const byId = React.useMemo(
+    () => new Map(products.map((product) => [product.id, product])),
+    [products],
+  );
 
   const priced = React.useMemo(
     () =>
@@ -139,15 +142,13 @@ export function ManualOrderForm({
   };
 
   return (
-    <form onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-4">
-      <section className={panel}>
-        <h2 className="font-display text-[11px] uppercase tracking-[0.2em] text-white/80">
-          Customer
-        </h2>
+    <form onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-5">
+      <section className={cn(ADMIN_GLASS_CARD, "p-5 sm:p-6")}>
+        <h2 className={ADMIN_SECTION_HEADING}>Customer</h2>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="m-name" className={label}>
+            <label htmlFor="m-name" className={ADMIN_LABEL}>
               Name
             </label>
             <input
@@ -156,15 +157,13 @@ export function ManualOrderForm({
               value={customer.name}
               onChange={(event) => setCustomerField("name")(event.target.value)}
               placeholder="Walk-in customer"
-              className={field}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
-            {fieldErrors.name && (
-              <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.name}</p>
-            )}
+            {fieldErrors.name && <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.name}</p>}
           </div>
 
           <div>
-            <label htmlFor="m-phone" className={label}>
+            <label htmlFor="m-phone" className={ADMIN_LABEL}>
               Phone
             </label>
             <input
@@ -174,16 +173,16 @@ export function ManualOrderForm({
               value={customer.phone}
               onChange={(event) => setCustomerField("phone")(event.target.value)}
               placeholder="+91 99598 95500"
-              className={field}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
             {fieldErrors.phone && (
-              <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.phone}</p>
+              <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.phone}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="m-email" className={label}>
-              Email <span className="normal-case tracking-normal text-white/20">optional</span>
+            <label htmlFor="m-email" className={ADMIN_LABEL}>
+              Email <span className="normal-case tracking-normal text-white/45">(optional)</span>
             </label>
             <input
               id="m-email"
@@ -191,67 +190,62 @@ export function ManualOrderForm({
               value={customer.email}
               onChange={(event) => setCustomerField("email")(event.target.value)}
               placeholder="customer@example.com"
-              className={field}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
             {fieldErrors.email && (
-              <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.email}</p>
+              <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.email}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="m-vehicle" className={label}>
-              Vehicle <span className="normal-case tracking-normal text-white/20">optional</span>
+            <label htmlFor="m-vehicle" className={ADMIN_LABEL}>
+              Vehicle <span className="normal-case tracking-normal text-white/45">(optional)</span>
             </label>
             <input
               id="m-vehicle"
               value={customer.vehicle}
               onChange={(event) => setCustomerField("vehicle")(event.target.value)}
               placeholder="Thar LX 2024"
-              className={field}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
           </div>
         </div>
       </section>
 
-      <section className={panel}>
+      <section className={cn(ADMIN_GLASS_CARD, "p-5 sm:p-6")}>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-[11px] uppercase tracking-[0.2em] text-white/80">
-            Items
-          </h2>
-          <button
-            type="button"
-            onClick={addLine}
-            className="rounded-md border border-white/10 px-2.5 py-1.5 text-[9.5px] font-medium uppercase tracking-[0.14em] text-white/50 transition-colors hover:border-flame-500/45 hover:text-flame-200"
-          >
-            + Add line
+          <h2 className={ADMIN_SECTION_HEADING}>Items</h2>
+          <button type="button" onClick={addLine} className={ADMIN_BTN_COMPACT}>
+            + Add Line
           </button>
         </div>
 
-        <div className="mt-3 flex flex-col gap-2">
+        <div className="mt-4 flex flex-col gap-3">
           {lines.map((line) => {
             const product = byId.get(line.productId);
-            const overStock =
-              product && product.trackStock && line.quantity > product.stock;
+            const overStock = product && product.trackStock && line.quantity > product.stock;
 
             return (
-              <div key={line.key} className="flex flex-wrap items-start gap-2">
-                <div className="min-w-44 flex-1">
+              <div key={line.key} className="flex flex-wrap items-start gap-2.5">
+                <div className="min-w-52 flex-1">
                   <select
                     value={line.productId}
                     aria-label="Product"
                     onChange={(event) => patchLine(line.key, { productId: event.target.value })}
-                    className={cn(field, "mt-0 appearance-none")}
+                    className={cn(ADMIN_INPUT, "appearance-none")}
                   >
-                    <option value="">Choose a product…</option>
+                    <option value="" className={ADMIN_OPTION}>
+                      Choose a product…
+                    </option>
                     {products.map((option) => (
-                      <option key={option.id} value={option.id}>
+                      <option key={option.id} value={option.id} className={ADMIN_OPTION}>
                         {option.name} — {formatPaise(option.price)}
                         {option.trackStock ? ` · ${option.stock} in stock` : " · made to order"}
                       </option>
                     ))}
                   </select>
                   {overStock && (
-                    <p className="mt-1 text-[10px] text-amber-200/80">
+                    <p className="mt-1.5 text-[12.5px] text-amber-200">
                       Only {product.stock} in stock — the server will refuse this quantity.
                     </p>
                   )}
@@ -268,7 +262,7 @@ export function ManualOrderForm({
                       quantity: Math.min(99, Math.max(1, Number.parseInt(event.target.value, 10) || 1)),
                     })
                   }
-                  className={cn(field, "mt-0 w-20")}
+                  className={cn(ADMIN_INPUT, "w-24")}
                 />
 
                 <button
@@ -276,7 +270,7 @@ export function ManualOrderForm({
                   onClick={() => removeLine(line.key)}
                   disabled={lines.length === 1}
                   aria-label="Remove line"
-                  className="mt-1 rounded-md border border-white/10 px-2.5 py-1.5 text-[9.5px] uppercase tracking-[0.14em] text-white/35 transition-colors hover:border-red-400/40 hover:text-red-200 disabled:opacity-30"
+                  className={cn(ADMIN_BTN_DANGER, "h-[46px] rounded-xl px-4")}
                 >
                   Remove
                 </button>
@@ -285,20 +279,17 @@ export function ManualOrderForm({
           })}
         </div>
 
-        {fieldErrors.items && (
-          <p className="mt-2 text-[10.5px] text-red-300/90">{fieldErrors.items}</p>
-        )}
+        {fieldErrors.items && <p className="mt-2.5 text-[12.5px] text-red-300">{fieldErrors.items}</p>}
       </section>
 
-      <section className={panel}>
-        <h2 className="font-display text-[11px] uppercase tracking-[0.2em] text-white/80">
-          Notes
-        </h2>
+      <section className={cn(ADMIN_GLASS_CARD, "p-5 sm:p-6")}>
+        <h2 className={ADMIN_SECTION_HEADING}>Notes</h2>
 
-        <div className="mt-3 grid gap-3">
+        <div className="mt-4 grid gap-4">
           <div>
-            <label htmlFor="m-notes" className={label}>
-              Customer notes <span className="normal-case tracking-normal text-white/20">printed on the booking</span>
+            <label htmlFor="m-notes" className={ADMIN_LABEL}>
+              Customer notes{" "}
+              <span className="normal-case tracking-normal text-white/45">(printed on booking)</span>
             </label>
             <textarea
               id="m-notes"
@@ -307,13 +298,14 @@ export function ManualOrderForm({
               value={customer.notes}
               onChange={(event) => setCustomerField("notes")(event.target.value)}
               placeholder="Wants the fitting done this week…"
-              className={cn(field, "resize-none leading-relaxed")}
+              className={cn(ADMIN_INPUT, "mt-2 resize-none leading-relaxed")}
             />
           </div>
 
           <div>
-            <label htmlFor="m-internal" className={label}>
-              Internal notes <span className="normal-case tracking-normal text-white/20">staff only</span>
+            <label htmlFor="m-internal" className={ADMIN_LABEL}>
+              Internal notes{" "}
+              <span className="normal-case tracking-normal text-white/45">(staff only)</span>
             </label>
             <textarea
               id="m-internal"
@@ -322,25 +314,25 @@ export function ManualOrderForm({
               value={customer.internalNotes}
               onChange={(event) => setCustomerField("internalNotes")(event.target.value)}
               placeholder="Walked in with the part, agreed ₹2,000 fitting…"
-              className={cn(field, "resize-none leading-relaxed")}
+              className={cn(ADMIN_INPUT, "mt-2 resize-none leading-relaxed")}
             />
           </div>
         </div>
       </section>
 
-      <section className={panel}>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <section className={cn(ADMIN_GLASS_CARD, "p-5 sm:p-6")}>
+        <div className="grid gap-4 sm:grid-cols-2">
           <fieldset>
-            <legend className={label}>After saving</legend>
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
+            <legend className={ADMIN_LABEL}>After Saving</legend>
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
               {(["NEW", "CONFIRMED"] as const).map((option) => (
                 <label
                   key={option}
                   className={cn(
-                    "flex cursor-pointer flex-col items-center justify-center rounded-lg border px-2 py-2.5 text-[9.5px] uppercase tracking-[0.14em] transition-colors",
+                    "flex cursor-pointer flex-col items-center justify-center rounded-xl border px-3 py-3 text-[13px] font-semibold uppercase tracking-[0.12em] transition-all",
                     status === option
-                      ? "border-flame-500/50 bg-flame-500/10 text-flame-200"
-                      : "border-white/10 text-white/45 hover:border-white/20 hover:text-white/70",
+                      ? "border-flame-400/65 bg-flame-500/20 text-flame-100"
+                      : "border-white/[0.14] bg-white/[0.04] text-white/70 hover:border-white/25 hover:text-white",
                   )}
                 >
                   <input
@@ -351,39 +343,43 @@ export function ManualOrderForm({
                     onChange={() => setStatus(option)}
                     className="sr-only"
                   />
-                  {option === "NEW" ? "New enquiry" : "Confirmed"}
+                  {option === "NEW" ? "New Enquiry" : "Confirmed"}
                 </label>
               ))}
             </div>
-            <p className="mt-1.5 text-[10px] leading-relaxed text-white/25">
+            <p className="mt-2.5 text-[13px] leading-relaxed text-white/60">
               {status === "CONFIRMED"
-                ? "Stock for counted items is reserved now."
+                ? "Stock for counted items is reserved immediately."
                 : "Nothing is reserved until someone confirms the booking."}
             </p>
           </fieldset>
 
-          <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-3 text-[11.5px] leading-relaxed text-white/45">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.26em] text-white/30">
+          <div className={cn(ADMIN_GLASS_INSET, "px-4 py-4 text-[14px] leading-relaxed text-white/75")}>
+            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-flame-300">
               Estimate · {unitCount} unit{unitCount === 1 ? "" : "s"}
             </p>
-            <p className="mt-1.5 flex justify-between gap-3">
+            <p className="mt-2 flex justify-between gap-3">
               <span>Parts</span>
-              <span className="text-white/70">{formatPaise(subtotal)}</span>
+              <span className="font-semibold text-white">{formatPaise(subtotal)}</span>
             </p>
             <p className="mt-1 flex justify-between gap-3">
               <span>Fitting</span>
-              <span className="text-white/70">{formatPaise(fitting)}</span>
+              <span className="font-semibold text-white">{formatPaise(fitting)}</span>
             </p>
             <p className="mt-1 flex justify-between gap-3">
               <span>GST {taxRate > 0 ? `${taxRate}%` : "off"}</span>
-              <span className="text-white/70">{formatPaise(tax)}</span>
+              <span className="font-semibold text-white">{formatPaise(tax)}</span>
             </p>
-            <p className="mt-2 flex items-baseline justify-between gap-3 border-t border-white/[0.07] pt-2">
-              <span className="text-[9px] uppercase tracking-[0.18em] text-white/35">Total</span>
-              <span className="font-display text-[16px] text-flame-300">{formatPaise(total)}</span>
+            <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-white/[0.12] pt-3">
+              <span className="text-[12.5px] font-bold uppercase tracking-[0.14em] text-white/75">
+                Total
+              </span>
+              <span className="font-display text-[22px] font-bold text-flame-300">
+                {formatPaise(total)}
+              </span>
             </p>
-            <p className="mt-2 text-[10px] text-white/25">
-              Final prices are read from the catalogue and settings when you save.
+            <p className="mt-2 text-[12px] text-white/55">
+              Final prices are read from the database when you save.
             </p>
           </div>
         </div>
@@ -393,35 +389,24 @@ export function ManualOrderForm({
         <p
           role="alert"
           className={cn(
-            "rounded-lg border px-3.5 py-2.5 text-[11.5px] leading-relaxed",
+            "rounded-xl border px-4 py-3 text-[14px] leading-relaxed",
             banner.kind === "ok"
-              ? "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-200/90"
-              : "border-red-400/25 bg-red-400/[0.07] text-red-200/90",
+              ? "border-emerald-400/35 bg-emerald-400/[0.1] text-emerald-100"
+              : "border-red-400/35 bg-red-500/[0.12] text-red-200",
           )}
         >
           {banner.text}
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/admin/orders"
-          className="text-[9.5px] uppercase tracking-[0.18em] text-white/35 transition-colors hover:text-flame-200"
-        >
-          ← All bookings
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link href="/admin/orders" className={cn(ADMIN_LINK_DECOR, "text-[13.5px] uppercase tracking-[0.12em]")}>
+          ← All Orders
         </Link>
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="flex items-center gap-3 rounded-lg bg-flame-500 px-4 py-3 transition-colors duration-200 hover:bg-flame-400 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <span className="font-display text-[11px] font-medium uppercase tracking-[0.16em] text-ink-950">
-            {busy ? "Saving booking…" : "Create booking"}
-          </span>
-          <span aria-hidden className="text-ink-950">
-            →
-          </span>
+        <button type="submit" disabled={busy} className={cn(ADMIN_BTN_PRIMARY, "rounded-xl px-6 py-3.5")}>
+          <span>{busy ? "Saving booking…" : "Create Booking"}</span>
+          <span aria-hidden>→</span>
         </button>
       </div>
     </form>

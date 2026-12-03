@@ -4,14 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import styles from "./AdminShell.module.css";
 
 const iconProps = {
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.6,
+  strokeWidth: 1.75,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
-  className: "h-4 w-4",
+  className: "h-5 w-5 shrink-0",
 };
 
 type NavItem = {
@@ -19,14 +20,12 @@ type NavItem = {
   href: string;
   icon: ReactNode;
   badge?: number;
-  /** Amber marks a warning (low stock); flame marks work waiting on staff. */
   badgeTone?: "flame" | "amber";
 };
 
 /**
- * Sidebar navigation. A client component purely so the active section follows
- * `usePathname()` — with the links rendered on the server, every item either had
- * to look active or none did.
+ * Sidebar navigation across all 8 Admin Panel sections:
+ * Admin, Products, Enquiries, Orders, Customers, Categories, Coupons, Settings.
  */
 export function AdminNav({
   newEnquiries,
@@ -41,14 +40,14 @@ export function AdminNav({
 
   const items: NavItem[] = [
     {
-      label: "Overview",
+      label: "Admin",
       href: "/admin",
       icon: (
         <svg viewBox="0 0 24 24" aria-hidden {...iconProps}>
-          <rect x="3.5" y="3.5" width="7" height="7" rx="1.2" />
-          <rect x="13.5" y="3.5" width="7" height="7" rx="1.2" />
-          <rect x="3.5" y="13.5" width="7" height="7" rx="1.2" />
-          <rect x="13.5" y="13.5" width="7" height="7" rx="1.2" />
+          <rect x="3.5" y="3.5" width="7" height="7" rx="1.4" />
+          <rect x="13.5" y="3.5" width="7" height="7" rx="1.4" />
+          <rect x="3.5" y="13.5" width="7" height="7" rx="1.4" />
+          <rect x="13.5" y="13.5" width="7" height="7" rx="1.4" />
         </svg>
       ),
     },
@@ -128,10 +127,12 @@ export function AdminNav({
   ];
 
   return (
-    <nav aria-label="Admin sections" className="px-3 pb-4 lg:px-3">
-      <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+    <nav aria-label="Admin sections" className="px-3.5 pb-4 lg:px-4">
+      <p className="mb-2.5 hidden px-3 text-[11px] font-bold uppercase tracking-[0.24em] text-white/45 lg:block">
+        Navigation
+      </p>
+      <ul className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
         {items.map((item) => {
-          // "/admin" would otherwise match every page as a prefix.
           const active =
             item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
 
@@ -141,21 +142,26 @@ export function AdminNav({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-[12.5px] font-medium transition-colors duration-200",
-                  active
-                    ? "bg-flame-500/10 text-flame-200 ring-1 ring-inset ring-flame-500/25"
-                    : "text-white/55 hover:bg-white/[0.04] hover:text-white",
+                  "flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-semibold tracking-[0.02em] transition-all duration-200",
+                  active ? styles.navItemActive : styles.navItemIdle,
                 )}
               >
-                {item.icon}
-                {item.label}
+                <span className={active ? "text-flame-300" : "text-white/55"}>{item.icon}</span>
+                <span
+                  className={cn(
+                    active &&
+                      "underline decoration-flame-400/85 decoration-2 underline-offset-[5px]",
+                  )}
+                >
+                  {item.label}
+                </span>
                 {item.badge ? (
                   <span
                     className={cn(
-                      "ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-semibold leading-none",
+                      "ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold leading-none shadow-sm",
                       item.badgeTone === "amber"
-                        ? "bg-amber-400 text-ink-950"
-                        : "bg-flame-500 text-ink-950",
+                        ? "bg-amber-400 text-[#12100e]"
+                        : "bg-gradient-to-r from-[#ff6a12] to-[#ff8f45] text-[#12100e]",
                     )}
                   >
                     {item.badge}

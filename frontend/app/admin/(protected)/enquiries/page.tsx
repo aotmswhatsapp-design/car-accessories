@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import {
+  ADMIN_BADGE,
+  ADMIN_BTN_GLASS,
+  ADMIN_GLASS_CARD_HOVER,
+  ADMIN_GLASS_INSET,
+  ADMIN_LINK_DECOR,
+  ADMIN_PILL_ACTIVE,
+  ADMIN_PILL_IDLE,
+  ADMIN_SKELETON,
+} from "@/components/admin/admin-ui";
 import { EnquiryStatusSelect } from "@/components/admin/enquiry-status-select";
 import { EmptyState, Notice, PageHeader } from "@/components/admin/panel";
 import { getAdminSummary, getEnquiries } from "@/lib/admin-api";
@@ -14,14 +24,13 @@ export const metadata: Metadata = {
 };
 
 const STATUS_TONE: Record<EnquiryStatus, string> = {
-  NEW: "border-flame-500/25 bg-flame-500/10 text-flame-300",
-  CONTACTED: "border-sky-400/25 bg-sky-400/10 text-sky-200",
-  QUOTED: "border-amber-400/25 bg-amber-400/10 text-amber-200",
-  WON: "border-emerald-400/25 bg-emerald-400/10 text-emerald-200",
-  LOST: "border-white/10 bg-white/[0.03] text-white/40",
+  NEW: "border-flame-400/55 bg-flame-500/20 text-flame-200",
+  CONTACTED: "border-sky-400/45 bg-sky-400/15 text-sky-100",
+  QUOTED: "border-amber-400/45 bg-amber-400/15 text-amber-100",
+  WON: "border-emerald-400/45 bg-emerald-400/15 text-emerald-100",
+  LOST: "border-white/20 bg-white/[0.08] text-white/60",
 };
 
-/** wa.me wants digits with a country code; a 10-digit Indian number gets 91. */
 function whatsappNumber(phone: string): string {
   const digits = phone.replace(/\D/g, "");
   return digits.length === 10 ? `91${digits}` : digits.replace(/^0+/, "");
@@ -41,7 +50,7 @@ export default function EnquiriesPage({
       <PageHeader
         eyebrow="Leads"
         title="Enquiries"
-        description="Every submission from the enquiry form on the website lands here, newest first. Ring or WhatsApp from the card, then move the stage along so nothing gets called twice."
+        description="Real-time leads from the website enquiry form. Call or message via WhatsApp straight from each card, then update the stage in the database."
       />
 
       <Suspense fallback={<InboxSkeleton />}>
@@ -65,8 +74,8 @@ async function Inbox({
   if (!enquiries) {
     return (
       <Notice>
-        The API did not answer. Check that the backend is running on port 4000, then reload this
-        page.
+        The API did not answer. Check that the backend is running on port 4000, then click Refresh
+        DB or reload this page.
       </Notice>
     );
   }
@@ -82,7 +91,7 @@ async function Inbox({
 
   return (
     <div className="flex flex-col gap-5">
-      <nav aria-label="Filter by status" className="flex flex-wrap gap-1.5">
+      <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
         {tabs.map((tab) => {
           const active = tab.key === status;
           const href = tab.key ? `/admin/enquiries?status=${tab.key}` : "/admin/enquiries";
@@ -92,19 +101,14 @@ async function Inbox({
               key={tab.label}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-display text-[9.5px] font-medium uppercase tracking-[0.14em] transition-colors duration-200",
-                active
-                  ? "border-flame-500/45 bg-flame-500/15 text-flame-200"
-                  : "border-white/10 text-white/45 hover:border-white/25 hover:text-white/75",
-              )}
+              className={active ? ADMIN_PILL_ACTIVE : ADMIN_PILL_IDLE}
             >
               {tab.label}
               {typeof tab.count === "number" && (
                 <span
                   className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[8.5px] leading-none",
-                    active ? "bg-flame-500 text-ink-950" : "bg-white/10 text-white/50",
+                    "rounded-full px-2 py-0.5 text-[11px] font-bold leading-none",
+                    active ? "bg-flame-400 text-[#12100e]" : "bg-white/15 text-white/80",
                   )}
                 >
                   {tab.count}
@@ -119,10 +123,10 @@ async function Inbox({
         <EmptyState title={status ? `No ${status.toLowerCase()} enquiries` : "No enquiries yet"}>
           {status
             ? "Nothing in this stage right now. Switch back to All to see the whole inbox."
-            : "Every enquiry submitted on the website will appear here the moment it is sent, whether or not the visitor finishes the WhatsApp message."}
+            : "Every enquiry submitted on the website appears here live the moment it is sent."}
         </EmptyState>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-3.5">
           {enquiries.map((enquiry) => (
             <li key={enquiry.id}>
               <EnquiryCard enquiry={enquiry} />
@@ -140,31 +144,27 @@ function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
     `Hi ${enquiry.name}, this is Hunterz Car Accessories about your ${enquiry.service} enquiry.`,
   )}`;
 
-  const action =
-    "rounded-full border border-white/10 px-3 py-1.5 text-[9.5px] uppercase tracking-[0.14em] text-white/55 transition-colors duration-200 hover:border-flame-500/45 hover:text-flame-200";
-
   return (
-    <article className="rounded-xl border border-border bg-ink-900/50 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <article className={cn(ADMIN_GLASS_CARD_HOVER, "p-5 sm:p-6")}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-[14px] font-medium text-white/90">{enquiry.name}</h3>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h3 className="text-[18px] font-bold text-white underline decoration-flame-400/55 decoration-[1.5px] underline-offset-[4px]">
+              {enquiry.name}
+            </h3>
             {enquiry.vehicle && (
-              <span className="rounded border border-white/10 px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-white/40">
+              <span className="rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-0.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white/75">
                 {enquiry.vehicle}
               </span>
             )}
           </div>
 
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px]">
-            <a href={callHref} className="text-white/75 transition-colors hover:text-flame-300">
+          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14.5px]">
+            <a href={callHref} className={ADMIN_LINK_DECOR}>
               {enquiry.phone}
             </a>
             {enquiry.email && (
-              <a
-                href={`mailto:${enquiry.email}`}
-                className="text-white/40 transition-colors hover:text-flame-300"
-              >
+              <a href={`mailto:${enquiry.email}`} className={cn(ADMIN_LINK_DECOR, "text-white/80")}>
                 {enquiry.email}
               </a>
             )}
@@ -174,42 +174,36 @@ function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
         <EnquiryStatusSelect id={enquiry.id} status={enquiry.status} />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span
-          className={`rounded border px-2 py-1 text-[8.5px] font-semibold uppercase tracking-[0.14em] ${STATUS_TONE[enquiry.status]}`}
-        >
-          {enquiry.service}
-        </span>
+      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        <span className={cn(ADMIN_BADGE, STATUS_TONE[enquiry.status])}>{enquiry.service}</span>
         {enquiry.source && (
-          <span className="rounded border border-white/10 px-2 py-1 text-[8.5px] uppercase tracking-[0.14em] text-white/35">
+          <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white/70">
             {enquiry.source}
           </span>
         )}
-        <span className="text-[9.5px] uppercase tracking-[0.14em] text-white/30">
+        <span className="text-[13px] font-medium text-white/60">
           {formatStoreTime(enquiry.createdAt)}
         </span>
         {enquiry.handledBy && (
-          <span className="text-[9.5px] uppercase tracking-[0.14em] text-white/25">
-            · {enquiry.handledBy}
-          </span>
+          <span className="text-[13px] text-white/55">· Handled by {enquiry.handledBy}</span>
         )}
       </div>
 
       {enquiry.requirement && (
-        <p className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[12px] leading-relaxed text-white/65">
+        <p className={cn(ADMIN_GLASS_INSET, "mt-4 px-4 py-3 text-[14.5px] leading-relaxed text-white/85")}>
           {enquiry.requirement}
         </p>
       )}
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <a href={callHref} className={action}>
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        <a href={callHref} className={ADMIN_BTN_GLASS}>
           Call
         </a>
-        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={action}>
+        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={ADMIN_BTN_GLASS}>
           WhatsApp
         </a>
         {enquiry.email && (
-          <a href={`mailto:${enquiry.email}`} className={action}>
+          <a href={`mailto:${enquiry.email}`} className={ADMIN_BTN_GLASS}>
             Email
           </a>
         )}
@@ -220,13 +214,10 @@ function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
 
 function InboxSkeleton() {
   return (
-    <div className="flex flex-col gap-2" aria-hidden>
-      <div className="h-8 w-72 animate-pulse rounded-full bg-white/[0.04]" />
+    <div className="flex flex-col gap-3.5" aria-hidden>
+      <div className={cn(ADMIN_SKELETON, "h-10 w-80 rounded-full")} />
       {[0, 1, 2].map((row) => (
-        <div
-          key={row}
-          className="h-[132px] animate-pulse rounded-xl border border-border bg-ink-900/40"
-        />
+        <div key={row} className={cn(ADMIN_SKELETON, "h-[168px]")} />
       ))}
     </div>
   );

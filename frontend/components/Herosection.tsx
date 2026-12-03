@@ -197,7 +197,7 @@ const FEATURES: Feature[] = [
 const DEFAULT_INDEX = 2;
 
 /** Dwell time per feature before the dial advances on its own. */
-const AUTOPLAY_MS = 6000;
+const AUTOPLAY_MS = 3000;
 
 /** 02 — Alloy Wheels & Stance swaps the car for the rim photo. */
 const WHEEL_INDEX = 1;
@@ -225,6 +225,7 @@ type DialGeometry = {
   W: number;
   H: number;
   rimPath: string;
+  sectorRimPaths: string[];
   wedges: string[];
   dividers: Array<{ x1: number; y1: number; x2: number; y2: number }>;
   dots: Array<{ cx: number; cy: number }>;
@@ -275,18 +276,25 @@ function computeDialGeometry(W: number, H: number): DialGeometry {
     rimPath += `${i === 0 ? "M" : "L"} ${round1(p.x)} ${round1(p.y)} `;
   }
 
-  // Five wedges, extended past the rim so the active sector reads as a beam.
+  // Five wedges & matching rim arc segments so the active tab carries a glowing
+  // orange arc + beam wedge as the dial switches through 01–05.
   const sectorBounds = [tLeftDeg, ...DIVIDER_ANGLES_DEG, tRightDeg];
   const outerExtend = Math.max(W, H) * 0.45;
+  const sectorRimPaths: string[] = [];
   const wedges = sectorBounds.slice(0, 5).map((aStart, i) => {
     const aEnd = sectorBounds[i + 1];
     const pts: string[] = [];
+    let arcPath = "";
     const steps = 16;
     for (let s = 0; s <= steps; s++) {
       const deg = aStart - ((aStart - aEnd) * s) / steps;
       const p = ellipsePoint(e, deg);
-      pts.push(`${round1(p.x)},${round1(p.y)}`);
+      const x = round1(p.x);
+      const y = round1(p.y);
+      pts.push(`${x},${y}`);
+      arcPath += `${s === 0 ? "M" : "L"} ${x} ${y} `;
     }
+    sectorRimPaths.push(arcPath);
     const pEnd = ellipsePoint(e, aEnd);
     const pStart = ellipsePoint(e, aStart);
     pts.push(`${round1(pEnd.x + pEnd.nx * outerExtend)},${round1(pEnd.y + pEnd.ny * outerExtend)}`);
@@ -324,7 +332,7 @@ function computeDialGeometry(W: number, H: number): DialGeometry {
     };
   });
 
-  return { W, H, rimPath, wedges, dividers, dots, items };
+  return { W, H, rimPath, sectorRimPaths, wedges, dividers, dots, items };
 }
 
 /* ==========================================================================
@@ -629,16 +637,29 @@ export default function Herosection() {
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
+              <filter id="orangeArcGlow" x="-20%" y="-40%" width="140%" height="180%">
+                <feGaussianBlur stdDeviation="7" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
               <linearGradient id="rimStrokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="rgba(255, 255, 255, 0.35)" />
-                <stop offset="22%" stopColor="rgba(255, 255, 255, 0.8)" />
-                <stop offset="50%" stopColor="#ffffff" />
-                <stop offset="78%" stopColor="rgba(255, 255, 255, 0.8)" />
-                <stop offset="100%" stopColor="rgba(255, 255, 255, 0.35)" />
+                <stop offset="0%" stopColor="rgba(255, 255, 255, 0.28)" />
+                <stop offset="22%" stopColor="rgba(255, 210, 178, 0.65)" />
+                <stop offset="50%" stopColor="rgba(255, 240, 228, 0.9)" />
+                <stop offset="78%" stopColor="rgba(255, 210, 178, 0.65)" />
+                <stop offset="100%" stopColor="rgba(255, 255, 255, 0.28)" />
+              </linearGradient>
+              <linearGradient id="activeArcStrokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#ff6a12" />
+                <stop offset="50%" stopColor="#ffd1aa" />
+                <stop offset="100%" stopColor="#ff6a12" />
               </linearGradient>
               <linearGradient id="activeSectorGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                <stop offset="0%" stopColor="rgba(255, 255, 255, 0.09)" />
-                <stop offset="100%" stopColor="rgba(255, 255, 255, 0.01)" />
+                <stop offset="0%" stopColor="rgba(255, 118, 32, 0.34)" />
+                <stop offset="48%" stopColor="rgba(255, 106, 18, 0.14)" />
+                <stop offset="100%" stopColor="rgba(255, 106, 18, 0.02)" />
               </linearGradient>
             </defs>
 
@@ -684,6 +705,21 @@ export default function Herosection() {
             />
             <path className={styles["dial-rim-stroke"]} d={geometry.rimPath} />
 
+            {/* Active switching tab orange rim glow along the dome curve */}
+            {geometry.sectorRimPaths[activeIndex] ? (
+              <>
+                <path
+                  className={styles["dial-active-arc-glow"]}
+                  filter="url(#orangeArcGlow)"
+                  d={geometry.sectorRimPaths[activeIndex]}
+                />
+                <path
+                  className={styles["dial-active-arc-stroke"]}
+                  d={geometry.sectorRimPaths[activeIndex]}
+                />
+              </>
+            ) : null}
+
             <g>
               {geometry.dots.map((dot, index) => {
                 const nearActive = index === activeIndex - 1 || index === activeIndex;
@@ -692,10 +728,13 @@ export default function Herosection() {
                     key={index}
                     cx={dot.cx}
                     cy={dot.cy}
-                    r={nearActive ? 4.4 : 3.6}
-                    opacity={nearActive ? 1 : 0.88}
+                    r={nearActive ? 4.8 : 3.4}
+                    opacity={nearActive ? 1 : 0.72}
                     filter="url(#dotGlow)"
-                    className={styles["dial-rim-dot"]}
+                    className={cx(
+                      styles["dial-rim-dot"],
+                      nearActive && styles["is-active-dot"]
+                    )}
                   />
                 );
               })}
@@ -964,12 +1003,19 @@ export default function Herosection() {
             clipped no matter how short the screen is. */}
         <div className={styles["hero-end-curve"]} aria-hidden="true">
           <svg viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
-            <path d="M0 34 C 300 146 1140 146 1440 34 L 1440 120 L 0 120 Z" fill="#34363b" />
+            <defs>
+              <linearGradient id="heroCurveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="rgba(255, 255, 255, 0.14)" />
+                <stop offset="50%" stopColor="rgba(255, 143, 69, 0.45)" />
+                <stop offset="100%" stopColor="rgba(255, 255, 255, 0.14)" />
+              </linearGradient>
+            </defs>
+            <path d="M0 34 C 300 146 1140 146 1440 34 L 1440 120 L 0 120 Z" fill="#1e1f21" />
             <path
               d="M0 34 C 300 146 1140 146 1440 34"
               fill="none"
-              stroke="rgba(255,255,255,0.22)"
-              strokeWidth="1"
+              stroke="url(#heroCurveStroke)"
+              strokeWidth="1.2"
               vectorEffect="non-scaling-stroke"
             />
           </svg>

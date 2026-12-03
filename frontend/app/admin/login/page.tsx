@@ -26,9 +26,12 @@ export default function AdminLoginPage() {
         "See every paid order and move it through fitting",
       ]}
       footnote={
-        <p className="max-w-xs text-[10px] leading-relaxed text-white/30">
+        <p className="max-w-sm text-[13px] leading-relaxed text-white/60">
           Staff accounts are created by the store owner. If you need access, contact the shop on{" "}
-          <a href="tel:+919959895500" className="text-flame-400/80 hover:text-flame-300">
+          <a
+            href="tel:+919959895500"
+            className="font-semibold text-flame-300 underline decoration-flame-400/70 underline-offset-4 hover:text-flame-200"
+          >
             +91 99598 95500
           </a>
           .

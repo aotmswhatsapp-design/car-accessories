@@ -2,18 +2,22 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import {
+  ADMIN_BADGE,
+  ADMIN_BTN_COMPACT,
+  ADMIN_BTN_DANGER,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_GLASS_CARD,
+  ADMIN_GLASS_CARD_HOVER,
+  ADMIN_INPUT,
+  ADMIN_LABEL,
+  ADMIN_LINK_DECOR,
+  ADMIN_SECTION_HEADING,
+} from "@/components/admin/admin-ui";
 import { ApiRequestError, apiFetch } from "@/lib/api";
 import { formatPaise, rupeesToPaise } from "@/lib/format";
 import type { Coupon, DiscountType } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const field =
-  "w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-[16px] text-white placeholder:text-white/25 outline-none transition-colors duration-200 focus:border-flame-500/60 focus:bg-white/[0.04] sm:text-[12px]";
-
-const label = "block text-[8px] font-semibold uppercase tracking-[0.26em] text-white/35";
-
-const button =
-  "rounded-md border px-2.5 py-1.5 text-[9.5px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50";
 
 type FormState = {
   code: string;
@@ -52,7 +56,6 @@ function day(iso: string): string {
   return DAY.format(new Date(iso));
 }
 
-/** `<input type="date">` wants yyyy-mm-dd, the API speaks ISO. */
 function inputDay(iso: string | null): string {
   return iso ? iso.slice(0, 10) : "";
 }
@@ -77,11 +80,6 @@ function fromCoupon(coupon: Coupon): FormState {
   };
 }
 
-/**
- * Discount codes. The rate is validated again when a booking is placed, so a
- * coupon edited or paused here cannot be applied by a cart that was already
- * open — the cart only ever previews.
- */
 export function CouponManager({ coupons }: { coupons: Coupon[] }) {
   const router = useRouter();
 
@@ -175,7 +173,7 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
       setBanner({
         kind: "ok",
         text: editing
-          ? `${shared.code} updated. Open carts will read the new value on their next check.`
+          ? `${shared.code} updated in the database.`
           : `${shared.code} is live. Customers can apply it in the cart.`,
       });
       setEditing(null);
@@ -194,14 +192,14 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
   };
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
-      <div className="order-2 flex flex-col gap-2 xl:order-1">
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_410px] xl:items-start">
+      <div className="order-2 flex flex-col gap-3.5 xl:order-1">
         {coupons.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/10 bg-ink-900/30 px-6 py-10 text-center">
-            <p className="font-display text-[13px] uppercase tracking-[0.18em] text-white/60">
+          <div className="rounded-2xl border border-dashed border-white/20 bg-white/[0.04] px-7 py-12 text-center backdrop-blur-xl">
+            <p className="inline-block font-display text-[17px] font-semibold uppercase tracking-[0.14em] text-white/90 underline decoration-flame-400/70 decoration-2 underline-offset-[6px]">
               No coupons yet
             </p>
-            <p className="mx-auto mt-2 max-w-md text-[12px] leading-relaxed text-white/35">
+            <p className="mx-auto mt-3 max-w-md text-[14.5px] leading-relaxed text-white/65">
               Create one on the right — a percentage off for a launch, or a flat ₹500 off above a
               minimum order.
             </p>
@@ -220,31 +218,34 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
 
       <form
         onSubmit={submit}
-        className="relative order-1 overflow-hidden rounded-xl border border-border bg-ink-900/50 p-4 sm:p-5 xl:order-2 xl:sticky xl:top-6"
+        className={cn(
+          ADMIN_GLASS_CARD,
+          "order-1 overflow-hidden p-5 sm:p-6 xl:order-2 xl:sticky xl:top-6",
+        )}
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-flame-500/45 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-flame-400/70 to-transparent"
         />
 
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-[12px] uppercase tracking-[0.2em] text-white/80">
-            {editing ? `Edit ${editing.code}` : "New coupon"}
+          <h2 className={ADMIN_SECTION_HEADING}>
+            {editing ? `Edit ${editing.code}` : "New Coupon"}
           </h2>
           {editing && (
             <button
               type="button"
               onClick={cancelEdit}
-              className="text-[9px] uppercase tracking-[0.16em] text-white/35 hover:text-white/70"
+              className={cn(ADMIN_LINK_DECOR, "text-[12.5px] uppercase tracking-[0.12em]")}
             >
               Cancel edit
             </button>
           )}
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-5 space-y-4">
           <div>
-            <label htmlFor="cp-code" className={label}>
+            <label htmlFor="cp-code" className={ADMIN_LABEL}>
               Code
             </label>
             <input
@@ -253,15 +254,13 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
               value={form.code}
               onChange={(event) => set("code", event.target.value.toUpperCase())}
               placeholder="LAUNCH10"
-              className={`${field} mt-2 uppercase tracking-[0.12em]`}
+              className={cn(ADMIN_INPUT, "mt-2 font-display uppercase tracking-[0.12em]")}
             />
-            {fieldErrors.code && (
-              <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.code}</p>
-            )}
+            {fieldErrors.code && <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.code}</p>}
           </div>
 
           <div>
-            <label htmlFor="cp-desc" className={label}>
+            <label htmlFor="cp-desc" className={ADMIN_LABEL}>
               Note for the team
             </label>
             <input
@@ -269,21 +268,21 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
               value={form.description}
               onChange={(event) => set("description", event.target.value)}
               placeholder="Launch offer — Instagram"
-              className={`${field} mt-2`}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
           </div>
 
           <fieldset>
-            <legend className={label}>Discount</legend>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            <legend className={ADMIN_LABEL}>Discount Type</legend>
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
               {(["PERCENT", "FLAT"] as const).map((type) => (
                 <label
                   key={type}
                   className={cn(
-                    "flex cursor-pointer items-center justify-center rounded-lg border px-2 py-2 text-[9.5px] uppercase tracking-[0.14em] transition-colors",
+                    "flex cursor-pointer items-center justify-center rounded-xl border px-3 py-2.5 text-[13px] font-semibold uppercase tracking-[0.12em] transition-all",
                     form.type === type
-                      ? "border-flame-500/50 bg-flame-500/10 text-flame-200"
-                      : "border-white/10 text-white/45 hover:border-white/20 hover:text-white/70",
+                      ? "border-flame-400/65 bg-flame-500/20 text-flame-100"
+                      : "border-white/[0.14] bg-white/[0.04] text-white/70 hover:border-white/25 hover:text-white",
                   )}
                 >
                   <input
@@ -294,16 +293,16 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
                     onChange={() => set("type", type)}
                     className="sr-only"
                   />
-                  {type === "PERCENT" ? "Percent" : "Flat ₹"}
+                  {type === "PERCENT" ? "Percent %" : "Flat ₹"}
                 </label>
               ))}
             </div>
           </fieldset>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3.5">
             {form.type === "PERCENT" ? (
               <div>
-                <label htmlFor="cp-percent" className={label}>
+                <label htmlFor="cp-percent" className={ADMIN_LABEL}>
                   Percent off
                 </label>
                 <input
@@ -313,15 +312,15 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
                   value={form.percentOff}
                   onChange={(event) => set("percentOff", event.target.value)}
                   placeholder="10"
-                  className={`${field} mt-2`}
+                  className={cn(ADMIN_INPUT, "mt-2")}
                 />
                 {fieldErrors.percentOff && (
-                  <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.percentOff}</p>
+                  <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.percentOff}</p>
                 )}
               </div>
             ) : (
               <div>
-                <label htmlFor="cp-amount" className={label}>
+                <label htmlFor="cp-amount" className={ADMIN_LABEL}>
                   Amount off (₹)
                 </label>
                 <input
@@ -331,17 +330,17 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
                   value={form.amountOff}
                   onChange={(event) => set("amountOff", event.target.value)}
                   placeholder="500"
-                  className={`${field} mt-2`}
+                  className={cn(ADMIN_INPUT, "mt-2")}
                 />
                 {fieldErrors.amountOff && (
-                  <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.amountOff}</p>
+                  <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.amountOff}</p>
                 )}
               </div>
             )}
 
             <div>
-              <label htmlFor="cp-min" className={label}>
-                Minimum order (₹)
+              <label htmlFor="cp-min" className={ADMIN_LABEL}>
+                Min order (₹)
               </label>
               <input
                 id="cp-min"
@@ -349,15 +348,15 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
                 value={form.minSubtotal}
                 onChange={(event) => set("minSubtotal", event.target.value)}
                 placeholder="0"
-                className={`${field} mt-2`}
+                className={cn(ADMIN_INPUT, "mt-2")}
               />
               {fieldErrors.minSubtotal && (
-                <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.minSubtotal}</p>
+                <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.minSubtotal}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="cp-max" className={label}>
+              <label htmlFor="cp-max" className={ADMIN_LABEL}>
                 Max uses
               </label>
               <input
@@ -366,15 +365,15 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
                 value={form.maxRedemptions}
                 onChange={(event) => set("maxRedemptions", event.target.value)}
                 placeholder="Unlimited"
-                className={`${field} mt-2`}
+                className={cn(ADMIN_INPUT, "mt-2")}
               />
               {fieldErrors.maxRedemptions && (
-                <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.maxRedemptions}</p>
+                <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.maxRedemptions}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="cp-from" className={label}>
+              <label htmlFor="cp-from" className={ADMIN_LABEL}>
                 Starts
               </label>
               <input
@@ -382,12 +381,12 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
                 type="date"
                 value={form.startsAt}
                 onChange={(event) => set("startsAt", event.target.value)}
-                className={`${field} mt-2`}
+                className={cn(ADMIN_INPUT, "mt-2")}
               />
             </div>
 
             <div className="col-span-2">
-              <label htmlFor="cp-to" className={label}>
+              <label htmlFor="cp-to" className={ADMIN_LABEL}>
                 Expires
               </label>
               <input
@@ -395,22 +394,22 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
                 type="date"
                 value={form.expiresAt}
                 onChange={(event) => set("expiresAt", event.target.value)}
-                className={`${field} mt-2`}
+                className={cn(ADMIN_INPUT, "mt-2")}
               />
               {fieldErrors.expiresAt && (
-                <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors.expiresAt}</p>
+                <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors.expiresAt}</p>
               )}
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-white/10 px-3 py-2.5 transition-colors hover:border-white/20">
+          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/[0.14] bg-white/[0.04] px-3.5 py-3 transition-colors hover:border-flame-400/40">
             <input
               type="checkbox"
               checked={form.active}
               onChange={(event) => set("active", event.target.checked)}
-              className="h-3.5 w-3.5 accent-flame-500"
+              className="h-4 w-4 accent-flame-500"
             />
-            <span className="text-[10px] uppercase tracking-[0.16em] text-white/70">
+            <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-white/90">
               Active — allowed in the cart
             </span>
           </label>
@@ -420,27 +419,19 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
           <p
             role="status"
             className={cn(
-              "mt-4 rounded-lg border px-3 py-2 text-[11.5px] leading-relaxed",
+              "mt-4 rounded-xl border px-4 py-3 text-[13.5px] leading-relaxed",
               banner.kind === "ok"
-                ? "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-200/90"
-                : "border-red-400/25 bg-red-400/[0.07] text-red-200/90",
+                ? "border-emerald-400/35 bg-emerald-400/[0.1] text-emerald-100"
+                : "border-red-400/35 bg-red-500/[0.12] text-red-200",
             )}
           >
             {banner.text}
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-4 flex w-full items-center justify-between rounded-lg bg-flame-500 px-4 py-3 text-left transition-colors duration-200 hover:bg-flame-400 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <span className="font-display text-[11px] font-medium uppercase tracking-[0.16em] text-ink-950">
-            {busy ? "Saving…" : editing ? "Save coupon" : "Create coupon"}
-          </span>
-          <span aria-hidden className="text-ink-950">
-            →
-          </span>
+        <button type="submit" disabled={busy} className={cn(ADMIN_BTN_PRIMARY, "mt-5 w-full rounded-xl py-3.5")}>
+          <span>{busy ? "Saving…" : editing ? "Save Coupon" : "Create Coupon"}</span>
+          <span aria-hidden>→</span>
         </button>
       </form>
     </div>
@@ -497,24 +488,23 @@ function CouponRow({
 
   return (
     <article
-      className={cn(
-        "rounded-xl border bg-ink-900/50 p-3.5 transition-colors sm:p-4",
-        editing ? "border-flame-500/45" : "border-border",
-      )}
+      className={cn(ADMIN_GLASS_CARD_HOVER, "p-5 sm:p-6", editing && "border-flame-400/65")}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded border border-flame-500/30 bg-flame-500/[0.08] px-2 py-0.5 font-display text-[11px] tracking-[0.14em] text-flame-300">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="rounded-lg border border-flame-400/50 bg-flame-500/20 px-3 py-1 font-display text-[14px] font-bold tracking-[0.14em] text-flame-200">
               {coupon.code}
             </span>
-            <span className="text-[12.5px] font-medium text-white/85">{value(coupon)}</span>
+            <span className="text-[17px] font-bold text-white underline decoration-flame-400/50 decoration-[1.5px] underline-offset-[4px]">
+              {value(coupon)}
+            </span>
             <span
               className={cn(
-                "rounded-full border px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.14em]",
+                ADMIN_BADGE,
                 coupon.active && !expired && !exhausted
-                  ? "border-emerald-400/35 bg-emerald-400/10 text-emerald-200"
-                  : "border-white/15 bg-white/[0.04] text-white/40",
+                  ? "border-emerald-400/45 bg-emerald-400/15 text-emerald-100"
+                  : "border-white/20 bg-white/[0.08] text-white/60",
               )}
             >
               {expired ? "Expired" : exhausted ? "Used up" : coupon.active ? "Active" : "Paused"}
@@ -522,12 +512,10 @@ function CouponRow({
           </div>
 
           {coupon.description && (
-            <p className="mt-1.5 text-[11.5px] leading-relaxed text-white/40">
-              {coupon.description}
-            </p>
+            <p className="mt-2 text-[14.5px] leading-relaxed text-white/75">{coupon.description}</p>
           )}
 
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-white/40">
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-white/65">
             <span>
               {coupon.minSubtotal > 0
                 ? `Min order ${formatPaise(coupon.minSubtotal)}`
@@ -542,13 +530,9 @@ function CouponRow({
           </div>
         </div>
 
-        <div className="flex flex-col items-end gap-1.5">
-          <div className="flex flex-wrap items-center justify-end gap-1.5">
-            <button
-              type="button"
-              onClick={onEdit}
-              className={`${button} border-white/10 text-white/60 hover:border-flame-500/45 hover:text-flame-200`}
-            >
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button type="button" onClick={onEdit} className={ADMIN_BTN_COMPACT}>
               Edit
             </button>
 
@@ -556,7 +540,7 @@ function CouponRow({
               type="button"
               onClick={toggle}
               disabled={busy !== null}
-              className={`${button} border-white/10 text-white/55 hover:border-flame-500/45 hover:text-flame-200`}
+              className={ADMIN_BTN_COMPACT}
             >
               {busy === "active" ? "…" : coupon.active ? "Pause" : "Activate"}
             </button>
@@ -567,7 +551,7 @@ function CouponRow({
                   type="button"
                   onClick={remove}
                   disabled={busy !== null}
-                  className={`${button} border-red-400/40 bg-red-400/10 text-red-200 hover:bg-red-400/20`}
+                  className={ADMIN_BTN_DANGER}
                 >
                   {busy === "delete" ? "Deleting…" : "Confirm"}
                 </button>
@@ -575,7 +559,7 @@ function CouponRow({
                   type="button"
                   onClick={() => setConfirming(false)}
                   disabled={busy !== null}
-                  className={`${button} border-white/10 text-white/45 hover:text-white/70`}
+                  className={ADMIN_BTN_COMPACT}
                 >
                   Cancel
                 </button>
@@ -586,14 +570,14 @@ function CouponRow({
                 onClick={() => setConfirming(true)}
                 disabled={busy !== null}
                 aria-label={`Delete coupon ${coupon.code}`}
-                className={`${button} border-white/10 text-white/35 hover:border-red-400/40 hover:text-red-200`}
+                className={ADMIN_BTN_DANGER}
               >
                 Delete
               </button>
             )}
           </div>
 
-          {error && <span className="text-[9.5px] text-red-300/85">{error}</span>}
+          {error && <span className="text-[12.5px] text-red-300">{error}</span>}
         </div>
       </div>
     </article>

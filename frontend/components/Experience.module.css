@@ -4,14 +4,14 @@
    ========================================================================== */
 
 .section {
-  /* Hero Crimson Palette (synced with Herosection & TrustedBrands) */
-  --exp-red-spotlight: #fa6166;
-  --exp-red-mid: #e1383f;
-  --exp-red-rich: #b80c10;
-  --exp-red-deep: #70070b;
+  /* Hero Flame Orange Palette (synced with Herosection & TrustedBrands) */
+  --exp-red-spotlight: #ff8f45;
+  --exp-red-mid: #ff6a12;
+  --exp-red-rich: #e2540a;
+  --exp-red-deep: #8f3004;
 
-  /* Titanium Showroom Grey Canvas (flows seamlessly from TrustedBrands #292b30) */
-  --exp-grey-top: #2c2e34;
+  /* Warm Neutral Charcoal / Gunmetal Showroom Grey Canvas */
+  --exp-grey-top: #202124;
 
   /* Interactive pointer parallax variables */
   --exp-px: 0px;
@@ -44,21 +44,21 @@
   background:
     radial-gradient(
       ellipse 68% 58% at 72% 48%,
-      rgba(116, 121, 136, 0.34) 0%,
-      rgba(74, 78, 90, 0.16) 48%,
+      rgba(98, 99, 104, 0.3) 0%,
+      rgba(62, 63, 66, 0.14) 48%,
       transparent 78%
     ),
     radial-gradient(
       ellipse 62% 52% at 18% 24%,
-      rgba(88, 92, 104, 0.28) 0%,
+      rgba(76, 77, 80, 0.24) 0%,
       transparent 72%
     ),
     linear-gradient(
       180deg,
-      #2b2d33 0%,
-      #34373f 42%,
-      #2f3239 78%,
-      #25272d 100%
+      #212224 0%,
+      #292a2d 42%,
+      #252629 78%,
+      #1f2023 100%
     );
 }
 
@@ -96,8 +96,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(225, 56, 63, 0.18) 0%,
-    rgba(184, 12, 16, 0.09) 45%,
+    rgba(255, 106, 18, 0.17) 0%,
+    rgba(226, 84, 10, 0.08) 45%,
     transparent 74%
   );
   filter: blur(78px);
@@ -112,8 +112,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(250, 97, 102, 0.14) 0%,
-    rgba(184, 12, 16, 0.07) 46%,
+    rgba(255, 143, 69, 0.13) 0%,
+    rgba(226, 84, 10, 0.06) 46%,
     transparent 76%
   );
   filter: blur(90px);
@@ -128,7 +128,7 @@
     90deg,
     transparent 0%,
     rgba(255, 255, 255, 0.14) 22%,
-    rgba(250, 97, 102, 0.42) 50%,
+    rgba(255, 143, 69, 0.44) 50%,
     rgba(255, 255, 255, 0.14) 78%,
     transparent 100%
   );
@@ -265,7 +265,7 @@
   height: 2px;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--exp-red-spotlight), var(--exp-red-rich));
-  box-shadow: 0 0 12px rgba(225, 56, 63, 0.55);
+  box-shadow: 0 0 12px rgba(255, 106, 18, 0.55);
 }
 
 .accentRuleHair {
@@ -315,7 +315,7 @@
   height: 5px;
   transform: rotate(45deg);
   background: var(--exp-red-spotlight);
-  box-shadow: 0 0 8px rgba(250, 97, 102, 0.75);
+  box-shadow: 0 0 8px rgba(255, 143, 69, 0.8);
 }
 
 /* CTA Row */
@@ -336,7 +336,7 @@
   overflow: hidden;
   border-radius: 999px;
   padding: 0.95rem 1.85rem;
-  background: linear-gradient(95deg, #b80c10 0%, #e1383f 56%, #fa6166 100%);
+  background: linear-gradient(95deg, #e2540a 0%, #ff6a12 52%, #ff954d 100%);
   color: #ffffff;
   font-size: 12.5px;
   font-weight: 700;
@@ -344,8 +344,8 @@
   text-transform: uppercase;
   text-decoration: none;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 14px 34px -10px rgba(184, 12, 16, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 14px 34px -10px rgba(255, 106, 18, 0.82);
   transition:
     transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.28s ease,
@@ -356,10 +356,10 @@
 .primaryCta:focus-visible {
   outline: none;
   transform: translateY(-2px);
-  filter: brightness(1.08);
+  filter: brightness(1.07);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 18px 40px -10px rgba(225, 56, 63, 0.92);
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 18px 40px -10px rgba(255, 106, 18, 0.92);
 }
 
 .ctaSheen {
@@ -412,8 +412,8 @@
 .secondaryCta:hover,
 .secondaryCta:focus-visible {
   outline: none;
-  border-color: rgba(250, 97, 102, 0.62);
-  background: rgba(184, 12, 16, 0.18);
+  border-color: rgba(255, 143, 69, 0.65);
+  background: rgba(255, 106, 18, 0.18);
   color: #ffffff;
 }
 

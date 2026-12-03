@@ -4,11 +4,11 @@
    ========================================================================== */
 
 .section {
-  --why-red-spotlight: #fa6166;
-  --why-red-mid: #e1383f;
-  --why-red-rich: #b80c10;
+  --why-red-spotlight: #ff8f45;
+  --why-red-mid: #ff6a12;
+  --why-red-rich: #e2540a;
 
-  --why-grey-base: #2d2f35;
+  --why-grey-base: #212224;
 
   position: relative;
   isolation: isolate;
@@ -37,16 +37,16 @@
   background:
     radial-gradient(
       ellipse 72% 54% at 50% 42%,
-      rgba(104, 108, 122, 0.36) 0%,
-      rgba(68, 72, 82, 0.16) 52%,
+      rgba(92, 93, 98, 0.32) 0%,
+      rgba(58, 59, 62, 0.14) 52%,
       transparent 82%
     ),
     linear-gradient(
       180deg,
-      #2b2d33 0%,
-      #343740 36%,
-      #30333b 74%,
-      #26282e 100%
+      #202124 0%,
+      #28292c 36%,
+      #252629 74%,
+      #1f2023 100%
     );
 }
 
@@ -66,7 +66,7 @@
   inset-block: 0;
   left: 0;
   width: 34%;
-  background: linear-gradient(90deg, rgba(38, 40, 46, 0.85) 0%, transparent 100%);
+  background: linear-gradient(90deg, rgba(31, 32, 35, 0.88) 0%, transparent 100%);
 }
 
 .edgeFadeRight {
@@ -74,7 +74,7 @@
   inset-block: 0;
   right: 0;
   width: 34%;
-  background: linear-gradient(270deg, rgba(38, 40, 46, 0.85) 0%, transparent 100%);
+  background: linear-gradient(270deg, rgba(31, 32, 35, 0.88) 0%, transparent 100%);
 }
 
 .crimsonGlowLeft {
@@ -86,8 +86,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(225, 56, 63, 0.18) 0%,
-    rgba(184, 12, 16, 0.08) 45%,
+    rgba(255, 106, 18, 0.17) 0%,
+    rgba(226, 84, 10, 0.08) 45%,
     transparent 74%
   );
   filter: blur(80px);
@@ -102,8 +102,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(250, 97, 102, 0.15) 0%,
-    rgba(184, 12, 16, 0.07) 48%,
+    rgba(255, 143, 69, 0.14) 0%,
+    rgba(226, 84, 10, 0.06) 48%,
     transparent 75%
   );
   filter: blur(90px);
@@ -131,7 +131,7 @@
     90deg,
     transparent 0%,
     rgba(255, 255, 255, 0.14) 24%,
-    rgba(250, 97, 102, 0.44) 50%,
+    rgba(255, 143, 69, 0.44) 50%,
     rgba(255, 255, 255, 0.14) 76%,
     transparent 100%
   );
@@ -286,7 +286,7 @@
     var(--why-red-mid) 54%,
     rgba(255, 255, 255, 0.14) 100%
   );
-  box-shadow: 0 0 12px rgba(225, 56, 63, 0.45);
+  box-shadow: 0 0 12px rgba(255, 106, 18, 0.45);
 }
 
 .description {
@@ -437,10 +437,10 @@
 }
 
 .cardSlot:hover .cardShell {
-  border-color: rgba(250, 97, 102, 0.45);
+  border-color: rgba(255, 143, 69, 0.52);
   box-shadow:
     0 30px 56px -10px rgba(0, 0, 0, 0.58),
-    0 0 28px -8px rgba(225, 56, 63, 0.38),
+    0 0 28px -8px rgba(255, 106, 18, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
@@ -507,15 +507,15 @@
   color: rgba(235, 238, 246, 0.72);
 }
 
-/* Theme Variants (Hero Crimson, Automotive Blue, Studio Violet, Amber) */
+/* Theme Variants (Flame Orange, Automotive Blue, Studio Violet, Amber) */
 .themeCrimson .pinIcon,
 .themeCrimson .cardNumber {
-  color: #ff6b70;
-  text-shadow: 0 0 18px rgba(225, 56, 63, 0.42);
+  color: #ff8f45;
+  text-shadow: 0 0 18px rgba(255, 106, 18, 0.48);
 }
 .themeCrimson .cardInner {
-  background: linear-gradient(160deg, rgba(225, 56, 63, 0.14) 0%, rgba(184, 12, 16, 0.05) 100%);
-  border-color: rgba(250, 97, 102, 0.28);
+  background: linear-gradient(160deg, rgba(255, 106, 18, 0.15) 0%, rgba(226, 84, 10, 0.05) 100%);
+  border-color: rgba(255, 143, 69, 0.3);
 }
 
 .themeBlue .pinIcon,
@@ -590,7 +590,7 @@
   height: 5px;
   transform: rotate(45deg);
   background: var(--why-red-spotlight);
-  box-shadow: 0 0 8px rgba(250, 97, 102, 0.75);
+  box-shadow: 0 0 8px rgba(255, 143, 69, 0.8);
 }
 
 .valueText {
@@ -634,7 +634,7 @@
     transform: translateX(-50%);
     background-image: linear-gradient(
       180deg,
-      rgba(250, 97, 102, 0.62) 0 12px,
+      rgba(255, 143, 69, 0.65) 0 12px,
       transparent 12px 18px
     );
     background-size: 2px 18px;

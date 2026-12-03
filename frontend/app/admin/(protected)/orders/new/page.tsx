@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ADMIN_SKELETON } from "@/components/admin/admin-ui";
 import { ManualOrderForm } from "@/components/admin/manual-order-form";
 import { Notice, PageHeader } from "@/components/admin/panel";
 import { getAdminSettings, getProducts } from "@/lib/admin-api";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "New booking | Hunterz Admin",
+  title: "New Booking | Hunterz Admin",
   robots: { index: false, follow: false },
 };
 
@@ -13,9 +15,9 @@ export default function NewBookingPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        eyebrow="Bookings"
-        title="New booking"
-        description="Take a booking at the counter. Pick the products and quantities; the API prices parts, fitting and GST from the catalogue and the store settings, exactly like a storefront checkout. Creating it as confirmed also reserves counted stock."
+        eyebrow="Orders"
+        title="New Booking"
+        description="Take a counter booking directly into the live database. Parts, fitting charges, and GST are calculated server-side from the catalogue and settings."
       />
 
       <Suspense fallback={<FormSkeleton />}>
@@ -34,8 +36,8 @@ async function Panel() {
   if (!products) {
     return (
       <Notice>
-        The API did not answer. Check that the backend is running on port 4000, then reload this
-        page.
+        The API did not answer. Check that the backend is running on port 4000, then click Refresh
+        DB or reload this page.
       </Notice>
     );
   }
@@ -57,10 +59,7 @@ function FormSkeleton() {
   return (
     <div className="flex max-w-3xl flex-col gap-4" aria-hidden>
       {[0, 1, 2, 3].map((panel) => (
-        <div
-          key={panel}
-          className="h-40 animate-pulse rounded-xl border border-border bg-ink-900/40"
-        />
+        <div key={panel} className={cn(ADMIN_SKELETON, "h-44")} />
       ))}
     </div>
   );

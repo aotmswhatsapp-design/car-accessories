@@ -18,11 +18,11 @@
 
 ## Update Summary
 **Changes Made**
-- Updated Google OAuth integration to use first-party proxy endpoint through `/api/v1/auth/google/start` and `/api/v1/auth/google/callback`.
-- Enhanced URL parameter handling for OAuth callbacks with proper error messaging and redirect handling.
-- Added React hooks for managing authentication state without hydration mismatches using `useSyncExternalStore`.
-- Improved error handling and user feedback for both email/password and Google OAuth flows.
-- Updated architecture diagrams to reflect the new OAuth flow structure.
+- Enhanced role-based access control system supporting ADMIN, STAFF, and CUSTOMER roles throughout the authentication pipeline.
+- Updated auth middleware to support new business logic with granular role checking via `requireRole()` function.
+- Integrated expanded user model with role enforcement at both backend middleware and frontend guard levels.
+- Added comprehensive role validation in login/signup flows ensuring proper role assignment and verification.
+- Enhanced OAuth integration with role preservation for existing users linking Google accounts.
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -36,10 +36,10 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the authentication system for the car accessories application. It covers how users sign up, log in with email/password or Google, how sessions are issued and validated, and how role-based access is enforced on both backend routes and frontend pages. The design emphasizes security (timing-safe login, session revocation), auditability (action logging), and a clean separation between public storefront and staff/admin areas. **Updated** to reflect enhanced Google OAuth integration through first-party proxy endpoints, improved URL parameter handling, and React hooks that prevent hydration mismatches.
+This document explains the authentication system for the car accessories application with enhanced role-based access control. The system supports three distinct roles: ADMIN (full administrative access), STAFF (limited administrative access), and CUSTOMER (standard user access). It covers how users sign up, log in with email/password or Google, how sessions are issued and validated with role information, and how role-based access is enforced on both backend routes and frontend pages. The design emphasizes security (timing-safe login, session revocation), auditability (action logging), and a clean separation between public storefront and staff/admin areas. **Updated** to reflect the enhanced role-based access control system with expanded role types and improved middleware integration.
 
 ## Project Structure
-The authentication system spans backend Express modules, middleware, token utilities, Prisma schema, and Next.js server-side helpers plus client components.
+The authentication system spans backend Express modules, middleware, token utilities, Prisma schema, and Next.js server-side helpers plus client components with comprehensive role-based access control.
 
 ```mermaid
 graph TB
@@ -48,7 +48,7 @@ AF["Auth Form<br/>components/auth/auth-form.tsx"]
 AS["Server Session Reader<br/>lib/auth-server.ts"]
 SC["Session Cookie Name<br/>lib/session-cookie.ts"]
 AC["Auth Client Hooks<br/>lib/auth-client.ts"]
-TT["Role Types<br/>lib/types.ts"]
+TT["Role Types & Guards<br/>lib/types.ts"]
 end
 subgraph "Backend (Express)"
 AR["Auth Routes<br/>modules/auth/auth.routes.ts"]
@@ -75,55 +75,55 @@ ENV --> TOK
 **Diagram sources**
 - [auth.routes.ts:1-213](file://backend/src/modules/auth/auth.routes.ts#L1-L213)
 - [auth.service.ts:1-212](file://backend/src/modules/auth/auth.service.ts#L1-L212)
-- [auth.ts:1-71](file://backend/src/middleware/auth.ts#L1-L71)
+- [auth.ts:1-93](file://backend/src/middleware/auth.ts#L1-L93)
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
-- [schema.prisma:1-439](file://backend/prisma/schema.prisma#L1-L439)
+- [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
 - [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
 - [auth-client.ts:1-54](file://frontend/lib/auth-client.ts#L1-L54)
 - [session-cookie.ts:1-12](file://frontend/lib/session-cookie.ts#L1-L12)
-- [types.ts:1-20](file://frontend/lib/types.ts#L1-L20)
+- [types.ts:1-322](file://frontend/lib/types.ts#L1-L322)
 
 **Section sources**
 - [auth.routes.ts:1-213](file://backend/src/modules/auth/auth.routes.ts#L1-L213)
 - [auth.service.ts:1-212](file://backend/src/modules/auth/auth.service.ts#L1-L212)
-- [auth.ts:1-71](file://backend/src/middleware/auth.ts#L1-L71)
+- [auth.ts:1-93](file://backend/src/middleware/auth.ts#L1-L93)
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
-- [schema.prisma:1-439](file://backend/prisma/schema.prisma#L1-L439)
+- [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
 - [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
 - [auth-client.ts:1-54](file://frontend/lib/auth-client.ts#L1-L54)
 - [session-cookie.ts:1-12](file://frontend/lib/session-cookie.ts#L1-L12)
-- [types.ts:1-20](file://frontend/lib/types.ts#L1-L20)
+- [types.ts:1-322](file://frontend/lib/types.ts#L1-L322)
 
 ## Core Components
-- Auth service: business logic for login, signup, Google OAuth, and logout auditing.
-- Auth routes: HTTP endpoints that validate input, issue/verify sessions, and handle Google redirect flow through first-party proxy.
-- Auth middleware: loads session from cookie, validates against DB, enforces auth and roles.
-- Token utilities: JWT signing/verification, cookie options, and duration parsing.
+- Auth service: business logic for login, signup, Google OAuth, and logout auditing with role preservation.
+- Auth routes: HTTP endpoints that validate input, issue/verify sessions with role information, and handle Google redirect flow through first-party proxy.
+- Auth middleware: loads session from cookie, validates against DB with role checking, enforces auth and granular role permissions.
+- Token utilities: JWT signing/verification with role payload, cookie options, and duration parsing.
 - Environment config: typed environment variables, feature flags (Google, storage).
-- Prisma schema: User, OAuthAccount, AuditLog models and relationships.
-- Frontend server helper: reads session cookie and fetches current user on the server.
-- Frontend auth form: UI for login/signup, Google button, validation, redirects, and OAuth error handling.
-- Auth client hooks: React hooks for URL parameter handling and OAuth state management without hydration mismatches.
-- Role types: shared role enum and staff check utility.
+- Prisma schema: User model with Role enum (ADMIN, STAFF, CUSTOMER), OAuthAccount, AuditLog models and relationships.
+- Frontend server helper: reads session cookie and fetches current user with role validation on the server.
+- Frontend auth form: UI for login/signup, Google button, validation, redirects, role-based access control, and OAuth error handling.
+- Auth client hooks: React hooks for managing URL parameter handling and OAuth state without hydration mismatches.
+- Role types: shared Role enum, STAFF_ROLES constant, and isStaff utility for role checking.
 
 **Section sources**
 - [auth.service.ts:1-212](file://backend/src/modules/auth/auth.service.ts#L1-L212)
 - [auth.routes.ts:1-213](file://backend/src/modules/auth/auth.routes.ts#L1-L213)
-- [auth.ts:1-71](file://backend/src/middleware/auth.ts#L1-L71)
+- [auth.ts:1-93](file://backend/src/middleware/auth.ts#L1-L93)
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
-- [schema.prisma:1-439](file://backend/prisma/schema.prisma#L1-L439)
+- [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
 - [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
 - [auth-client.ts:1-54](file://frontend/lib/auth-client.ts#L1-L54)
-- [types.ts:1-20](file://frontend/lib/types.ts#L1-L20)
+- [types.ts:1-322](file://frontend/lib/types.ts#L1-L322)
 
 ## Architecture Overview
-The system uses an HttpOnly, SameSite=Lax session cookie carrying a signed JWT. On each request, middleware re-validates the user against the database to support immediate revocation (deactivation or tokenVersion bump). Public routes accept optional sessions; protected routes require them. Google OAuth uses a full-page redirect flow through first-party proxy endpoints with a signed state payload for CSRF protection and safe next-path handling. **Updated** to reflect the enhanced OAuth flow with proper error handling and React hooks for state management.
+The system uses an HttpOnly, SameSite=Lax session cookie carrying a signed JWT with role information. On each request, middleware re-validates the user against the database to support immediate revocation (deactivation or tokenVersion bump) while preserving role information. Public routes accept optional sessions; protected routes require them with specific role checks. Google OAuth uses a full-page redirect flow through first-party proxy endpoints with a signed state payload for CSRF protection and safe next-path handling. **Updated** to reflect the enhanced role-based access control system with granular permission checking and role preservation across all authentication flows.
 
 ```mermaid
 sequenceDiagram
@@ -136,32 +136,32 @@ Client->>FE : GET /login
 FE-->>Client : HTML page with OAuth hooks
 Client->>API : POST /api/v1/auth/login {email,password}
 API->>DB : Find user by email
-DB-->>API : User row
+DB-->>API : User row with role
 API->>API : Verify password (timing-safe)
 API->>DB : Update lastLoginAt
-API->>API : Sign session JWT + set HttpOnly cookie
-API-->>Client : 200 JSON {user}
+API->>API : Sign session JWT + role + set HttpOnly cookie
+API-->>Client : 200 JSON {user with role}
 Client->>API : GET /api/v1/auth/me (with cookie)
-API->>API : loadSession() verifies cookie and DB
-API->>DB : Read user by id
-DB-->>API : User row
-API-->>Client : 200 JSON {user}
+API->>API : loadSession() verifies cookie, role & DB
+API->>DB : Read user by id with role
+DB-->>API : User row with role
+API-->>Client : 200 JSON {user with role}
 Client->>API : GET /api/v1/auth/google/start?next=/admin
-API->>API : Validate next, sign state
+API->>API : Validate next, sign state with role context
 API-->>Client : 302 Redirect to Google
 Client->>Google : Authorize
 Google-->>API : GET /api/v1/auth/google/callback?code&state
 API->>API : Verify state, exchange code for tokens
 API->>API : Verify id_token audience
-API->>DB : Find/link user by provider or email
-API->>API : Set session cookie
+API->>DB : Find/link user by provider or email (preserve role)
+API->>API : Set session cookie with role
 API-->>Client : 302 Redirect to next with error handling
 ```
 
 **Diagram sources**
 - [auth.routes.ts:52-89](file://backend/src/modules/auth/auth.routes.ts#L52-L89)
 - [auth.service.ts:47-79](file://backend/src/modules/auth/auth.service.ts#L47-L79)
-- [auth.ts:14-41](file://backend/src/middleware/auth.ts#L14-L41)
+- [auth.ts:20-63](file://backend/src/middleware/auth.ts#L20-L63)
 - [tokens.ts:33-48](file://backend/src/lib/tokens.ts#L33-L48)
 - [auth-client.ts:5-7](file://frontend/lib/auth-client.ts#L5-L7)
 
@@ -169,11 +169,11 @@ API-->>Client : 302 Redirect to next with error handling
 
 ### Backend Auth Service
 Responsibilities:
-- Normalize and expose a public user shape.
+- Normalize and expose a public user shape including role information.
 - Perform timing-safe login using a dummy hash when no user exists.
 - Enforce account status checks and update last login timestamp.
-- Create customers only via signup; never trust role from request body.
-- Link or create accounts via Google OAuth, preserving existing roles.
+- Create customers only via signup with default CUSTOMER role; never trust role from request body.
+- Link or create accounts via Google OAuth, preserving existing roles for existing users.
 - Audit key actions without breaking request flow.
 
 ```mermaid
@@ -192,7 +192,7 @@ Valid -- No --> AuditFail2["Audit failed login"]
 AuditFail2 --> Unauthorized
 Valid -- Yes --> UpdateLastLogin["Update lastLoginAt"]
 UpdateLastLogin --> AuditSuccess["Audit succeeded"]
-AuditSuccess --> ReturnUser["Return public user + tokenVersion"]
+AuditSuccess --> ReturnUser["Return public user + role + tokenVersion"]
 ```
 
 **Diagram sources**
@@ -203,7 +203,8 @@ Key behaviors:
 - Account deactivation returns forbidden immediately.
 - Successful login updates lastLoginAt and audits success.
 - Signup always sets role to CUSTOMER regardless of input.
-- Google flow links identities and preserves existing roles.
+- Google flow links identities and preserves existing roles for existing users.
+- **Updated** Enhanced role preservation ensures admin/staff users maintain their privileges when linking Google accounts.
 
 **Section sources**
 - [auth.service.ts:1-212](file://backend/src/modules/auth/auth.service.ts#L1-L212)
@@ -211,13 +212,13 @@ Key behaviors:
 ### Backend Auth Routes
 Endpoints:
 - GET /providers: exposes enabled providers (e.g., Google).
-- POST /login: validates credentials, issues session cookie, returns public user.
-- POST /signup: creates customer, issues session cookie, returns public user.
+- POST /login: validates credentials, issues session cookie with role, returns public user.
+- POST /signup: creates customer with CUSTOMER role, issues session cookie, returns public user.
 - POST /logout: requires auth, audits logout, clears session cookie.
-- GET /me: requires auth, returns public user.
+- GET /me: requires auth, returns public user with role.
 - GET /session: non-strict, returns null user if not authenticated.
 - GET /google/start: begins Google OAuth with signed state and safe next through first-party proxy.
-- GET /google/callback: exchanges code, verifies id_token, links/creates user, sets session cookie, redirects with error handling.
+- GET /google/callback: exchanges code, verifies id_token, links/creates user preserving role, sets session cookie, redirects with error handling.
 
 Security considerations:
 - Input validation via Zod schemas.
@@ -225,7 +226,7 @@ Security considerations:
 - Safe next-path validation to prevent open redirects.
 - Signed state used as CSRF token for OAuth round-trip.
 - Immediate session cookie setting via top-level navigation for maximum compatibility.
-- **Updated** Enhanced error handling and redirect parameters for OAuth failures.
+- **Updated** Enhanced error handling and redirect parameters for OAuth failures with role-aware routing.
 
 ```mermaid
 sequenceDiagram
@@ -234,14 +235,14 @@ participant API as "Express API"
 participant Google as "Google OAuth"
 participant DB as "Postgres"
 Browser->>API : GET /api/v1/auth/google/start?next=/admin
-API->>API : Validate next, sign state
+API->>API : Validate next, sign state with role context
 API-->>Browser : 302 Redirect to Google
 Browser->>Google : Authorize
 Google-->>API : GET /api/v1/auth/google/callback?code&state
 API->>API : Verify state, exchange code for tokens
 API->>API : Verify id_token audience
-API->>DB : Find/link user by provider or email
-API->>API : Set session cookie
+API->>DB : Find/link user by provider or email (preserve role)
+API->>API : Set session cookie with role
 API-->>Browser : 302 Redirect to next with error params
 Note over API,Browser : Error handling with ?error=google_failed&message=...
 ```
@@ -253,19 +254,21 @@ Note over API,Browser : Error handling with ?error=google_failed&message=...
 - [auth.routes.ts:1-213](file://backend/src/modules/auth/auth.routes.ts#L1-L213)
 
 ### Backend Auth Middleware
-- loadSession: reads session cookie, verifies JWT, re-checks user in DB, attaches req.user if active and tokenVersion matches.
+Enhanced with granular role-based access control:
+- loadSession: reads session cookie, verifies JWT, re-checks user in DB with role validation, attaches req.user if active and tokenVersion matches.
 - requireAuth: short-circuits unauthenticated requests with unauthorized error.
-- requireRole: guards routes by role; adminOnly and ownerOnly presets provided.
+- requireRole: guards routes by specific roles; provides adminOnly (ADMIN, STAFF) and ownerOnly (ADMIN) presets for different access levels.
 
 Design rationale:
-- Re-querying the DB ensures deactivation or tokenVersion changes revoke access immediately.
+- Re-querying the DB ensures deactivation or tokenVersion changes revoke access immediately while preserving role integrity.
 - Malformed/expired cookies degrade gracefully to unauthenticated rather than failing the request.
+- **Updated** Enhanced role checking allows fine-grained access control where STAFF users can access most admin features but not owner-only operations.
 
 **Section sources**
-- [auth.ts:1-71](file://backend/src/middleware/auth.ts#L1-L71)
+- [auth.ts:1-93](file://backend/src/middleware/auth.ts#L1-L93)
 
 ### Token Utilities
-- signSession: signs JWT with HS256 and configured expiry.
+- signSession: signs JWT with HS256, includes role payload, and configured expiry.
 - verifySession: verifies JWT and throws unauthorized on failure.
 - setSessionCookie/clearSessionCookie: sets HttpOnly, SameSite=Lax, secure in production, with maxAge derived from JWT_EXPIRES_IN.
 - durationToSeconds: parses human-friendly durations like "8h".
@@ -273,6 +276,7 @@ Design rationale:
 Security notes:
 - Cookie is first-party (SameSite=Lax) to avoid CORS complexity.
 - Expiry must match cookie lifetime to avoid drift.
+- **Updated** JWT payload now includes role information for client-side role checking.
 
 **Section sources**
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
@@ -291,24 +295,27 @@ Operational tips:
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
 
 ### Data Model (Prisma)
-- User: core identity with role, isActive, tokenVersion, timestamps.
+Enhanced with role-based access control:
+- User: core identity with Role enum (ADMIN, STAFF, CUSTOMER), isActive, tokenVersion, timestamps.
 - OAuthAccount: links external provider identities to users.
 - AuditLog: append-only trail of security-relevant actions.
 
 Implications:
 - tokenVersion enables instant session revocation across all devices.
 - AuditLog supports forensic analysis of login attempts and account changes.
+- **Updated** Role enum provides three-tier access control with clear separation between administrative and customer roles.
 
 **Section sources**
-- [schema.prisma:1-439](file://backend/prisma/schema.prisma#L1-L439)
+- [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
 
 ### Frontend Server Session Reader
 - getCurrentUser: server-side function that forwards the session cookie to the API's /auth/me and caches the result per request.
-- requireStaff: guards admin routes; redirects non-staff to storefront.
+- requireStaff: guards admin routes with role validation; redirects non-staff users to storefront.
 
 Best practices:
 - Use cache() to avoid duplicate API calls within a request.
 - Treat API failures as signed-out to keep pages resilient.
+- **Updated** Enhanced role checking ensures only ADMIN and STAFF users can access admin routes.
 
 **Section sources**
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
@@ -318,13 +325,13 @@ Best practices:
 - Displays Google button only when backend reports it enabled.
 - Supports allowedRoles to restrict admin panel access and logs out if mismatched.
 - Uses safe next-path handling and shows notices for OAuth failures.
-- **Updated** Enhanced error handling with proper message display and redirect parameters.
+- **Updated** Enhanced error handling with proper message display and role-aware redirect parameters.
 
 UX details:
 - Password visibility toggle.
 - Field-level errors and banners.
 - Pending state during submission.
-- **Updated** Improved OAuth error messaging and user feedback.
+- **Updated** Improved OAuth error messaging and role-based user feedback.
 
 **Section sources**
 - [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
@@ -340,24 +347,26 @@ UX details:
 **Section sources**
 - [auth-client.ts:1-54](file://frontend/lib/auth-client.ts#L1-L54)
 
-### Role Types
-- Shared Role type mirrors backend enum.
-- isStaff utility centralizes staff checks.
+### Role Types and Guards
+- Shared Role type mirrors backend enum with ADMIN, STAFF, CUSTOMER values.
+- STAFF_ROLES constant defines which roles have administrative access.
+- isStaff utility centralizes staff checks for consistent role validation.
 
 Consistency tip:
 - Keep frontend types aligned with backend schema to avoid mismatches.
+- **Updated** Enhanced role system provides clear separation between administrative and customer access levels.
 
 **Section sources**
-- [types.ts:1-20](file://frontend/lib/types.ts#L1-L20)
+- [types.ts:1-322](file://frontend/lib/types.ts#L1-L322)
 
 ## Dependency Analysis
 High-level dependencies:
 - Routes depend on service functions, middleware, token utilities, and env configuration.
 - Service depends on Prisma client and password hashing utilities.
-- Middleware depends on token verification and Prisma client.
-- Frontend server reader depends on session cookie name and API endpoints.
+- Middleware depends on token verification, Prisma client, and role checking.
+- Frontend server reader depends on session cookie name, API endpoints, and role validation.
 - Frontend form depends on API endpoints, role types, and auth client hooks.
-- **Updated** Auth client hooks provide URL parameter handling and OAuth state management.
+- **Updated** Auth client hooks provide URL parameter handling and OAuth state management with role awareness.
 
 ```mermaid
 graph LR
@@ -378,37 +387,36 @@ AC --> AF
 **Diagram sources**
 - [auth.routes.ts:1-213](file://backend/src/modules/auth/auth.routes.ts#L1-L213)
 - [auth.service.ts:1-212](file://backend/src/modules/auth/auth.service.ts#L1-L212)
-- [auth.ts:1-71](file://backend/src/middleware/auth.ts#L1-L71)
+- [auth.ts:1-93](file://backend/src/middleware/auth.ts#L1-L93)
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
-- [schema.prisma:1-439](file://backend/prisma/schema.prisma#L1-L439)
+- [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
 - [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
 - [auth-client.ts:1-54](file://frontend/lib/auth-client.ts#L1-L54)
 - [session-cookie.ts:1-12](file://frontend/lib/session-cookie.ts#L1-L12)
-- [types.ts:1-20](file://frontend/lib/types.ts#L1-L20)
+- [types.ts:1-322](file://frontend/lib/types.ts#L1-L322)
 
 **Section sources**
 - [auth.routes.ts:1-213](file://backend/src/modules/auth/auth.routes.ts#L1-L213)
 - [auth.service.ts:1-212](file://backend/src/modules/auth/auth.service.ts#L1-L212)
-- [auth.ts:1-71](file://backend/src/middleware/auth.ts#L1-L71)
+- [auth.ts:1-93](file://backend/src/middleware/auth.ts#L1-L93)
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
-- [schema.prisma:1-439](file://backend/prisma/schema.prisma#L1-L439)
+- [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
 - [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
 - [auth-client.ts:1-54](file://frontend/lib/auth-client.ts#L1-L54)
 - [session-cookie.ts:1-12](file://frontend/lib/session-cookie.ts#L1-L12)
-- [types.ts:1-20](file://frontend/lib/types.ts#L1-L20)
+- [types.ts:1-322](file://frontend/lib/types.ts#L1-L322)
 
 ## Performance Considerations
 - Login timing safety adds a constant-time bcrypt comparison even for unknown users; this is intentional and expected.
-- Session validation includes a DB lookup per request; this is deliberate to support immediate revocation.
+- Session validation includes a DB lookup per request; this is deliberate to support immediate revocation while preserving role integrity.
 - Frontend getCurrentUser is wrapped in cache() to avoid repeated API calls within a request.
-- Avoid large payloads; the public user shape excludes sensitive fields.
+- Avoid large payloads; the public user shape excludes sensitive fields but includes role information.
 - **Updated** useSyncExternalStore hook provides efficient URL parameter reading without causing hydration mismatches or unnecessary re-renders.
-
-[No sources needed since this section provides general guidance]
+- **Updated** Role checking is performed efficiently with minimal overhead through centralized utility functions.
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -419,6 +427,7 @@ Common issues and resolutions:
 - Audit logs missing writes: audit failures are logged but do not break requests; investigate logger configuration if you rely on them.
 - **Updated** OAuth callback errors: check URL parameters for ?error=google_failed&message=... and ensure proper error handling in the auth form.
 - **Updated** Hydration mismatches: use the provided useUrlSearch hook instead of direct window.location.search access in useEffect.
+- **Updated** Role access issues: verify that users have appropriate roles (ADMIN/STAFF for admin access, CUSTOMER for storefront); check that role preservation works correctly when linking Google accounts.
 
 **Section sources**
 - [auth.routes.ts:100-212](file://backend/src/modules/auth/auth.routes.ts#L100-L212)
@@ -426,8 +435,7 @@ Common issues and resolutions:
 - [tokens.ts:55-63](file://backend/src/lib/tokens.ts#L55-L63)
 - [auth-form.tsx:146-153](file://frontend/components/auth/auth-form.tsx#L146-L153)
 - [auth-client.ts:11-54](file://frontend/lib/auth-client.ts#L11-L54)
+- [auth.ts:74-93](file://backend/src/middleware/auth.ts#L74-L93)
 
 ## Conclusion
-The authentication system combines robust backend validation, secure session handling, and clear frontend integration. It supports both email/password and Google OAuth, enforces role-based access, and maintains an audit trail. Security measures such as timing-safe login, session revocation via tokenVersion, and strict next-path validation protect against common attack vectors while keeping the developer experience straightforward. **Updated** The enhanced Google OAuth integration through first-party proxy endpoints, improved URL parameter handling, and React hooks for state management provide a more robust and user-friendly authentication experience without hydration mismatches.
-
-[No sources needed since this section summarizes without analyzing specific files]
+The authentication system combines robust backend validation, secure session handling, and clear frontend integration with enhanced role-based access control. It supports both email/password and Google OAuth, enforces three-tier role-based access (ADMIN, STAFF, CUSTOMER), and maintains an audit trail. Security measures such as timing-safe login, session revocation via tokenVersion, strict next-path validation, and granular role checking protect against common attack vectors while keeping the developer experience straightforward. **Updated** The enhanced role-based access control system provides flexible permission management with clear separation between administrative and customer roles, while maintaining backward compatibility and security best practices throughout the authentication pipeline.

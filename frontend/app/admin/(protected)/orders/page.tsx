@@ -1,6 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import {
+  ADMIN_BTN_GLASS,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_GLASS_CARD_HOVER,
+  ADMIN_GLASS_INSET,
+  ADMIN_LINK_DECOR,
+  ADMIN_PILL_ACTIVE,
+  ADMIN_PILL_IDLE,
+  ADMIN_SKELETON,
+  ADMIN_TITLE_LINK,
+} from "@/components/admin/admin-ui";
 import { OrderFilters } from "@/components/admin/order-filters";
 import { OrderStatusSelect } from "@/components/admin/order-status-select";
 import { EmptyState, Notice, PageHeader } from "@/components/admin/panel";
@@ -17,7 +28,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Bookings | Hunterz Admin",
+  title: "Orders | Hunterz Admin",
   robots: { index: false, follow: false },
 };
 
@@ -33,12 +44,10 @@ function oneOf<T extends string>(options: readonly T[], value: string | undefine
   return options.find((option) => option === value);
 }
 
-/** Store-time day filter; anything else is ignored rather than rejected. */
 function isoDay(value: string | undefined): string | undefined {
   return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
 }
 
-/** wa.me wants digits with a country code; a 10-digit Indian number gets 91. */
 function whatsappNumber(phone: string): string {
   const digits = phone.replace(/\D/g, "");
   return digits.length === 10 ? `91${digits}` : digits.replace(/^0+/, "");
@@ -49,14 +58,11 @@ export default function OrdersPage({ searchParams }: { searchParams: SearchParam
     <div className="flex flex-col gap-8">
       <PageHeader
         eyebrow="Storefront"
-        title="Bookings"
-        description="Every cart checked out on the website, plus walk-in bookings taken at the counter. Search by reference, name or phone, narrow by day, then move the booking along. Nothing here is charged online — payment happens at the store."
+        title="Orders"
+        description="Live storefront checkouts and walk-in counter bookings fetched directly from the database. Filter by date, code, customer, or stage."
         action={
-          <Link
-            href="/admin/orders/new"
-            className="rounded-full bg-flame-500 px-4 py-2 font-display text-[9.5px] font-semibold uppercase tracking-[0.16em] text-ink-950 transition-colors hover:bg-flame-400"
-          >
-            New booking
+          <Link href="/admin/orders/new" className={ADMIN_BTN_PRIMARY}>
+            + New Booking
           </Link>
         }
       />
@@ -85,13 +91,12 @@ async function Bookings({ searchParams }: { searchParams: SearchParams }) {
   if (!result) {
     return (
       <Notice>
-        The API did not answer. Check that the backend is running on port 4000, then reload this
-        page.
+        The API did not answer. Check that the backend is running on port 4000, then click Refresh
+        DB or reload this page.
       </Notice>
     );
   }
 
-  /** Status tabs keep the search and the date range the staff already set. */
   const tabHref = (next: OrderStatus | undefined) => {
     const search = new URLSearchParams();
     if (q) search.set("q", q);
@@ -101,7 +106,6 @@ async function Bookings({ searchParams }: { searchParams: SearchParams }) {
     if (next) search.set("status", next);
 
     const encoded = search.toString();
-
     return encoded ? `/admin/orders?${encoded}` : "/admin/orders";
   };
 
@@ -117,10 +121,10 @@ async function Bookings({ searchParams }: { searchParams: SearchParams }) {
   const filtered = Boolean(q) || Boolean(from) || Boolean(to) || sort !== "newest";
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <OrderFilters current={{ q, from, to, status, sort }} />
 
-      <nav aria-label="Filter by status" className="flex flex-wrap gap-1.5">
+      <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
         {tabs.map((tab) => {
           const active = tab.key === status;
 
@@ -129,19 +133,14 @@ async function Bookings({ searchParams }: { searchParams: SearchParams }) {
               key={tab.label}
               href={tabHref(tab.key)}
               aria-current={active ? "page" : undefined}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-display text-[9.5px] font-medium uppercase tracking-[0.14em] transition-colors duration-200",
-                active
-                  ? "border-flame-500/45 bg-flame-500/15 text-flame-200"
-                  : "border-white/10 text-white/45 hover:border-white/25 hover:text-white/75",
-              )}
+              className={active ? ADMIN_PILL_ACTIVE : ADMIN_PILL_IDLE}
             >
               {tab.label}
               {typeof tab.count === "number" && (
                 <span
                   className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[8.5px] leading-none",
-                    active ? "bg-flame-500 text-ink-950" : "bg-white/10 text-white/50",
+                    "rounded-full px-2 py-0.5 text-[11px] font-bold leading-none",
+                    active ? "bg-flame-400 text-[#12100e]" : "bg-white/15 text-white/80",
                   )}
                 >
                   {tab.count}
@@ -170,7 +169,7 @@ async function Bookings({ searchParams }: { searchParams: SearchParams }) {
         </EmptyState>
       ) : (
         <>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3.5">
             {result.orders.map((order) => (
               <li key={order.id}>
                 <OrderCard order={order} />
@@ -204,46 +203,37 @@ function OrderCard({ order }: { order: Order }) {
     `Hi ${order.name}, this is Hunterz Car Accessories about your booking ${order.code}.`,
   )}`;
 
-  const action =
-    "rounded-full border border-white/10 px-3 py-1.5 text-[9.5px] uppercase tracking-[0.14em] text-white/55 transition-colors duration-200 hover:border-flame-500/45 hover:text-flame-200";
-
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <article className="rounded-xl border border-border bg-ink-900/50 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <article className={cn(ADMIN_GLASS_CARD_HOVER, "p-5 sm:p-6")}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href={`/admin/orders/${order.id}`}
-              className="rounded border border-flame-500/30 bg-flame-500/[0.08] px-1.5 py-0.5 font-display text-[9.5px] tracking-[0.14em] text-flame-300 transition-colors hover:border-flame-500/60 hover:text-flame-200"
+              className="rounded-lg border border-flame-400/50 bg-flame-500/15 px-2.5 py-1 font-display text-[13px] font-bold tracking-[0.12em] text-flame-200 transition-colors hover:border-flame-300 hover:bg-flame-500/25"
             >
               {order.code}
             </Link>
-            <h3 className="text-[14px] font-medium text-white/90">
-              <Link
-                href={`/admin/orders/${order.id}`}
-                className="transition-colors hover:text-flame-200"
-              >
+            <h3 className="text-[18px] font-bold">
+              <Link href={`/admin/orders/${order.id}`} className={ADMIN_TITLE_LINK}>
                 {order.name}
               </Link>
             </h3>
             {order.vehicle && (
-              <span className="rounded border border-white/10 px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-white/40">
+              <span className="rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-0.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white/75">
                 {order.vehicle}
               </span>
             )}
           </div>
 
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px]">
-            <a href={callHref} className="text-white/75 transition-colors hover:text-flame-300">
+          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14.5px]">
+            <a href={callHref} className={ADMIN_LINK_DECOR}>
               {order.phone}
             </a>
             {order.email && (
-              <a
-                href={`mailto:${order.email}`}
-                className="text-white/40 transition-colors hover:text-flame-300"
-              >
+              <a href={`mailto:${order.email}`} className={cn(ADMIN_LINK_DECOR, "text-white/80")}>
                 {order.email}
               </a>
             )}
@@ -253,89 +243,84 @@ function OrderCard({ order }: { order: Order }) {
         <OrderStatusSelect id={order.id} status={order.status} />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="text-[9.5px] uppercase tracking-[0.14em] text-white/30">
-          {formatStoreTime(order.createdAt)}
-        </span>
-        <span className="text-[9.5px] uppercase tracking-[0.14em] text-white/20">
+      <div className="mt-4 flex flex-wrap items-center gap-2.5 text-[13px]">
+        <span className="font-medium text-white/65">{formatStoreTime(order.createdAt)}</span>
+        <span className="text-white/50">
           · {itemCount} item{itemCount === 1 ? "" : "s"}
         </span>
-        {order.handledBy && (
-          <span className="text-[9.5px] uppercase tracking-[0.14em] text-white/25">
-            · handled by {order.handledBy}
-          </span>
-        )}
+        {order.handledBy && <span className="text-white/55">· Handled by {order.handledBy}</span>}
         {order.stockReduced && (
-          <span className="rounded border border-amber-400/30 bg-amber-400/[0.08] px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-amber-200/85">
-            stock held
+          <span className="rounded-full border border-amber-400/45 bg-amber-400/15 px-2.5 py-0.5 text-[11.5px] font-bold uppercase tracking-[0.1em] text-amber-100">
+            Stock held
           </span>
         )}
         {order.internalNotes && (
-          <span className="rounded border border-sky-400/30 bg-sky-400/[0.08] px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-sky-200/85">
-            staff note
+          <span className="rounded-full border border-sky-400/45 bg-sky-400/15 px-2.5 py-0.5 text-[11.5px] font-bold uppercase tracking-[0.1em] text-sky-100">
+            Staff note
           </span>
         )}
       </div>
 
-      <ul className="mt-3 space-y-1.5 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5">
+      <ul className={cn(ADMIN_GLASS_INSET, "mt-4 space-y-2 px-4 py-3.5")}>
         {order.items.slice(0, 4).map((item) => (
-          <li key={item.id} className="flex items-baseline justify-between gap-3 text-[12px]">
-            <span className="min-w-0 truncate text-white/70">
+          <li key={item.id} className="flex items-baseline justify-between gap-3 text-[14.5px]">
+            <span className="min-w-0 truncate text-white/90">
               {item.name}
-              <span className="ml-1.5 text-white/35">× {item.quantity}</span>
+              <span className="ml-2 text-white/55">× {item.quantity}</span>
             </span>
-            <span className="shrink-0 text-white/55">
+            <span className="shrink-0 font-semibold text-white/85">
               {formatPaise((item.price + item.fittingCharge) * item.quantity)}
             </span>
           </li>
         ))}
         {order.items.length > 4 && (
-          <li className="text-[10.5px] uppercase tracking-[0.14em] text-white/30">
+          <li className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-flame-300">
             + {order.items.length - 4} more line{order.items.length - 4 === 1 ? "" : "s"}
           </li>
         )}
       </ul>
 
       {(order.discount > 0 || order.taxRate > 0) && (
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-white/35">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-white/65">
           {order.discount > 0 && (
-            <span className="text-emerald-300/80">
+            <span className="font-semibold text-emerald-300">
               Coupon {order.couponCode}: − {formatPaise(order.discount)}
             </span>
           )}
           {order.taxRate > 0 && (
             <span>
-              GST {order.taxRate}%: <span className="text-white/55">{formatPaise(order.tax)}</span>
+              GST {order.taxRate}%:{" "}
+              <span className="font-semibold text-white/85">{formatPaise(order.tax)}</span>
             </span>
           )}
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <p className="text-[11px] uppercase tracking-[0.14em] text-white/35">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-t border-white/[0.1] pt-4">
+        <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-white/65">
           Total{" "}
-          <span className="ml-1.5 font-display text-[15px] normal-case tracking-normal text-flame-300">
+          <span className="ml-2 font-display text-[22px] font-bold normal-case tracking-normal text-flame-300">
             {formatPaise(order.total)}
           </span>
           {order.fitting > 0 && (
-            <span className="ml-2 text-[9px] text-white/25">
-              incl. {formatPaise(order.fitting)} fitting
+            <span className="ml-2 text-[12.5px] normal-case tracking-normal text-white/55">
+              (incl. {formatPaise(order.fitting)} fitting)
             </span>
           )}
         </p>
 
         <div className="flex flex-wrap gap-2">
-          <Link href={`/admin/orders/${order.id}`} className={action}>
-            Open booking
+          <Link href={`/admin/orders/${order.id}`} className={ADMIN_BTN_GLASS}>
+            Open Booking
           </Link>
-          <a href={callHref} className={action}>
+          <a href={callHref} className={ADMIN_BTN_GLASS}>
             Call
           </a>
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={action}>
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={ADMIN_BTN_GLASS}>
             WhatsApp
           </a>
           {order.email && (
-            <a href={`mailto:${order.email}`} className={action}>
+            <a href={`mailto:${order.email}`} className={ADMIN_BTN_GLASS}>
               Email
             </a>
           )}
@@ -343,7 +328,7 @@ function OrderCard({ order }: { order: Order }) {
       </div>
 
       {order.notes && (
-        <p className="mt-3 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[12px] leading-relaxed text-white/65">
+        <p className={cn(ADMIN_GLASS_INSET, "mt-4 px-4 py-3 text-[14px] leading-relaxed text-white/80")}>
           {order.notes}
         </p>
       )}
@@ -353,14 +338,11 @@ function OrderCard({ order }: { order: Order }) {
 
 function BookingsSkeleton() {
   return (
-    <div className="flex flex-col gap-2" aria-hidden>
-      <div className="h-16 animate-pulse rounded-lg bg-white/[0.04]" />
-      <div className="h-8 w-80 animate-pulse rounded-full bg-white/[0.04]" />
+    <div className="flex flex-col gap-3.5" aria-hidden>
+      <div className={cn(ADMIN_SKELETON, "h-20")} />
+      <div className={cn(ADMIN_SKELETON, "h-10 w-96 rounded-full")} />
       {[0, 1, 2].map((row) => (
-        <div
-          key={row}
-          className="h-[168px] animate-pulse rounded-xl border border-border bg-ink-900/40"
-        />
+        <div key={row} className={cn(ADMIN_SKELETON, "h-[210px]")} />
       ))}
     </div>
   );

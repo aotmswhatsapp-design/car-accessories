@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ADMIN_SKELETON } from "@/components/admin/admin-ui";
 import { Notice, PageHeader } from "@/components/admin/panel";
 import { SettingsForm } from "@/components/admin/settings-form";
 import { getAdminSettings } from "@/lib/admin-api";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Settings | Hunterz Admin",
@@ -13,9 +15,9 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        eyebrow="Store"
+        eyebrow="Store Configuration"
         title="Settings"
-        description="The GST rate the shop adds at checkout, store details printed on bookings, and the stock level that triggers low-stock alerts. Changing the GST rate only affects bookings placed after you save."
+        description="Live store settings from the database — configure GST checkout rate, low-stock alert threshold, and official store invoice details."
       />
 
       <div className="max-w-3xl">
@@ -33,8 +35,8 @@ async function SettingsPanel() {
   if (!settings) {
     return (
       <Notice>
-        The API did not answer. Check that the backend is running on port 4000, then reload this
-        page.
+        The API did not answer. Check that the backend is running on port 4000, then click Refresh
+        DB or reload this page.
       </Notice>
     );
   }
@@ -44,10 +46,10 @@ async function SettingsPanel() {
 
 function SettingsSkeleton() {
   return (
-    <div className="flex flex-col gap-4" aria-hidden>
-      <div className="h-[236px] animate-pulse rounded-xl border border-border bg-ink-900/40" />
-      <div className="h-[188px] animate-pulse rounded-xl border border-border bg-ink-900/40" />
-      <div className="h-[268px] animate-pulse rounded-xl border border-border bg-ink-900/40" />
+    <div className="flex flex-col gap-5" aria-hidden>
+      <div className={cn(ADMIN_SKELETON, "h-[250px]")} />
+      <div className={cn(ADMIN_SKELETON, "h-[210px]")} />
+      <div className={cn(ADMIN_SKELETON, "h-[290px]")} />
     </div>
   );
 }

@@ -1,0 +1,225 @@
+/* ==========================================================================
+   HUNTERZ ADMIN — Warm Charcoal Grey Canvas + Liquid Frosted Glassmorphism
+   Synced with Herosection Obsidian/Grey + Flame Orange (#ff6a12 / #ff8f45)
+   ========================================================================== */
+
+.root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background-color: #212225;
+  color: #f7f5f2;
+  font-family: var(--font-montserrat), var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: clip;
+}
+
+/* Layered Warm Charcoal / Titanium Grey Showroom Backdrop */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.greyWash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 78% 52% at 52% 18%,
+      rgba(104, 107, 114, 0.34) 0%,
+      rgba(62, 64, 70, 0.16) 46%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      #1f2023 0%,
+      #292a2e 38%,
+      #25262a 74%,
+      #1d1e21 100%
+    );
+}
+
+.studioGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.38;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(110% 90% at 50% 35%, #000000 18%, transparent 88%);
+  -webkit-mask-image: radial-gradient(110% 90% at 50% 35%, #000000 18%, transparent 88%);
+}
+
+/* Warm Flame-Orange & Silver Ambient Light Orbs for Authentic Glass Refraction */
+.orbOrangeTop {
+  position: absolute;
+  top: -120px;
+  left: 12%;
+  width: clamp(320px, 36vw, 540px);
+  height: clamp(320px, 36vw, 540px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 106, 18, 0.22) 0%,
+    rgba(226, 84, 10, 0.09) 46%,
+    transparent 74%
+  );
+  filter: blur(88px);
+}
+
+.orbAmberRight {
+  position: absolute;
+  right: -80px;
+  top: 28%;
+  width: clamp(340px, 38vw, 560px);
+  height: clamp(340px, 38vw, 560px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 148, 72, 0.17) 0%,
+    rgba(196, 84, 20, 0.08) 48%,
+    transparent 76%
+  );
+  filter: blur(94px);
+}
+
+.orbSilverBottom {
+  position: absolute;
+  bottom: -140px;
+  left: 36%;
+  width: clamp(360px, 42vw, 620px);
+  height: clamp(260px, 28vw, 420px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(218, 222, 232, 0.12) 0%,
+    rgba(255, 128, 48, 0.07) 52%,
+    transparent 76%
+  );
+  filter: blur(96px);
+}
+
+/* Frosted Glass Sidebar Dock */
+.sidebar {
+  position: relative;
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.095) 0%,
+    rgba(255, 180, 130, 0.04) 26%,
+    rgba(30, 31, 35, 0.68) 100%
+  );
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 20px 44px -24px rgba(0, 0, 0, 0.6);
+}
+
+@media (min-width: 1024px) {
+  .sidebar {
+    border-bottom: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset -1px 0 0 rgba(255, 143, 69, 0.12),
+      18px 0 48px -28px rgba(0, 0, 0, 0.65);
+  }
+}
+
+/* Top Frosted Glass Status & Telemetry Bar */
+.topbar {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 165, 102, 0.05) 42%,
+    rgba(34, 35, 39, 0.56) 100%
+  );
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 36px -18px rgba(0, 0, 0, 0.55);
+}
+
+/* Signature Sculpted Metallic-Orange Gradient Title & Underline Decoration */
+.displayTitle {
+  display: inline-block;
+  position: relative;
+  font-family: var(--font-montserrat), var(--font-sans), sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.15rem, 3.6vw, 3.05rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f6f0ea 48%,
+    #ffbe8c 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 6px 18px rgba(0, 0, 0, 0.42))
+    drop-shadow(0 0 22px rgba(255, 106, 18, 0.24));
+  padding-bottom: 0.45rem;
+}
+
+.displayTitle::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100%, 118px);
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff6a12 0%, #ffb27a 58%, rgba(255, 178, 122, 0) 100%);
+  box-shadow: 0 0 14px rgba(255, 106, 18, 0.72);
+}
+
+/* Active Nav Pill Glow */
+.navItemActive {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 106, 18, 0.24) 0%,
+    rgba(255, 143, 69, 0.12) 55%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  border: 1px solid rgba(255, 143, 69, 0.5);
+  color: #fff4ea;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 180, 0.45),
+    0 10px 24px -12px rgba(255, 106, 18, 0.55);
+  text-shadow: 0 0 14px rgba(255, 118, 32, 0.55);
+}
+
+.navItemActive::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(180deg, #ffb27a, #ff6a12);
+  box-shadow: 0 0 12px rgba(255, 106, 18, 0.9);
+}
+
+.navItemIdle {
+  border: 1px solid transparent;
+  color: rgba(242, 238, 234, 0.72);
+}
+
+.navItemIdle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}

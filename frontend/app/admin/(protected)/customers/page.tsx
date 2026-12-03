@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ADMIN_GLASS_CARD_HOVER, ADMIN_SKELETON } from "@/components/admin/admin-ui";
 import { CustomerSearch } from "@/components/admin/customer-search";
 import { EmptyState, Notice, PageHeader } from "@/components/admin/panel";
 import { Pager } from "@/components/admin/pager";
 import { getCustomers } from "@/lib/admin-api";
 import { formatPaise, formatStoreTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Customers | Hunterz Admin",
@@ -35,7 +37,7 @@ export default function CustomersPage({ searchParams }: { searchParams: SearchPa
       <PageHeader
         eyebrow="People"
         title="Customers"
-        description="Everyone who has booked or enquired — accounts and walk-ins alike. Numbers are matched by their last ten digits, so a booking placed before an account existed still lands on the right profile with its full history."
+        description="Live customer directory from the database — storefront accounts and walk-in bookings unified by phone number with full lifetime value and history."
       />
 
       <Suspense fallback={<CustomersSkeleton />}>
@@ -55,57 +57,57 @@ async function CustomerList({ searchParams }: { searchParams: SearchParams }) {
   if (!result) {
     return (
       <Notice>
-        The API did not answer. Check that the backend is running on port 4000, then reload this
-        page.
+        The API did not answer. Check that the backend is running on port 4000, then click Refresh
+        DB or reload this page.
       </Notice>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <CustomerSearch q={q} />
 
       {result.total === 0 ? (
         <EmptyState title={q ? "No customers match" : "No customer activity yet"}>
           {q
-            ? "Nobody in the directory matches that search. Try a phone number, name or email — spaces and the +91 prefix are ignored."
-            : "A customer profile appears as soon as someone books or sends an enquiry, with or without an online account."}
+            ? "Nobody in the directory matches that search. Try a phone number, name or email."
+            : "A customer profile appears live as soon as someone books or sends an enquiry."}
         </EmptyState>
       ) : (
         <>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {result.customers.map((customer) => (
               <li key={customer.id}>
                 <Link
                   href={`/admin/customers/${customer.id}`}
-                  className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-ink-900/50 p-3.5 transition-colors duration-200 hover:border-flame-500/30 sm:p-4"
+                  className={cn(ADMIN_GLASS_CARD_HOVER, "group flex flex-wrap items-center gap-4 p-4 sm:p-5")}
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-flame-500/15 font-display text-[13px] text-flame-200">
+                  <span className="grid h-13 w-13 shrink-0 place-items-center rounded-full border border-flame-400/50 bg-flame-500/20 font-display text-[15px] font-bold text-flame-100 shadow-[0_0_16px_rgba(255,106,18,0.28)]">
                     {initials(customer.name)}
                   </span>
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate text-[13.5px] font-medium text-white/90">
+                      <p className="truncate text-[17px] font-bold text-white underline decoration-white/25 decoration-[1.5px] underline-offset-[4px] transition-colors group-hover:text-flame-200 group-hover:decoration-flame-400">
                         {customer.name}
                       </p>
                       {!customer.isActive && (
-                        <span className="rounded border border-white/10 px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-white/35">
+                        <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/60">
                           Inactive
                         </span>
                       )}
                       {!customer.hasAccount && (
-                        <span className="rounded border border-flame-500/25 px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-flame-200/75">
+                        <span className="rounded-full border border-flame-400/45 bg-flame-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-flame-200">
                           Walk-in
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-[11px] text-white/40">
+                    <p className="mt-1 truncate text-[14px] text-white/70">
                       {[customer.email, customer.phone]
                         .filter((part): part is string => Boolean(part))
                         .join(" · ") || "No contact details on file"}
                     </p>
-                    <p className="mt-0.5 text-[10px] text-white/25">
+                    <p className="mt-1 text-[12.5px] text-white/50">
                       {customer.hasAccount ? "Joined" : "First contact"}{" "}
                       {formatStoreTime(customer.createdAt)}
                       {customer.enquiryCount > 0
@@ -116,30 +118,33 @@ async function CustomerList({ searchParams }: { searchParams: SearchParams }) {
 
                   <div className="flex shrink-0 items-center gap-6 text-right">
                     <div>
-                      <p className="font-display text-[15px] leading-none text-white/80">
+                      <p className="font-display text-[20px] font-bold leading-none text-white">
                         {customer.orderCount}
                       </p>
-                      <p className="mt-1 text-[8.5px] uppercase tracking-[0.14em] text-white/30">
-                        booking{customer.orderCount === 1 ? "" : "s"}
+                      <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">
+                        order{customer.orderCount === 1 ? "" : "s"}
                       </p>
                     </div>
                     <div>
-                      <p className="font-display text-[15px] leading-none text-flame-300/90">
+                      <p className="font-display text-[20px] font-bold leading-none text-flame-300">
                         {formatPaise(customer.lifetimeValue)}
                       </p>
-                      <p className="mt-1 text-[8.5px] uppercase tracking-[0.14em] text-white/30">
+                      <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">
                         lifetime
                       </p>
                     </div>
                     <div className="hidden sm:block">
-                      <p className="text-[11px] text-white/55">
+                      <p className="text-[13.5px] font-medium text-white/80">
                         {customer.lastOrderAt ? formatStoreTime(customer.lastOrderAt) : "—"}
                       </p>
-                      <p className="mt-1 text-[8.5px] uppercase tracking-[0.14em] text-white/30">
-                        last booking
+                      <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">
+                        last order
                       </p>
                     </div>
-                    <span aria-hidden className="text-white/20">
+                    <span
+                      aria-hidden
+                      className="text-[18px] text-white/40 transition-transform group-hover:translate-x-1 group-hover:text-flame-300"
+                    >
                       →
                     </span>
                   </div>
@@ -164,13 +169,10 @@ async function CustomerList({ searchParams }: { searchParams: SearchParams }) {
 
 function CustomersSkeleton() {
   return (
-    <div className="flex flex-col gap-2" aria-hidden>
-      <div className="h-16 animate-pulse rounded-lg bg-white/[0.04]" />
+    <div className="flex flex-col gap-3" aria-hidden>
+      <div className={cn(ADMIN_SKELETON, "h-20")} />
       {[0, 1, 2, 3].map((row) => (
-        <div
-          key={row}
-          className="h-[88px] animate-pulse rounded-xl border border-border bg-ink-900/40"
-        />
+        <div key={row} className={cn(ADMIN_SKELETON, "h-[106px]")} />
       ))}
     </div>
   );

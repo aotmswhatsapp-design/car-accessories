@@ -2,6 +2,15 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_GLASS_CARD,
+  ADMIN_GLASS_INSET,
+  ADMIN_INPUT,
+  ADMIN_LABEL,
+  ADMIN_OPTION,
+  ADMIN_SECTION_HEADING,
+} from "@/components/admin/admin-ui";
 import { ApiRequestError, apiFetch } from "@/lib/api";
 import { formatPaise } from "@/lib/format";
 import type { StoreSettings } from "@/lib/types";
@@ -9,16 +18,6 @@ import { cn } from "@/lib/utils";
 
 const TAX_RATES = [0, 5, 12, 18, 28];
 
-const field =
-  "mt-2 w-full rounded-lg border border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-[16px] text-white placeholder:text-white/25 outline-none transition-colors duration-200 focus:border-flame-500/60 focus:bg-white/[0.04] sm:text-[12.5px]";
-
-const label = "block text-[8px] font-semibold uppercase tracking-[0.26em] text-white/35";
-
-/**
- * GST, store details and the stock alert threshold. The GST rate is copied onto
- * each booking when it is placed, so changing it here never re-prices a booking
- * that already exists.
- */
 export function SettingsForm({ settings }: { settings: StoreSettings }) {
   const router = useRouter();
 
@@ -55,8 +54,8 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
       setBanner({
         kind: "ok",
         text: taxEnabled
-          ? `Saved. New bookings now add ${ratePercent}% GST on top of prices and fitting.`
-          : "Saved. New bookings will not charge GST until you switch it back on.",
+          ? `Saved to database. New bookings now add ${ratePercent}% GST on top of prices and fitting.`
+          : "Saved to database. New bookings will not charge GST until you switch it back on.",
       });
       router.refresh();
     } catch (caught) {
@@ -76,93 +75,86 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
   const thresholdValid = Number.isFinite(threshold) && threshold >= 1 && threshold <= 1000;
 
   return (
-    <form onSubmit={save} className="flex flex-col gap-4">
-      <section className="relative overflow-hidden rounded-xl border border-border bg-ink-900/50 p-4 sm:p-5">
+    <form onSubmit={save} className="flex flex-col gap-5">
+      <section className={cn(ADMIN_GLASS_CARD, "overflow-hidden p-5 sm:p-6")}>
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-flame-500/45 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-flame-400/70 to-transparent"
         />
 
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="font-display text-[12px] uppercase tracking-[0.2em] text-white/80">
-              GST
-            </h2>
-            <p className="mt-1.5 max-w-lg text-[11.5px] leading-relaxed text-white/35">
-              Added on top of the product price and the fitting charge, on the discounted amount.
-              The rate is frozen onto every booking placed while it is set.
+            <h2 className={ADMIN_SECTION_HEADING}>GST Configuration</h2>
+            <p className="mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-white/70">
+              Added on top of the product price and fitting charge. The active rate is frozen onto
+              every new booking placed while set.
             </p>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 px-3 py-2 transition-colors hover:border-white/20">
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/[0.16] bg-white/[0.06] px-4 py-2.5 transition-colors hover:border-flame-400/50">
             <input
               type="checkbox"
               checked={taxEnabled}
               onChange={(event) => setTaxEnabled(event.target.checked)}
-              className="h-3.5 w-3.5 accent-flame-500"
+              className="h-4 w-4 accent-flame-500"
             />
-            <span className="text-[9.5px] uppercase tracking-[0.16em] text-white/60">
-              {taxEnabled ? "Charging GST" : "GST off"}
+            <span className="text-[13px] font-bold uppercase tracking-[0.12em] text-white/90">
+              {taxEnabled ? "Charging GST" : "GST Off"}
             </span>
           </label>
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-start">
+        <div className="mt-5 grid gap-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-start">
           <div>
-            <label htmlFor="s-rate" className={label}>
-              Rate
+            <label htmlFor="s-rate" className={ADMIN_LABEL}>
+              GST Rate
             </label>
             <select
               id="s-rate"
               value={ratePercent}
               onChange={(event) => setRatePercent(Number.parseInt(event.target.value, 10))}
               disabled={!taxEnabled}
-              className={cn(field, "appearance-none disabled:opacity-40")}
+              className={cn(ADMIN_INPUT, "mt-2 appearance-none")}
             >
               {TAX_RATES.map((rate) => (
-                <option key={rate} value={rate}>
+                <option key={rate} value={rate} className={ADMIN_OPTION}>
                   {rate}%
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-3 text-[11.5px] leading-relaxed text-white/45">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.26em] text-white/30">
+          <div className={cn(ADMIN_GLASS_INSET, "px-4 py-3.5 text-[14px] leading-relaxed text-white/75")}>
+            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-flame-300">
               On a {formatPaise(onRupees)} order
             </p>
-            <p className="mt-1.5">
-              Parts + fitting{" "}
-              <span className="text-white/70">{formatPaise(onRupees)}</span>
-              {" + "}
-              GST{" "}
-              <span className="text-white/70">
+            <p className="mt-2">
+              Parts + fitting <span className="font-semibold text-white">{formatPaise(onRupees)}</span>
+              {" + "}GST{" "}
+              <span className="font-semibold text-white">
                 {taxEnabled ? `${ratePercent}% · ${formatPaise(previewTax)}` : "off"}
               </span>
               {" = "}
-              <span className="font-display text-[13px] text-flame-300">
+              <span className="font-display text-[18px] font-bold text-flame-300">
                 {formatPaise(onRupees + previewTax)}
-              </span>
-              {" "}payable at the store.
+              </span>{" "}
+              payable at the store.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-ink-900/50 p-4 sm:p-5">
-        <h2 className="font-display text-[12px] uppercase tracking-[0.2em] text-white/80">
-          Inventory alerts
-        </h2>
-        <p className="mt-1.5 max-w-lg text-[11.5px] leading-relaxed text-white/35">
-          Counted products at or below this number are flagged as low stock on the dashboard and in
-          the product list. Only products set to count stock are watched — made-to-order items are
-          never flagged.
+      <section className={cn(ADMIN_GLASS_CARD, "p-5 sm:p-6")}>
+        <h2 className={ADMIN_SECTION_HEADING}>Inventory Alerts</h2>
+        <p className="mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-white/70">
+          Counted products at or below this number are flagged as low stock on the Admin dashboard
+          and Products list.
         </p>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-start">
+        <div className="mt-5 grid gap-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-start">
           <div>
-            <label htmlFor="s-threshold" className={label}>
-              Minimum stock
+            <label htmlFor="s-threshold" className={ADMIN_LABEL}>
+              Minimum Stock
             </label>
             <input
               id="s-threshold"
@@ -173,96 +165,88 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
               inputMode="numeric"
               value={Number.isFinite(threshold) ? threshold : ""}
               onChange={(event) => setThreshold(Number.parseInt(event.target.value, 10))}
-              className={field}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
             {!thresholdValid && (
-              <p className="mt-1.5 text-[10.5px] text-red-300/90">
+              <p className="mt-1.5 text-[12.5px] text-red-300">
                 Enter a whole number between 1 and 1000.
               </p>
             )}
             {fieldErrors["inventory.lowStockThreshold"] && (
-              <p className="mt-1.5 text-[10.5px] text-red-300/90">
+              <p className="mt-1.5 text-[12.5px] text-red-300">
                 {fieldErrors["inventory.lowStockThreshold"]}
               </p>
             )}
           </div>
 
-          <div className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-3 text-[11.5px] leading-relaxed text-white/45">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.26em] text-white/30">
-              With a threshold of {thresholdValid ? threshold : "—"}
+          <div className={cn(ADMIN_GLASS_INSET, "px-4 py-3.5 text-[14px] leading-relaxed text-white/75")}>
+            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-flame-300">
+              Threshold of {thresholdValid ? threshold : "—"} units
             </p>
-            <p className="mt-1.5">
-              A product with {thresholdValid ? threshold : "N"} or fewer left shows an amber
-              low-stock pill; at 0 it shows a red out-of-stock pill. Both appear in the dashboard
-              stock alerts until restocked.
+            <p className="mt-2">
+              Products with {thresholdValid ? threshold : "N"} or fewer units show an amber low-stock
+              pill; at 0 they show a red out-of-stock pill until restocked.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-ink-900/50 p-4 sm:p-5">
-        <h2 className="font-display text-[12px] uppercase tracking-[0.2em] text-white/80">
-          Store details
-        </h2>
-        <p className="mt-1.5 text-[11.5px] leading-relaxed text-white/35">
-          Shown on the booking confirmation and used on invoices. Keep the GSTIN empty until the
-          shop is registered.
+      <section className={cn(ADMIN_GLASS_CARD, "p-5 sm:p-6")}>
+        <h2 className={ADMIN_SECTION_HEADING}>Store Details</h2>
+        <p className="mt-2.5 text-[14.5px] leading-relaxed text-white/70">
+          Printed on booking confirmations and store invoices. Leave GSTIN blank if not registered.
         </p>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label htmlFor="s-name" className={label}>
-              Store name
+            <label htmlFor="s-name" className={ADMIN_LABEL}>
+              Store Name
             </label>
             <input
               id="s-name"
               required
               value={store.name}
               onChange={(event) => setStore((previous) => ({ ...previous, name: event.target.value }))}
-              className={field}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
             {fieldErrors["store.name"] && (
-              <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors["store.name"]}</p>
+              <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors["store.name"]}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="s-phone" className={label}>
+            <label htmlFor="s-phone" className={ADMIN_LABEL}>
               Phone
             </label>
             <input
               id="s-phone"
               inputMode="tel"
               value={store.phone}
-              onChange={(event) =>
-                setStore((previous) => ({ ...previous, phone: event.target.value }))
-              }
+              onChange={(event) => setStore((previous) => ({ ...previous, phone: event.target.value }))}
               placeholder="+91 99598 95500"
-              className={field}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
           </div>
 
           <div>
-            <label htmlFor="s-email" className={label}>
+            <label htmlFor="s-email" className={ADMIN_LABEL}>
               Email
             </label>
             <input
               id="s-email"
               type="email"
               value={store.email}
-              onChange={(event) =>
-                setStore((previous) => ({ ...previous, email: event.target.value }))
-              }
+              onChange={(event) => setStore((previous) => ({ ...previous, email: event.target.value }))}
               placeholder="shop@hunterz.in"
-              className={field}
+              className={cn(ADMIN_INPUT, "mt-2")}
             />
             {fieldErrors["store.email"] && (
-              <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors["store.email"]}</p>
+              <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors["store.email"]}</p>
             )}
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="s-gstin" className={label}>
+            <label htmlFor="s-gstin" className={ADMIN_LABEL}>
               GSTIN
             </label>
             <input
@@ -272,10 +256,10 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
                 setStore((previous) => ({ ...previous, gstin: event.target.value.toUpperCase() }))
               }
               placeholder="37ABCDE1234F1Z5"
-              className={cn(field, "uppercase tracking-[0.08em]")}
+              className={cn(ADMIN_INPUT, "mt-2 uppercase tracking-[0.1em]")}
             />
             {fieldErrors["store.gstin"] && (
-              <p className="mt-1.5 text-[10.5px] text-red-300/90">{fieldErrors["store.gstin"]}</p>
+              <p className="mt-1.5 text-[12.5px] text-red-300">{fieldErrors["store.gstin"]}</p>
             )}
           </div>
         </div>
@@ -285,10 +269,10 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
         <p
           role="status"
           className={cn(
-            "rounded-lg border px-3.5 py-2.5 text-[11.5px] leading-relaxed",
+            "rounded-xl border px-4 py-3 text-[14px] leading-relaxed",
             banner.kind === "ok"
-              ? "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-200/90"
-              : "border-red-400/25 bg-red-400/[0.07] text-red-200/90",
+              ? "border-emerald-400/35 bg-emerald-400/[0.1] text-emerald-100"
+              : "border-red-400/35 bg-red-500/[0.12] text-red-200",
           )}
         >
           {banner.text}
@@ -298,14 +282,10 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
       <button
         type="submit"
         disabled={busy || !thresholdValid}
-        className="flex w-full items-center justify-between rounded-lg bg-flame-500 px-4 py-3 text-left transition-colors duration-200 hover:bg-flame-400 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:justify-center sm:gap-3"
+        className={cn(ADMIN_BTN_PRIMARY, "w-full rounded-xl px-6 py-3.5 sm:w-fit")}
       >
-        <span className="font-display text-[11px] font-medium uppercase tracking-[0.16em] text-ink-950">
-          {busy ? "Saving…" : "Save settings"}
-        </span>
-        <span aria-hidden className="text-ink-950">
-          →
-        </span>
+        <span>{busy ? "Saving…" : "Save Settings"}</span>
+        <span aria-hidden>→</span>
       </button>
     </form>
   );

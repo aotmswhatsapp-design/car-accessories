@@ -3,6 +3,14 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import {
+  ADMIN_BADGE,
+  ADMIN_BTN_COMPACT,
+  ADMIN_BTN_DANGER,
+  ADMIN_GLASS_BAR,
+  ADMIN_GLASS_CARD_HOVER,
+  ADMIN_LINK_DECOR,
+} from "@/components/admin/admin-ui";
 import { ProductEditor } from "@/components/admin/product-editor";
 import { ApiRequestError, apiFetch } from "@/lib/api";
 import { formatPaise, formatStoreTime } from "@/lib/format";
@@ -10,15 +18,11 @@ import type { Category, Product, ProductBulkAction, ProductStatus } from "@/lib/
 import { cn } from "@/lib/utils";
 
 const STATUS_TONE: Record<ProductStatus, string> = {
-  PUBLISHED: "border-emerald-400/35 bg-emerald-400/10 text-emerald-200",
-  DRAFT: "border-amber-400/35 bg-amber-400/10 text-amber-200",
-  ARCHIVED: "border-white/15 bg-white/[0.04] text-white/40",
+  PUBLISHED: "border-emerald-400/45 bg-emerald-400/15 text-emerald-100",
+  DRAFT: "border-amber-400/45 bg-amber-400/15 text-amber-100",
+  ARCHIVED: "border-white/20 bg-white/[0.08] text-white/60",
 };
 
-const button =
-  "rounded-md border px-2.5 py-1.5 text-[9.5px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50";
-
-/** Uploads store a display WebP and a derived `-thumb.webp` next to it. */
 function thumbOf(url: string): string {
   return url.endsWith(".webp") ? url.replace(/\.webp$/, "-thumb.webp") : url;
 }
@@ -52,11 +56,6 @@ function describeBulk(action: ProductBulkAction, updated: number, deleted: numbe
   }
 }
 
-/**
- * The catalogue table. Client-side only because selection lives here: bulk
- * actions need to know exactly which rows are ticked, and the quick stock
- * editor keeps one row's input open between clicks.
- */
 export function ProductsTable({
   products,
   categories,
@@ -117,30 +116,30 @@ export function ProductsTable({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
-        <label className="flex cursor-pointer items-center gap-2 text-[10.5px] uppercase tracking-[0.14em] text-white/45">
+    <div className="flex flex-col gap-3.5">
+      <div className={cn(ADMIN_GLASS_BAR, "flex flex-wrap items-center gap-2.5 px-4 py-3")}>
+        <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-white/80">
           <input
             type="checkbox"
             checked={allSelected}
             onChange={toggleAll}
             aria-label="Select every product on this page"
-            className="h-3.5 w-3.5 accent-flame-500"
+            className="h-4 w-4 accent-flame-500"
           />
           {selected.length > 0 ? `${selected.length} selected` : "Select page"}
         </label>
 
-        <div className="ml-auto flex flex-wrap items-center gap-1.5">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {confirming ? (
             <>
-              <span className="text-[9.5px] uppercase tracking-[0.14em] text-red-200/80">
+              <span className="text-[12.5px] font-semibold uppercase tracking-[0.1em] text-red-200">
                 Delete {selected.length} permanently?
               </span>
               <button
                 type="button"
                 onClick={() => void runBulk("delete")}
                 disabled={busy !== null}
-                className={`${button} border-red-400/40 bg-red-400/10 text-red-200 hover:bg-red-400/20`}
+                className={ADMIN_BTN_DANGER}
               >
                 {busy === "delete" ? "Deleting…" : "Confirm delete"}
               </button>
@@ -148,7 +147,7 @@ export function ProductsTable({
                 type="button"
                 onClick={() => setConfirming(false)}
                 disabled={busy !== null}
-                className={`${button} border-white/10 text-white/45 hover:text-white/70`}
+                className={ADMIN_BTN_COMPACT}
               >
                 Cancel
               </button>
@@ -160,13 +159,7 @@ export function ProductsTable({
                 type="button"
                 onClick={() => void runBulk(action)}
                 disabled={selected.length === 0 || busy !== null}
-                className={cn(
-                  button,
-                  "border-white/10 text-white/50",
-                  danger
-                    ? "hover:border-red-400/40 hover:text-red-200"
-                    : "hover:border-flame-500/45 hover:text-flame-200",
-                )}
+                className={danger ? ADMIN_BTN_DANGER : ADMIN_BTN_COMPACT}
               >
                 {busy === action ? "Working…" : label}
               </button>
@@ -178,7 +171,7 @@ export function ProductsTable({
       {notice && (
         <p
           role="status"
-          className="rounded-lg border border-emerald-400/25 bg-emerald-400/[0.07] px-3 py-2 text-[11.5px] leading-relaxed text-emerald-200/90"
+          className="rounded-xl border border-emerald-400/35 bg-emerald-400/[0.1] px-4 py-3 text-[14px] leading-relaxed text-emerald-100 backdrop-blur-md"
         >
           {notice}
         </p>
@@ -187,13 +180,13 @@ export function ProductsTable({
       {error && (
         <p
           role="alert"
-          className="rounded-lg border border-red-400/25 bg-red-400/[0.07] px-3 py-2 text-[11.5px] leading-relaxed text-red-200/90"
+          className="rounded-xl border border-red-400/35 bg-red-500/[0.12] px-4 py-3 text-[14px] leading-relaxed text-red-200 backdrop-blur-md"
         >
           {error}
         </p>
       )}
 
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {products.map((product) => (
           <li key={product.id}>
             <ProductRow
@@ -231,10 +224,7 @@ function ProductRow({
   const cover = product.images[0];
   const nextStatus: ProductStatus = product.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
 
-  const patch = async (
-    kind: "status" | "featured",
-    body: Record<string, unknown>,
-  ) => {
+  const patch = async (kind: "status" | "featured", body: Record<string, unknown>) => {
     setBusy(kind);
     setError(null);
 
@@ -268,25 +258,26 @@ function ProductRow({
   return (
     <article
       className={cn(
-        "flex gap-4 rounded-xl border bg-ink-900/50 p-3.5 transition-colors duration-200 sm:p-4",
-        selected ? "border-flame-500/45" : "border-border hover:border-flame-500/20",
+        ADMIN_GLASS_CARD_HOVER,
+        "flex flex-wrap gap-4 p-4 sm:flex-nowrap sm:p-5",
+        selected && "border-flame-400/65",
       )}
     >
-      <label className="flex shrink-0 items-start pt-1">
+      <label className="flex shrink-0 items-start pt-1.5">
         <input
           type="checkbox"
           checked={selected}
           onChange={onToggle}
           aria-label={`Select ${product.name}`}
-          className="h-3.5 w-3.5 accent-flame-500"
+          className="h-4 w-4 accent-flame-500"
         />
       </label>
 
-      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/[0.03]">
+      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-white/[0.16] bg-black/25">
         {cover ? (
-          <Image src={thumbOf(cover)} alt="" fill sizes="64px" className="object-cover" />
+          <Image src={thumbOf(cover)} alt="" fill sizes="80px" className="object-cover" />
         ) : (
-          <span aria-hidden className="grid h-full place-items-center text-[16px] text-white/15">
+          <span aria-hidden className="grid h-full place-items-center text-[20px] text-white/25">
             ▢
           </span>
         )}
@@ -294,45 +285,47 @@ function ProductRow({
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="truncate text-[13.5px] font-medium text-white/90">{product.name}</h3>
-          <span
-            className={`rounded-full border px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.14em] ${STATUS_TONE[product.status]}`}
-          >
-            {product.status}
-          </span>
+          <h3 className="truncate text-[17px] font-bold text-white underline decoration-flame-400/45 decoration-[1.5px] underline-offset-[4px]">
+            {product.name}
+          </h3>
+          <span className={cn(ADMIN_BADGE, STATUS_TONE[product.status])}>{product.status}</span>
           {product.category && (
-            <span className="rounded border border-white/10 px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-white/40">
+            <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white/75">
               {product.category}
             </span>
           )}
           {product.featured && (
-            <span className="rounded border border-flame-500/35 bg-flame-500/10 px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-flame-200">
-              Landing strip
+            <span className="rounded-full border border-flame-400/50 bg-flame-500/20 px-2.5 py-0.5 text-[11.5px] font-bold uppercase tracking-[0.1em] text-flame-200">
+              ★ Landing strip
             </span>
           )}
         </div>
 
         {product.summary && (
-          <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-white/40">
+          <p className="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-white/70">
             {product.summary}
           </p>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-white/45">
-          <span className="font-medium text-white/85">{formatPaise(product.price)}</span>
-          {product.fittingCharge > 0 && <span>+ {formatPaise(product.fittingCharge)} fitting</span>}
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-white/75">
+          <span className="font-display text-[17px] font-bold text-flame-300">
+            {formatPaise(product.price)}
+          </span>
+          {product.fittingCharge > 0 && (
+            <span className="text-white/70">+ {formatPaise(product.fittingCharge)} fitting</span>
+          )}
           <StockQuickEdit product={product} lowStockThreshold={lowStockThreshold} />
-          <span className="truncate text-white/25">/{product.slug}</span>
+          <span className="truncate text-[13px] text-white/45">/{product.slug}</span>
         </div>
 
-        <p className="mt-1 text-[10px] text-white/25">
+        <p className="mt-1.5 text-[12.5px] text-white/50">
           Added {formatStoreTime(product.createdAt)}
           {product.createdBy ? ` by ${product.createdBy}` : ""}
         </p>
       </div>
 
-      <div className="flex shrink-0 flex-col items-end gap-1.5">
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
+      <div className="flex shrink-0 flex-col items-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <ProductEditor product={product} categories={categories} />
 
           <button
@@ -340,12 +333,14 @@ function ProductRow({
             onClick={() => patch("featured", { featured: !product.featured })}
             disabled={busy !== null}
             aria-pressed={product.featured}
-            aria-label={product.featured ? `Remove ${product.name} from the landing strip` : `Feature ${product.name} on the landing strip`}
-            className={cn(
-              button,
+            aria-label={
               product.featured
-                ? "border-flame-500/45 bg-flame-500/10 text-flame-200 hover:bg-flame-500/20"
-                : "border-white/10 text-white/40 hover:border-flame-500/45 hover:text-flame-200",
+                ? `Remove ${product.name} from the landing strip`
+                : `Feature ${product.name} on the landing strip`
+            }
+            className={cn(
+              ADMIN_BTN_COMPACT,
+              product.featured && "border-flame-400/55 bg-flame-500/20 text-flame-100",
             )}
           >
             {busy === "featured" ? "…" : product.featured ? "★ Featured" : "☆ Feature"}
@@ -355,7 +350,7 @@ function ProductRow({
             type="button"
             onClick={() => patch("status", { status: nextStatus })}
             disabled={busy !== null}
-            className={`${button} border-white/10 text-white/60 hover:border-flame-500/45 hover:text-flame-200`}
+            className={ADMIN_BTN_COMPACT}
           >
             {busy === "status" ? "…" : nextStatus === "PUBLISHED" ? "Publish" : "Unpublish"}
           </button>
@@ -366,15 +361,15 @@ function ProductRow({
                 type="button"
                 onClick={remove}
                 disabled={busy !== null}
-                className={`${button} border-red-400/40 bg-red-400/10 text-red-200 hover:bg-red-400/20`}
+                className={ADMIN_BTN_DANGER}
               >
-                {busy === "delete" ? "Deleting…" : "Delete forever"}
+                {busy === "delete" ? "Deleting…" : "Confirm"}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
                 disabled={busy !== null}
-                className={`${button} border-white/10 text-white/45 hover:text-white/70`}
+                className={ADMIN_BTN_COMPACT}
               >
                 Cancel
               </button>
@@ -385,24 +380,19 @@ function ProductRow({
               onClick={() => setConfirming(true)}
               disabled={busy !== null}
               aria-label={`Delete ${product.name}`}
-              className={`${button} border-white/10 text-white/35 hover:border-red-400/40 hover:text-red-200`}
+              className={ADMIN_BTN_DANGER}
             >
               Delete
             </button>
           )}
         </div>
 
-        {error && <span className="text-[9.5px] text-red-300/85">{error}</span>}
+        {error && <span className="text-[12.5px] text-red-300">{error}</span>}
       </div>
     </article>
   );
 }
 
-/**
- * Inline stock editor. Saving is a PATCH of `stock` only, so the rest of the
- * product row is never rewritten by a restock. Made-to-order lines show their
- * state instead of a number.
- */
 function StockQuickEdit({
   product,
   lowStockThreshold,
@@ -417,8 +407,6 @@ function StockQuickEdit({
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
-  // Adjusting state during render follows the server value after a refresh
-  // without an effect-driven cascade.
   if (product.stock !== base) {
     setBase(product.stock);
     setValue(String(product.stock));
@@ -426,7 +414,7 @@ function StockQuickEdit({
 
   if (!product.trackStock) {
     return (
-      <span className="rounded border border-white/10 px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.14em] text-white/40">
+      <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-white/70">
         Made to order
       </span>
     );
@@ -464,7 +452,7 @@ function StockQuickEdit({
 
   if (editing) {
     return (
-      <span className="inline-flex flex-wrap items-center gap-1.5">
+      <span className="inline-flex flex-wrap items-center gap-2">
         <input
           type="number"
           min={0}
@@ -486,13 +474,13 @@ function StockQuickEdit({
               setError(null);
             }
           }}
-          className="w-16 rounded border border-flame-500/45 bg-ink-950 px-1.5 py-0.5 text-[11px] text-white outline-none"
+          className="w-20 rounded-lg border border-flame-400/60 bg-black/40 px-2.5 py-1 text-[14px] text-white outline-none"
         />
         <button
           type="button"
           onClick={() => void save()}
           disabled={busy}
-          className="text-[9px] uppercase tracking-[0.12em] text-flame-300 hover:text-flame-200 disabled:opacity-40"
+          className={cn(ADMIN_LINK_DECOR, "text-[12.5px] uppercase tracking-[0.1em]")}
         >
           {busy ? "…" : "Save"}
         </button>
@@ -504,29 +492,25 @@ function StockQuickEdit({
             setError(null);
           }}
           disabled={busy}
-          className="text-[9px] uppercase tracking-[0.12em] text-white/35 hover:text-white/60"
+          className="text-[12.5px] uppercase tracking-[0.1em] text-white/60 hover:text-white"
         >
           Cancel
         </button>
-        {error && <span className="text-[9px] text-red-300/85">{error}</span>}
+        {error && <span className="text-[12px] text-red-300">{error}</span>}
       </span>
     );
   }
 
   const pill =
     product.stock === 0
-      ? { text: "Out of stock", tone: "border-red-400/30 bg-red-400/10 text-red-200" }
+      ? { text: "Out of stock", tone: "border-red-400/45 bg-red-500/20 text-red-200" }
       : product.stock <= lowStockThreshold
-        ? { text: `Low · ${product.stock}`, tone: "border-amber-400/35 bg-amber-400/10 text-amber-200" }
-        : { text: `${product.stock} in stock`, tone: "border-white/10 text-white/45" };
+        ? { text: `Low · ${product.stock}`, tone: "border-amber-400/45 bg-amber-400/15 text-amber-100" }
+        : { text: `${product.stock} in stock`, tone: "border-white/15 bg-white/[0.06] text-white/80" };
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-1.5">
-      <span
-        className={`rounded-full border px-1.5 py-0.5 text-[8.5px] font-semibold uppercase tracking-[0.12em] ${pill.tone}`}
-      >
-        {pill.text}
-      </span>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <span className={cn(ADMIN_BADGE, pill.tone)}>{pill.text}</span>
       <button
         type="button"
         onClick={() => {
@@ -534,11 +518,11 @@ function StockQuickEdit({
           setError(null);
         }}
         aria-label={`Edit stock for ${product.name}`}
-        className="text-[9px] uppercase tracking-[0.12em] text-white/30 underline-offset-2 transition-colors hover:text-flame-300 hover:underline"
+        className={cn(ADMIN_LINK_DECOR, "text-[12px] uppercase tracking-[0.1em]")}
       >
         Edit
       </button>
-      {error && <span className="text-[9px] text-red-300/85">{error}</span>}
+      {error && <span className="text-[12px] text-red-300">{error}</span>}
     </span>
   );
 }

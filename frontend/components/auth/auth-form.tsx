@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiRequestError, apiFetch, safeNextPath } from "@/lib/api";
 import { GOOGLE_LINK, readNext, readNotice, useUrlSearch } from "@/lib/auth-client";
-import type { PublicUser, Role } from "@/lib/types";
+import { isStaff, type PublicUser, type Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { rememberAccount } from "./account-nav";
 
@@ -117,12 +117,8 @@ export function AuthForm({
       // until the server streams the user back.
       rememberAccount(user);
 
-      // Deliberately stays `pending`: the route is changing and a spinner is
-      // less confusing than a form that briefly looks re-enabled.
-      // No `router.refresh()`: that navigation already re-renders the
-      // destination on the server with the new cookie, and refreshing on top
-      // of it started a second pass over the old route.
-      router.replace(destination);
+      const target = isStaff(user) && destination === "/" ? "/admin" : destination;
+      router.replace(target);
     } catch (error) {
       if (error instanceof ApiRequestError) {
         const perField = error.fieldErrors();
@@ -149,14 +145,18 @@ export function AuthForm({
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         className="flex flex-col gap-5"
       >
-        <header className="flex flex-col gap-1.5">
-          <h1 className="font-display text-3xl font-medium uppercase leading-none tracking-[0.02em] text-foreground">
+        <header className="flex flex-col gap-2">
+          <h1 className="inline-block w-fit bg-gradient-to-b from-white via-[#f7ede4] to-flame-300 bg-clip-text font-display text-[32px] font-bold uppercase leading-none tracking-[0.02em] text-transparent">
             {isSignup ? "Create Account" : "Welcome Back"}
           </h1>
-          <p className="text-[13px] leading-relaxed text-muted-foreground">
+          <div
+            aria-hidden
+            className="h-[3px] w-20 rounded-full bg-gradient-to-r from-flame-500 via-flame-300 to-transparent shadow-[0_0_12px_rgba(255,106,18,0.75)]"
+          />
+          <p className="mt-1 text-[15px] leading-relaxed text-white/70">
             {isSignup
               ? "One account for orders, fitting history and faster checkout."
-              : "Log in to your account to continue."}
+              : "Log in with your staff account to enter the Admin Panel."}
           </p>
         </header>
 
@@ -211,7 +211,9 @@ export function AuthForm({
           ) : null}
 
           <div className="space-y-2">
-            <Label htmlFor="auth-email">Email</Label>
+            <Label htmlFor="auth-email" className="text-[13px] font-semibold uppercase tracking-[0.12em] text-flame-300/90">
+              Email
+            </Label>
             <Input
               id="auth-email"
               name="email"
@@ -225,17 +227,20 @@ export function AuthForm({
               aria-describedby={fieldErrors.email ? "auth-email-error" : undefined}
               disabled={pending}
               required
+              className="h-12 rounded-xl border-white/[0.18] bg-black/25 text-[15.5px] backdrop-blur-md focus-visible:border-flame-400/80"
             />
             <FieldError id="auth-email-error">{fieldErrors.email}</FieldError>
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="auth-password">Password</Label>
+              <Label htmlFor="auth-password" className="text-[13px] font-semibold uppercase tracking-[0.12em] text-flame-300/90">
+                Password
+              </Label>
               {!isSignup && showForgotPassword ? (
                 <a
                   href="mailto:hunterzvijaywada@gmail.com?subject=Password%20reset%20request"
-                  className="text-[11px] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                  className="text-[13px] font-medium text-flame-300/90 underline decoration-flame-400/60 underline-offset-4 transition-colors hover:text-flame-200"
                 >
                   Forgot password?
                 </a>
@@ -255,7 +260,7 @@ export function AuthForm({
                 aria-describedby={fieldErrors.password ? "auth-password-error" : undefined}
                 disabled={pending}
                 required
-                className="pr-11"
+                className="h-12 rounded-xl border-white/[0.18] bg-black/25 pr-11 text-[15.5px] backdrop-blur-md focus-visible:border-flame-400/80"
               />
               <button
                 type="button"
@@ -282,7 +287,11 @@ export function AuthForm({
           </div>
         </div>
 
-        <Button type="submit" className="h-11 w-full font-semibold" disabled={pending}>
+        <Button
+          type="submit"
+          className="h-12 w-full rounded-full bg-gradient-to-r from-[#e2540a] via-[#ff6a12] to-[#ff8f45] text-[15px] font-bold uppercase tracking-[0.1em] text-[#0c0a09] shadow-[inset_0_1px_0_rgba(255,240,225,0.45),0_12px_28px_-8px_rgba(255,106,18,0.68)] hover:brightness-110"
+          disabled={pending}
+        >
           {pending ? (
             <>
               <Loader2 aria-hidden className="h-4 w-4 animate-spin" />

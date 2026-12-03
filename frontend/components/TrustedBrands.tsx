@@ -159,12 +159,12 @@ function BrandWordmark({ id }: { id: BrandId }) {
             lineHeight: 1.08,
             paddingInline: "0.14em",
             transform: "skewX(-6deg)",
-            background: "linear-gradient(180deg, #ff8488 0%, #ea3c43 56%, #c9181f 100%)",
+            background: "linear-gradient(180deg, #ffc494 0%, #ff8232 56%, #e2540a 100%)",
             WebkitBackgroundClip: "text",
             backgroundClip: "text",
             color: "transparent",
             WebkitTextFillColor: "transparent",
-            filter: "drop-shadow(0 4px 14px rgba(225, 56, 63, 0.45))",
+            filter: "drop-shadow(0 4px 14px rgba(255, 106, 18, 0.48))",
           }}
         >
           AOZOOM

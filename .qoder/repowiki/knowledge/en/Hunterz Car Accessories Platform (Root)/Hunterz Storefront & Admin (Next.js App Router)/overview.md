@@ -1,1 +1,0 @@
-Next.js App Router storefront for Hunterz Car Accessories, rendering the home page, eight service pages, a shop/cart flow, and an admin panel backed by a proxied Express API.

@@ -1,1 +1,0 @@
-Repository root for the Hunterz car accessories platform, co-locating the Next.js storefront and Express API with a shared PostCSS/Tailwind configuration.
