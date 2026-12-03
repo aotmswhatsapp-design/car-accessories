@@ -3,15 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isStaff, type PublicUser } from "./types";
 import { SESSION_COOKIE } from "./session-cookie";
-
-/**
- * Server components cannot see the browser's cookie jar, so the session cookie
- * is forwarded to the API explicitly.
- *
- * `INTERNAL_API_URL` talks to the backend directly (no proxy hop) and is only
- * ever read on the server.
- */
-const INTERNAL_API_URL = process.env.INTERNAL_API_URL ?? "http://127.0.0.1:4000/api/v1";
+import { internalApi } from "./api-origin";
 
 /**
  * Wrapped in `cache()` so the layout and the page share one lookup per request
@@ -26,7 +18,7 @@ export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
   if (!cookieHeader.includes(`${SESSION_COOKIE}=`)) return null;
 
   try {
-    const response = await fetch(`${INTERNAL_API_URL}/auth/me`, {
+    const response = await fetch(internalApi("/auth/me"), {
       headers: { cookie: cookieHeader },
       cache: "no-store",
     });

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { SignOutButton } from "@/components/admin/sign-out-button";
+import { getAdminSummary } from "@/lib/admin-api";
 import type { PublicUser } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -17,10 +18,12 @@ function initials(name: string): string {
 
 /**
  * Admin chrome. Sits behind the auth guard, so `user` is always a real staff
- * account. Sections that are not built yet are rendered as disabled chips
- * rather than links, so nothing here can 404.
+ * account. The sidebar badge and the overview tiles read the same cached
+ * summary, so they can never disagree.
  */
-export function AdminChrome({ user, children }: { user: PublicUser; children: ReactNode }) {
+export async function AdminChrome({ user, children }: { user: PublicUser; children: ReactNode }) {
+  const summary = await getAdminSummary();
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-[1440px] flex-col lg:flex-row">
@@ -53,7 +56,11 @@ export function AdminChrome({ user, children }: { user: PublicUser; children: Re
             </Link>
           </div>
 
-          <AdminNav />
+          <AdminNav
+            newEnquiries={summary?.enquiries.new ?? 0}
+            newOrders={summary?.orders.new ?? 0}
+            lowStock={summary?.inventory.low ?? 0}
+          />
 
           <div className="hidden px-4 pb-6 lg:block">
             <div className="flex items-center gap-3 rounded-lg border border-border bg-ink-900/60 p-3">

@@ -1,9 +1,8 @@
 import type { Role, User } from "@prisma/client";
-import { Prisma } from "@prisma/client";
 import { ApiError } from "../../lib/errors";
 import { hashPassword, verifyPassword } from "../../lib/password";
 import { prisma } from "../../lib/prisma";
-import { logger } from "../../lib/logger";
+import { audit, type AuditMeta } from "../../lib/audit";
 import type { SignupInput } from "./auth.schema";
 
 export type PublicUser = {
@@ -18,7 +17,12 @@ export type PublicUser = {
 };
 
 /** The only shape a user is ever allowed to leave this module in. */
-export function toPublicUser(user: User): PublicUser {
+type PublicUserInput = Pick<
+  User,
+  "id" | "email" | "name" | "avatarUrl" | "phone" | "role" | "createdAt" | "lastLoginAt"
+>;
+
+export function toPublicUser(user: PublicUserInput): PublicUser {
   return {
     id: user.id,
     email: user.email,
@@ -31,28 +35,7 @@ export function toPublicUser(user: User): PublicUser {
   };
 }
 
-export type RequestMeta = { ip?: string | undefined; userAgent?: string | undefined };
-
-async function audit(
-  action: string,
-  meta: RequestMeta,
-  options: { userId?: string; detail?: Record<string, unknown> } = {},
-): Promise<void> {
-  try {
-    await prisma.auditLog.create({
-      data: {
-        action,
-        userId: options.userId ?? null,
-        ip: meta.ip ?? null,
-        userAgent: meta.userAgent ?? null,
-        meta: (options.detail ?? undefined) as Prisma.InputJsonValue | undefined,
-      },
-    });
-  } catch (error) {
-    // Auditing must never break the request it is describing.
-    logger.warn("audit write failed", { action, error: String(error) });
-  }
-}
+export type RequestMeta = AuditMeta;
 
 /**
  * A pre-computed bcrypt hash used to keep the "no such user" path as slow as

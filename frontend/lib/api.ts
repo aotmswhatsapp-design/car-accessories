@@ -37,6 +37,60 @@ export class ApiRequestError extends Error {
  */
 export const API_BASE = "/api/v1";
 
+/**
+ * One response reading path for every call: 204, JSON parse, and the shared
+ * error envelope all behave identically for JSON and multipart requests.
+ */
+async function unwrap<T>(response: Response): Promise<T> {
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const text = await response.text();
+  let payload: unknown = null;
+
+  try {
+    payload = text ? JSON.parse(text) : null;
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    // A non-JSON error body means the request never reached the API: the proxy
+    // target is down, still booting, or a static host answered with its own 404
+    // page. Reporting that as "Something went wrong" hides the one detail that
+    // makes it diagnosable.
+    if (payload === null) {
+      throw new ApiRequestError(
+        response.status,
+        "API_UNREACHABLE",
+        response.status === 404
+          ? "We can't reach our server right now (404). Please try again in a moment."
+          : `Our server is not responding right now (HTTP ${response.status}). Please try again in a moment.`,
+      );
+    }
+
+    const body = payload as ApiErrorBody;
+
+    throw new ApiRequestError(
+      response.status,
+      body.error?.code ?? "REQUEST_FAILED",
+      body.error?.message ?? "Something went wrong. Please try again.",
+      body.error?.details ?? [],
+    );
+  }
+
+  return payload as T;
+}
+
+function networkError(): ApiRequestError {
+  return new ApiRequestError(
+    0,
+    "NETWORK_ERROR",
+    "Can't reach the server. Check your connection and try again.",
+  );
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
 
@@ -53,38 +107,46 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       credentials: "include",
     });
   } catch {
-    throw new ApiRequestError(
-      0,
-      "NETWORK_ERROR",
-      "Can't reach the API. Make sure the backend is running on port 4000.",
-    );
+    throw networkError();
   }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
+  return unwrap<T>(response);
+}
 
-  const text = await response.text();
-  let payload: unknown = null;
+/** What `POST /admin/uploads` returns for each stored file. */
+export type UploadedImage = {
+  path: string;
+  url: string;
+  thumbPath: string;
+  thumbUrl: string;
+  width: number;
+  height: number;
+  bytes: number;
+};
+
+/**
+ * Multipart upload: `FormData` sets its own boundary, so no Content-Type is
+ * written by hand here.
+ */
+export async function apiUpload(files: File[], folder = "products"): Promise<UploadedImage[]> {
+  const body = new FormData();
+  for (const file of files) body.append("files", file);
+
+  let response: Response;
 
   try {
-    payload = text ? JSON.parse(text) : null;
+    response = await fetch(`${API_BASE}/admin/uploads?folder=${encodeURIComponent(folder)}`, {
+      method: "POST",
+      body,
+      credentials: "include",
+    });
   } catch {
-    payload = null;
+    throw networkError();
   }
 
-  if (!response.ok) {
-    const body = (payload ?? {}) as ApiErrorBody;
+  const data = await unwrap<{ images: UploadedImage[] }>(response);
 
-    throw new ApiRequestError(
-      response.status,
-      body.error?.code ?? "REQUEST_FAILED",
-      body.error?.message ?? "Something went wrong. Please try again.",
-      body.error?.details ?? [],
-    );
-  }
-
-  return payload as T;
+  return data.images;
 }
 
 /** Only same-site absolute paths are acceptable post-login destinations. */

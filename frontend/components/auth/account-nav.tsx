@@ -8,27 +8,76 @@ import { isStaff, type PublicUser } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /**
- * The session lives in an HttpOnly cookie, so only the API can read it. The
- * Navbar is shared by the home page and all eight service pages, and reading
- * the cookie in a shared layout would turn every one of those prerendered pages
- * dynamic — so the chip resolves the session here, on the client, through the
- * same first-party `/api/v1` proxy the auth forms use.
+ * The session lives in an HttpOnly cookie, so only the server can read it. Every
+ * page renders this navbar, so resolving the account here — after hydration —
+ * meant a signed-in visitor saw the "Sign in" pill until a round trip finished:
+ * on a slow database that read as being signed out on every refresh.
  *
- * `undefined` means "not resolved yet". It renders exactly what the server
- * rendered (the signed-out pill), so hydration matches and a signed-in visitor
- * sees their chip appear a moment later.
+ * The account now arrives as a prop from `SiteNavbar`, which resolves it on the
+ * server in a Suspense boundary. This module keeps the last rendered account in
+ * module scope so a client-side route change can paint the chip immediately
+ * instead of flashing a placeholder: the destination's slot starts as its
+ * fallback and is replaced by the identical value a moment later.
+ *
+ * Module scope is only written from an effect, so the server render — where one
+ * module instance serves every visitor — never observes a value.
  */
-export function useAccountUser() {
-  const pathname = usePathname();
+let cachedAccount: PublicUser | null | undefined;
+
+/** Last account the server resolved, or `undefined` before the first one. */
+export function readCachedAccount(): PublicUser | null | undefined {
+  return cachedAccount;
+}
+
+/**
+ * Seeds the cache from a sign-in response. Called from the auth form just
+ * before it navigates, so the destination navbar paints the chip instead of
+ * the signed-out pill this tab cached while signed out. Client-only by
+ * construction: effects and click handlers never run on the server, where one
+ * module instance serves every visitor.
+ */
+export function rememberAccount(user: PublicUser | null): void {
+  cachedAccount = user;
+}
+
+function useRememberAccount(user: PublicUser | null) {
+  React.useEffect(() => {
+    rememberAccount(user);
+  }, [user]);
+}
+
+/**
+ * Clears the cookie server-side, then asks the server components to re-render
+ * so the navbar, the admin guard and every other server-rendered surface agree
+ * in one pass.
+ */
+export function useSignOut(): () => Promise<void> {
   const router = useRouter();
-  const [user, setUser] = React.useState<PublicUser | null | undefined>(undefined);
+
+  return React.useCallback(async () => {
+    await apiFetch("/auth/logout", { method: "POST" }).catch(() => undefined);
+    cachedAccount = null;
+    router.refresh();
+  }, [router]);
+}
+
+/**
+ * The hero draws its own account chip, outside the server-rendered navbar, so
+ * it has no `user` prop to read. It starts signed out — the state the server
+ * rendered — then asks `/auth/session` who the visitor is. That endpoint
+ * answers 200 with a null user for anonymous visitors, unlike `/auth/me`, which
+ * would log a failed request in the console of every anonymous page view.
+ */
+export function useAccountUser(): {
+  user: PublicUser | null;
+  signOut: () => Promise<void>;
+} {
+  const pathname = usePathname();
+  const signOut = useSignOut();
+  const [user, setUser] = React.useState<PublicUser | null>(null);
 
   // Re-resolve on every route change: a successful sign-in replaces the route,
   // so the first paint after landing already knows who the visitor is.
-  //
-  // `/auth/session` answers 200 with a null user for anonymous visitors, unlike
-  // `/auth/me` which 401s — the navbar asks on every page, so a 401 here would
-  // log a failed request in the console of every anonymous page view.
   React.useEffect(() => {
     let cancelled = false;
 
@@ -44,13 +93,6 @@ export function useAccountUser() {
       cancelled = true;
     };
   }, [pathname]);
-
-  const signOut = React.useCallback(async () => {
-    await apiFetch("/auth/logout", { method: "POST" }).catch(() => undefined);
-    setUser(null);
-    // Staff chrome is rendered by server components, so ask them to re-run.
-    router.refresh();
-  }, [router]);
 
   return { user, signOut };
 }
@@ -70,15 +112,35 @@ const PILL =
   "inline-flex items-center gap-2 rounded-full border border-white/10 font-display text-[10.5px] font-medium uppercase tracking-[0.16em] text-white/70 transition-colors duration-300 hover:border-flame-500/45 hover:bg-flame-500/10 hover:text-white";
 
 type AccountProps = {
-  user: PublicUser | null | undefined;
-  onSignOut: () => void;
+  user: PublicUser | null;
 };
 
 /* --------------------------------------------------------------- desktop */
 
-function CustomerChip({ user, onSignOut }: { user: PublicUser; onSignOut: () => void }) {
+type MenuLink = { label: string; href: string };
+
+/**
+ * The signed-in pill. Customers get the plain sign-out menu; staff get the same
+ * menu with a Dashboard entry on top, so the panel is one click from anywhere
+ * on the storefront instead of a bare link that offered no way out.
+ */
+function AccountMenu({
+  user,
+  links = [],
+  tone = "neutral",
+  onSignOut,
+}: {
+  user: PublicUser;
+  links?: MenuLink[];
+  tone?: "neutral" | "staff";
+  onSignOut: () => void;
+}) {
   const [open, setOpen] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement | null>(null);
+  // Two slots (desktop and mobile) can mount at once during streaming, so the
+  // control id has to be unique per instance rather than a fixed string.
+  const menuId = React.useId();
+  const staff = tone === "staff";
 
   React.useEffect(() => {
     if (!open) return;
@@ -106,11 +168,14 @@ function CustomerChip({ user, onSignOut }: { user: PublicUser; onSignOut: () => 
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        aria-controls="account-menu"
+        aria-controls={menuId}
         aria-haspopup="menu"
         className={cn(
-          "items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] py-1.5 pl-1.5 pr-3.5 font-display text-[10.5px] font-medium uppercase tracking-[0.16em] text-white/75 transition-colors duration-300 hover:border-flame-500/45 hover:text-white md:inline-flex",
-          open && "border-flame-500/45 text-white",
+          "items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 font-display text-[10.5px] font-medium uppercase tracking-[0.16em] transition-colors duration-300 md:inline-flex",
+          staff
+            ? "border-flame-500/40 bg-flame-500/10 text-flame-300 hover:border-flame-500/60 hover:bg-flame-500/20 hover:text-white"
+            : "border-white/10 bg-white/[0.03] text-white/75 hover:border-flame-500/45 hover:text-white",
+          open && (staff ? "border-flame-500/60 text-white" : "border-flame-500/45 text-white"),
         )}
       >
         <span
@@ -119,7 +184,7 @@ function CustomerChip({ user, onSignOut }: { user: PublicUser; onSignOut: () => 
         >
           {initialsOf(user)}
         </span>
-        <span className="max-w-[7.5rem] truncate">{firstNameOf(user)}</span>
+        <span className="max-w-[7.5rem] truncate">{staff ? "Admin" : firstNameOf(user)}</span>
         <span
           aria-hidden
           className={cn(
@@ -132,7 +197,8 @@ function CustomerChip({ user, onSignOut }: { user: PublicUser; onSignOut: () => 
       </button>
 
       <div
-        id="account-menu"
+        id={menuId}
+        role="menu"
         inert={!open}
         className={cn(
           "absolute right-0 top-full z-50 mt-3 w-60 origin-top-right rounded-xl border border-white/10 bg-ink-950/95 p-1.5 shadow-[0_36px_90px_-40px_rgba(0,0,0,0.95)] backdrop-blur-xl transition-[opacity,transform] duration-300",
@@ -146,8 +212,33 @@ function CustomerChip({ user, onSignOut }: { user: PublicUser; onSignOut: () => 
 
         <div aria-hidden className="mx-1 h-px bg-white/[0.07]" />
 
+        {links.length > 0 && (
+          <div className="mt-1">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="group flex items-center justify-between rounded-lg px-3 py-2 font-display text-[10px] uppercase tracking-[0.16em] text-white/75 transition-colors duration-300 hover:bg-white/[0.04] hover:text-white"
+              >
+                {link.label}
+                <span
+                  aria-hidden
+                  className="text-flame-400 transition-transform duration-300 group-hover:translate-x-0.5"
+                >
+                  →
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {links.length > 0 && <div aria-hidden className="mx-1 mt-1 h-px bg-white/[0.07]" />}
+
         <button
           type="button"
+          role="menuitem"
           onClick={() => {
             setOpen(false);
             onSignOut();
@@ -165,8 +256,11 @@ function CustomerChip({ user, onSignOut }: { user: PublicUser; onSignOut: () => 
 }
 
 /** Entry point in the desktop actions cluster, sitting left of the CTA. */
-export function AccountNavDesktop({ user, onSignOut }: AccountProps) {
+export function AccountNavDesktop({ user }: AccountProps) {
   const pathname = usePathname();
+  const onSignOut = useSignOut();
+
+  useRememberAccount(user);
 
   if (!user) {
     const next = encodeURIComponent(pathname || "/");
@@ -183,17 +277,22 @@ export function AccountNavDesktop({ user, onSignOut }: AccountProps) {
 
   if (isStaff(user)) {
     return (
-      <Link
-        href="/admin"
-        className="hidden items-center gap-2 rounded-full border border-flame-500/40 bg-flame-500/10 px-4 py-2.5 font-display text-[10.5px] font-medium uppercase tracking-[0.16em] text-flame-300 transition-colors duration-300 hover:bg-flame-500/20 hover:text-white md:inline-flex"
-      >
-        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-flame-400" />
-        Admin
-      </Link>
+      <AccountMenu
+        user={user}
+        tone="staff"
+        links={[{ label: "Dashboard", href: "/admin" }]}
+        onSignOut={onSignOut}
+      />
     );
   }
 
-  return <CustomerChip user={user} onSignOut={onSignOut} />;
+  return (
+    <AccountMenu
+      user={user}
+      links={[{ label: "My orders", href: "/account" }]}
+      onSignOut={onSignOut}
+    />
+  );
 }
 
 /* ---------------------------------------------------------------- mobile */
@@ -204,9 +303,11 @@ const MOBILE_ROW =
 /** Same entry point, restyled for the mobile panel's action stack. */
 export function AccountNavMobile({
   user,
-  onSignOut,
   onNavigate,
 }: AccountProps & { onNavigate?: () => void }) {
+  const onSignOut = useSignOut();
+
+  useRememberAccount(user);
   if (!user) {
     return (
       <Link href="/login" onClick={onNavigate} className={MOBILE_ROW}>
@@ -220,7 +321,41 @@ export function AccountNavMobile({
 
   if (isStaff(user)) {
     return (
-      <Link href="/admin" onClick={onNavigate} className={MOBILE_ROW}>
+      <div className="flex flex-col gap-2">
+        <Link href="/admin" onClick={onNavigate} className={MOBILE_ROW}>
+          <span className="flex items-center gap-2.5">
+            <span
+              aria-hidden
+              className="grid h-6 w-6 place-items-center rounded-full bg-flame-500/15 text-[9px] font-semibold text-flame-300"
+            >
+              {initialsOf(user)}
+            </span>
+            Dashboard
+          </span>
+          <span aria-hidden className="text-flame-400">
+            →
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => {
+            void onSignOut();
+            onNavigate?.();
+          }}
+          className={MOBILE_ROW}
+        >
+          Sign out
+          <span aria-hidden className="text-[9px] tracking-[0.2em] text-white/40">
+            ⎋
+          </span>
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Link href="/account" onClick={onNavigate} className={MOBILE_ROW}>
         <span className="flex items-center gap-2.5">
           <span
             aria-hidden
@@ -228,29 +363,34 @@ export function AccountNavMobile({
           >
             {initialsOf(user)}
           </span>
-          Admin panel
+          My orders
         </span>
         <span aria-hidden className="text-flame-400">
           →
         </span>
       </Link>
-    );
-  }
 
-  return (
-    <button type="button" onClick={onSignOut} className={MOBILE_ROW}>
-      <span className="flex items-center gap-2.5">
-        <span
-          aria-hidden
-          className="grid h-6 w-6 place-items-center rounded-full bg-flame-500/15 text-[9px] font-semibold text-flame-300"
-        >
-          {initialsOf(user)}
+      <button
+        type="button"
+        onClick={() => {
+          void onSignOut();
+          onNavigate?.();
+        }}
+        className={MOBILE_ROW}
+      >
+        <span className="flex items-center gap-2.5">
+          <span
+            aria-hidden
+            className="grid h-6 w-6 place-items-center rounded-full bg-white/[0.06] text-[9px] font-semibold text-white/45"
+          >
+            {initialsOf(user)}
+          </span>
+          {firstNameOf(user)}
         </span>
-        {firstNameOf(user)}
-      </span>
-      <span aria-hidden className="text-[9px] tracking-[0.2em] text-white/40">
-        Sign out
-      </span>
-    </button>
+        <span aria-hidden className="text-[9px] tracking-[0.2em] text-white/40">
+          Sign out
+        </span>
+      </button>
+    </div>
   );
 }

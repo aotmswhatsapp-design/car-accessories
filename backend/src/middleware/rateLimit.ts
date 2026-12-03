@@ -35,3 +35,45 @@ export const oauthLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
 });
+
+/**
+ * Public enquiry form: a real customer may submit twice while deciding, so the
+ * ceiling is generous enough for a family sharing one connection and still far
+ * below what a spam script needs.
+ */
+export const enquiryLimiter = rateLimit({
+  ...common,
+  windowMs: 10 * 60 * 1000,
+  limit: 8,
+});
+
+/**
+ * Checkout: a shopper places one booking, maybe retries once. Capping at ten
+ * leaves room for a family on one connection without inviting order spam.
+ */
+export const orderLimiter = rateLimit({
+  ...common,
+  windowMs: 10 * 60 * 1000,
+  limit: 10,
+});
+
+/**
+ * Booking lookup by reference. Generous enough for a customer refreshing the
+ * confirmation page, tight enough that guessing a `HZ-XXXXX` code is not worth
+ * the effort.
+ */
+export const orderLookupLimiter = rateLimit({
+  ...common,
+  windowMs: 10 * 60 * 1000,
+  limit: 60,
+});
+
+/**
+ * Coupon previews. A shopper may try two or three codes; the cap keeps the
+ * endpoint from being used to brute-force the code space.
+ */
+export const couponLimiter = rateLimit({
+  ...common,
+  windowMs: 10 * 60 * 1000,
+  limit: 20,
+});

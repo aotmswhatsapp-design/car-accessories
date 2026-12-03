@@ -11,19 +11,22 @@ import { useEffect, useRef, useState } from "react";
  */
 export function useReveal<T extends HTMLElement>(threshold = 0.15) {
   const ref = useRef<T | null>(null);
-  const [state, setState] = useState({ ready: false, shown: false });
+  // Reduced motion (and environments without IntersectionObserver) start fully
+  // revealed, so the observer effect below only has to run for the animated case.
+  const [state, setState] = useState(() => {
+    const reduced =
+      typeof window === "undefined" ||
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    return { ready: reduced, shown: reduced };
+  });
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    if (
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setState({ ready: true, shown: true });
-      return;
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     // Already on screen (reload mid-page): reveal in the same commit, no flash.
     const rect = el.getBoundingClientRect();

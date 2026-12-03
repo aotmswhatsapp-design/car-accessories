@@ -4,7 +4,6 @@ import { OAuth2Client } from "google-auth-library";
 import { env, googleEnabled } from "../../config/env";
 import { ApiError } from "../../lib/errors";
 import { logger } from "../../lib/logger";
-import { prisma } from "../../lib/prisma";
 import {
   clearSessionCookie,
   setSessionCookie,
@@ -18,7 +17,6 @@ import {
   loginWithGoogle,
   markSignedOut,
   register,
-  toPublicUser,
 } from "./auth.service";
 import { googleStartSchema, loginSchema, signupSchema } from "./auth.schema";
 import { validate } from "../../middleware/validate";
@@ -73,15 +71,10 @@ authRouter.post("/logout", requireAuth, async (req, res) => {
   res.status(204).end();
 });
 
-authRouter.get("/me", requireAuth, async (req, res) => {
-  const user = await prisma.user.findUnique({ where: { id: req.user!.sub } });
-
-  if (!user) {
-    clearSessionCookie(res);
-    throw ApiError.unauthorized();
-  }
-
-  res.json({ user: toPublicUser(user) });
+authRouter.get("/me", requireAuth, (req, res) => {
+  // `loadSession` already verified the token against the database and loaded
+  // the public fields, so this costs nothing extra.
+  res.json({ user: req.account });
 });
 
 /**
@@ -91,21 +84,8 @@ authRouter.get("/me", requireAuth, async (req, res) => {
  * variant answers 200 with a null user. `/me` keeps its strict contract for
  * callers that genuinely need a session.
  */
-authRouter.get("/session", async (req, res) => {
-  if (!req.user) {
-    res.json({ user: null });
-    return;
-  }
-
-  const user = await prisma.user.findUnique({ where: { id: req.user.sub } });
-
-  if (!user) {
-    clearSessionCookie(res);
-    res.json({ user: null });
-    return;
-  }
-
-  res.json({ user: toPublicUser(user) });
+authRouter.get("/session", (req, res) => {
+  res.json({ user: req.account ?? null });
 });
 
 // ── Google ───────────────────────────────────────────────────────────────────
