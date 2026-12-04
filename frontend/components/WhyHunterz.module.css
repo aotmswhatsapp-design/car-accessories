@@ -316,7 +316,9 @@
   gap: 2rem;
 }
 
-@media (min-width: 768px) {
+/* The staggered scatter only has room once both columns sit side by side:
+   below 1024px the 295px cards leave a 6px seam and read as one overlap. */
+@media (min-width: 1024px) {
   .boardCanvas {
     display: block;
     height: var(--why-board-height, 900px);
@@ -334,7 +336,7 @@
   z-index: 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .connectorSvg {
     display: block;
   }
@@ -353,67 +355,43 @@
     z-index 0s;
 }
 
-@media (min-width: 768px) {
+/* Absolutely positioned scatter — only from laptop width up, where the two
+   columns are wide enough for the tilted cards to sit beside each other. */
+@media (min-width: 1024px) {
   .cardSlot {
     position: absolute;
-    width: 295px;
+    width: 308px;
     max-width: none;
   }
 
   .pos0 {
     top: 0;
-    left: 6%;
+    left: 12%;
     --card-tilt: 7deg;
   }
 
   .pos1 {
     top: 120px;
-    right: 6%;
+    right: 12%;
     --card-tilt: -7deg;
   }
 
   .pos2 {
     top: 430px;
-    left: 6%;
+    left: 12%;
     --card-tilt: 7deg;
   }
 
   .pos3 {
     top: 550px;
-    right: 4%;
+    right: 10%;
     --card-tilt: -7deg;
   }
 
   .pos4 {
     top: 840px;
-    left: 6%;
+    left: 12%;
     --card-tilt: 7deg;
-  }
-}
-
-@media (min-width: 1024px) {
-  .cardSlot {
-    width: 308px;
-  }
-
-  .pos0 {
-    left: 12%;
-  }
-
-  .pos1 {
-    right: 12%;
-  }
-
-  .pos2 {
-    left: 12%;
-  }
-
-  .pos3 {
-    right: 10%;
-  }
-
-  .pos4 {
-    left: 12%;
   }
 }
 
@@ -616,7 +594,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .boardCanvas {
     max-width: 100%;
     gap: 1.45rem;
@@ -665,8 +643,8 @@
   }
 }
 
-/* Large phones and small tablets: the column can breathe a little wider. */
-@media (min-width: 480px) and (max-width: 767px) {
+/* Large phones and tablets: the column can breathe a little wider. */
+@media (min-width: 480px) and (max-width: 1023px) {
   .cardSlot {
     width: min(100%, 356px);
     max-width: 356px;
@@ -678,5 +656,42 @@
 
   .cardSlot:nth-of-type(even) {
     --why-nudge: 26px;
+  }
+}
+
+/* Smallest phones: the tilted cards gain ~7px of bounding box on each side,
+   so pull the zig-zag in rather than let the corners clip. */
+@media (max-width: 359px) {
+  .cardSlot {
+    width: min(100%, 258px);
+    max-width: 258px;
+  }
+
+  .cardSlot:nth-of-type(odd) {
+    --why-nudge: -8px;
+  }
+
+  .cardSlot:nth-of-type(even) {
+    --why-nudge: 8px;
+  }
+}
+
+/* Tablet portrait: one column, but wide enough that the copy never squeezes. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .boardCanvas {
+    gap: 1.75rem;
+  }
+
+  .cardSlot {
+    width: min(100%, 430px);
+    max-width: 430px;
+  }
+
+  .cardSlot:nth-of-type(odd) {
+    --why-nudge: -42px;
+  }
+
+  .cardSlot:nth-of-type(even) {
+    --why-nudge: 42px;
   }
 }

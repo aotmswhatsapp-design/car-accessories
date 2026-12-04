@@ -270,6 +270,15 @@
   }
 }
 
+/* Between 1024 and 1199 the split layout leaves the copy column ~500px wide,
+   which would squeeze each pillar to ~150px and break the copy into five
+   short lines. Stack them until the column can hold three side by side. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .pillarGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .pillarCard {
   position: relative;
   isolation: isolate;

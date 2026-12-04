@@ -13,7 +13,6 @@ import { useAccountUser } from "@/components/auth/account-nav";
 import { isStaff } from "@/lib/types";
 
 import styles from "./Herosection.module.css";
-import { FallingLeaves } from "falling-leaves/react";
 
 const cx = (...names: Array<string | false | null | undefined>) =>
   names.filter(Boolean).join(" ");

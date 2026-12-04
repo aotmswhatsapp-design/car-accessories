@@ -121,9 +121,15 @@
 
 .layoutGrid {
   display: grid;
-  grid-template-columns: 1fr;
+  /* minmax(0, …) keeps a long unbreakable string (the e-mail address) from
+     widening the track past the viewport on 320–380px phones. */
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(2.5rem, 4.5vw, 3.5rem);
   align-items: start;
+}
+
+.layoutGrid > * {
+  min-width: 0;
 }
 
 @media (min-width: 1024px) {

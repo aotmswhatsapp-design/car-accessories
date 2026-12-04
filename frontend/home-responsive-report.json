@@ -1,0 +1,1352 @@
+{
+  "desktop-1920": {
+    "vw": 1920,
+    "docW": 1920,
+    "bodyW": 1920,
+    "overflow": 0,
+    "offenders": [],
+    "offenderCount": 0,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 1920,
+        "sw": 1920,
+        "cw": 1920,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 1920,
+        "sw": 1920,
+        "cw": 1920,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 1920,
+        "sw": 1920,
+        "cw": 1920,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 1920,
+        "sw": 1920,
+        "cw": 1920,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 1920,
+        "sw": 1920,
+        "cw": 1920,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 1920,
+        "sw": 1920,
+        "cw": 1920,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 1920,
+        "sw": 1920,
+        "cw": 1920,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 1920,
+        "sw": 1920,
+        "cw": 1920,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 1920,
+        "sw": 1920,
+        "cw": 1920,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "desktop-1440": {
+    "vw": 1440,
+    "docW": 1440,
+    "bodyW": 1440,
+    "overflow": 0,
+    "offenders": [
+      {
+        "p": "div.Herosection-module__M6w7Sq__hzRoot > section.Herosection-module__M6w7Sq__hero > nav.Herosection-module__M6w7Sq__radial-dial > button.Herosection-module__M6w7Sq__dial-item",
+        "left": -2,
+        "right": 228,
+        "w": 230,
+        "over": 2,
+        "pos": "absolute",
+        "anim": "none"
+      },
+      {
+        "p": "div.Herosection-module__M6w7Sq__hzRoot > section.Herosection-module__M6w7Sq__hero > nav.Herosection-module__M6w7Sq__radial-dial > button.Herosection-module__M6w7Sq__dial-item.Herosection-module__M6w7Sq__is-active",
+        "left": 1212,
+        "right": 1442,
+        "w": 230,
+        "over": 2,
+        "pos": "absolute",
+        "anim": "none"
+      }
+    ],
+    "offenderCount": 2,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 1440,
+        "sw": 1440,
+        "cw": 1440,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 1440,
+        "sw": 1440,
+        "cw": 1440,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 1440,
+        "sw": 1440,
+        "cw": 1440,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 1440,
+        "sw": 1440,
+        "cw": 1440,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 1440,
+        "sw": 1440,
+        "cw": 1440,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 1440,
+        "sw": 1440,
+        "cw": 1440,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 1440,
+        "sw": 1440,
+        "cw": 1440,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 1440,
+        "sw": 1440,
+        "cw": 1440,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 1440,
+        "sw": 1440,
+        "cw": 1440,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "laptop-1366": {
+    "vw": 1366,
+    "docW": 1366,
+    "bodyW": 1366,
+    "overflow": 0,
+    "offenders": [],
+    "offenderCount": 0,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 1366,
+        "sw": 1366,
+        "cw": 1366,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 1366,
+        "sw": 1366,
+        "cw": 1366,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 1366,
+        "sw": 1366,
+        "cw": 1366,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 1366,
+        "sw": 1366,
+        "cw": 1366,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 1366,
+        "sw": 1366,
+        "cw": 1366,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 1366,
+        "sw": 1366,
+        "cw": 1366,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 1366,
+        "sw": 1366,
+        "cw": 1366,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 1366,
+        "sw": 1366,
+        "cw": 1366,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 1366,
+        "sw": 1366,
+        "cw": 1366,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "laptop-1280": {
+    "vw": 1280,
+    "docW": 1280,
+    "bodyW": 1280,
+    "overflow": 0,
+    "offenders": [
+      {
+        "p": "div.Herosection-module__M6w7Sq__hzRoot > section.Herosection-module__M6w7Sq__hero > nav.Herosection-module__M6w7Sq__radial-dial > button.Herosection-module__M6w7Sq__dial-item",
+        "left": -2,
+        "right": 203,
+        "w": 205,
+        "over": 2,
+        "pos": "absolute",
+        "anim": "none"
+      },
+      {
+        "p": "div.Herosection-module__M6w7Sq__hzRoot > section.Herosection-module__M6w7Sq__hero > nav.Herosection-module__M6w7Sq__radial-dial > button.Herosection-module__M6w7Sq__dial-item.Herosection-module__M6w7Sq__is-active",
+        "left": 1077,
+        "right": 1282,
+        "w": 205,
+        "over": 2,
+        "pos": "absolute",
+        "anim": "none"
+      }
+    ],
+    "offenderCount": 2,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 1280,
+        "sw": 1280,
+        "cw": 1280,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 1280,
+        "sw": 1280,
+        "cw": 1280,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 1280,
+        "sw": 1280,
+        "cw": 1280,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 1280,
+        "sw": 1280,
+        "cw": 1280,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 1280,
+        "sw": 1280,
+        "cw": 1280,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 1280,
+        "sw": 1280,
+        "cw": 1280,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 1280,
+        "sw": 1280,
+        "cw": 1280,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 1280,
+        "sw": 1280,
+        "cw": 1280,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 1280,
+        "sw": 1280,
+        "cw": 1280,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "laptop-1180": {
+    "vw": 1180,
+    "docW": 1180,
+    "bodyW": 1180,
+    "overflow": 0,
+    "offenders": [
+      {
+        "p": "div.Herosection-module__M6w7Sq__hzRoot > section.Herosection-module__M6w7Sq__hero > nav.Herosection-module__M6w7Sq__radial-dial > button.Herosection-module__M6w7Sq__dial-item",
+        "left": -5,
+        "right": 186,
+        "w": 191,
+        "over": 5,
+        "pos": "absolute",
+        "anim": "none"
+      },
+      {
+        "p": "div.Herosection-module__M6w7Sq__hzRoot > section.Herosection-module__M6w7Sq__hero > nav.Herosection-module__M6w7Sq__radial-dial > button.Herosection-module__M6w7Sq__dial-item.Herosection-module__M6w7Sq__is-active",
+        "left": 994,
+        "right": 1185,
+        "w": 191,
+        "over": 5,
+        "pos": "absolute",
+        "anim": "none"
+      }
+    ],
+    "offenderCount": 2,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 1180,
+        "sw": 1180,
+        "cw": 1180,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 1180,
+        "sw": 1180,
+        "cw": 1180,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 1180,
+        "sw": 1180,
+        "cw": 1180,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 1180,
+        "sw": 1180,
+        "cw": 1180,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 1180,
+        "sw": 1180,
+        "cw": 1180,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 1180,
+        "sw": 1180,
+        "cw": 1180,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 1180,
+        "sw": 1180,
+        "cw": 1180,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 1180,
+        "sw": 1180,
+        "cw": 1180,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 1180,
+        "sw": 1180,
+        "cw": 1180,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "tablet-1024": {
+    "vw": 1024,
+    "docW": 1024,
+    "bodyW": 1024,
+    "overflow": 0,
+    "offenders": [
+      {
+        "p": "div.Herosection-module__M6w7Sq__hzRoot > section.Herosection-module__M6w7Sq__hero > nav.Herosection-module__M6w7Sq__radial-dial > button.Herosection-module__M6w7Sq__dial-item",
+        "left": -10,
+        "right": 161,
+        "w": 170,
+        "over": 10,
+        "pos": "absolute",
+        "anim": "none"
+      },
+      {
+        "p": "div.Herosection-module__M6w7Sq__hzRoot > section.Herosection-module__M6w7Sq__hero > nav.Herosection-module__M6w7Sq__radial-dial > button.Herosection-module__M6w7Sq__dial-item.Herosection-module__M6w7Sq__is-active",
+        "left": 863,
+        "right": 1034,
+        "w": 170,
+        "over": 10,
+        "pos": "absolute",
+        "anim": "none"
+      }
+    ],
+    "offenderCount": 2,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 1024,
+        "sw": 1024,
+        "cw": 1024,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 1024,
+        "sw": 1024,
+        "cw": 1024,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 1024,
+        "sw": 1024,
+        "cw": 1024,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 1024,
+        "sw": 1024,
+        "cw": 1024,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 1024,
+        "sw": 1024,
+        "cw": 1024,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 1024,
+        "sw": 1024,
+        "cw": 1024,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 1024,
+        "sw": 1024,
+        "cw": 1024,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 1024,
+        "sw": 1024,
+        "cw": 1024,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 1024,
+        "sw": 1024,
+        "cw": 1024,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "tablet-900": {
+    "vw": 900,
+    "docW": 900,
+    "bodyW": 900,
+    "overflow": 0,
+    "offenders": [],
+    "offenderCount": 0,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 900,
+        "sw": 900,
+        "cw": 900,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 900,
+        "sw": 900,
+        "cw": 900,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 900,
+        "sw": 900,
+        "cw": 900,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 900,
+        "sw": 900,
+        "cw": 900,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 900,
+        "sw": 900,
+        "cw": 900,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 900,
+        "sw": 900,
+        "cw": 900,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 900,
+        "sw": 900,
+        "cw": 900,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 900,
+        "sw": 900,
+        "cw": 900,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 900,
+        "sw": 900,
+        "cw": 900,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "tablet-820": {
+    "vw": 820,
+    "docW": 820,
+    "bodyW": 820,
+    "overflow": 0,
+    "offenders": [],
+    "offenderCount": 0,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 820,
+        "sw": 820,
+        "cw": 820,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 820,
+        "sw": 820,
+        "cw": 820,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 820,
+        "sw": 820,
+        "cw": 820,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 820,
+        "sw": 820,
+        "cw": 820,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 820,
+        "sw": 820,
+        "cw": 820,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 820,
+        "sw": 820,
+        "cw": 820,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 820,
+        "sw": 820,
+        "cw": 820,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 820,
+        "sw": 820,
+        "cw": 820,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 820,
+        "sw": 820,
+        "cw": 820,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "tablet-768": {
+    "vw": 768,
+    "docW": 768,
+    "bodyW": 768,
+    "overflow": 0,
+    "offenders": [],
+    "offenderCount": 0,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 768,
+        "sw": 768,
+        "cw": 768,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 768,
+        "sw": 768,
+        "cw": 768,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 768,
+        "sw": 768,
+        "cw": 768,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 768,
+        "sw": 768,
+        "cw": 768,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 768,
+        "sw": 768,
+        "cw": 768,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 768,
+        "sw": 768,
+        "cw": 768,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 768,
+        "sw": 768,
+        "cw": 768,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 768,
+        "sw": 768,
+        "cw": 768,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 768,
+        "sw": 768,
+        "cw": 768,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "mobile-480": {
+    "vw": 480,
+    "docW": 480,
+    "bodyW": 480,
+    "overflow": 0,
+    "offenders": [],
+    "offenderCount": 0,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 480,
+        "sw": 480,
+        "cw": 480,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 480,
+        "sw": 480,
+        "cw": 480,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 480,
+        "sw": 480,
+        "cw": 480,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 480,
+        "sw": 480,
+        "cw": 480,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 480,
+        "sw": 480,
+        "cw": 480,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 480,
+        "sw": 480,
+        "cw": 480,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 480,
+        "sw": 480,
+        "cw": 480,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 480,
+        "sw": 480,
+        "cw": 480,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 480,
+        "sw": 480,
+        "cw": 480,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "mobile-430": {
+    "vw": 430,
+    "docW": 430,
+    "bodyW": 430,
+    "overflow": 0,
+    "offenders": [],
+    "offenderCount": 0,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 430,
+        "sw": 430,
+        "cw": 430,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 430,
+        "sw": 430,
+        "cw": 430,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 430,
+        "sw": 430,
+        "cw": 430,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 430,
+        "sw": 430,
+        "cw": 430,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 430,
+        "sw": 430,
+        "cw": 430,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 430,
+        "sw": 430,
+        "cw": 430,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 430,
+        "sw": 430,
+        "cw": 430,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 430,
+        "sw": 430,
+        "cw": 430,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 430,
+        "sw": 430,
+        "cw": 430,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "mobile-390": {
+    "vw": 390,
+    "docW": 390,
+    "bodyW": 390,
+    "overflow": 0,
+    "offenders": [],
+    "offenderCount": 0,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 390,
+        "sw": 390,
+        "cw": 390,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 390,
+        "sw": 390,
+        "cw": 390,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 390,
+        "sw": 390,
+        "cw": 390,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 390,
+        "sw": 390,
+        "cw": 390,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 390,
+        "sw": 390,
+        "cw": 390,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 390,
+        "sw": 390,
+        "cw": 390,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 390,
+        "sw": 390,
+        "cw": 390,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 390,
+        "sw": 390,
+        "cw": 390,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 390,
+        "sw": 390,
+        "cw": 390,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "mobile-360": {
+    "vw": 360,
+    "docW": 360,
+    "bodyW": 360,
+    "overflow": 0,
+    "offenders": [],
+    "offenderCount": 0,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 360,
+        "sw": 360,
+        "cw": 360,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 360,
+        "sw": 360,
+        "cw": 360,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 360,
+        "sw": 360,
+        "cw": 360,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 360,
+        "sw": 360,
+        "cw": 360,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 360,
+        "sw": 360,
+        "cw": 360,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 360,
+        "sw": 360,
+        "cw": 360,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 360,
+        "sw": 360,
+        "cw": 360,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 360,
+        "sw": 360,
+        "cw": 360,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 360,
+        "sw": 360,
+        "cw": 360,
+        "ovfx": "hidden"
+      }
+    ]
+  },
+  "mobile-320": {
+    "vw": 320,
+    "docW": 320,
+    "bodyW": 320,
+    "overflow": 0,
+    "offenders": [],
+    "offenderCount": 0,
+    "sections": [
+      {
+        "tag": "div",
+        "id": "",
+        "left": 0,
+        "right": 320,
+        "sw": 320,
+        "cw": 320,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "products",
+        "left": 0,
+        "right": 320,
+        "sw": 320,
+        "cw": 320,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "brands",
+        "left": 0,
+        "right": 320,
+        "sw": 320,
+        "cw": 320,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "experience",
+        "left": 0,
+        "right": 320,
+        "sw": 320,
+        "cw": 320,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "why",
+        "left": 0,
+        "right": 320,
+        "sw": 320,
+        "cw": 320,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "commitment",
+        "left": 0,
+        "right": 320,
+        "sw": 320,
+        "cw": 320,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "reach",
+        "left": 0,
+        "right": 320,
+        "sw": 320,
+        "cw": 320,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "section",
+        "id": "enquiry",
+        "left": 0,
+        "right": 320,
+        "sw": 320,
+        "cw": 320,
+        "ovfx": "hidden"
+      },
+      {
+        "tag": "footer",
+        "id": "",
+        "left": 0,
+        "right": 320,
+        "sw": 320,
+        "cw": 320,
+        "ovfx": "hidden"
+      }
+    ]
+  }
+}

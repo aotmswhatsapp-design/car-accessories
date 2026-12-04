@@ -503,7 +503,9 @@
 }
 
 .accDetails {
-  min-width: 260px;
+  /* The collapsed cards are only ~80px wide; a flat 260px floor pushed the
+     meta block past the card's right edge on every width. */
+  min-width: min(260px, 100%);
   max-width: 30rem;
   opacity: 0;
   transform: translateY(10px);
