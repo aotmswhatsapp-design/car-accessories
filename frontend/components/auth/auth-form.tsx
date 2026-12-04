@@ -54,7 +54,11 @@ export function AuthForm({
   // `?next=` in the address bar wins over the page's own default, so the
   // navbar's "Sign in" lands the visitor back on the page they were reading.
   const search = useUrlSearch();
-  const destination = safeNextPath(readNext(search) ?? next, "/");
+  const rawDestination = safeNextPath(readNext(search) ?? next, "/");
+  const destination =
+    rawDestination.startsWith("/login") || rawDestination.startsWith("/signup")
+      ? "/"
+      : rawDestination.split("#")[0] || "/";
   const urlNotice = readNotice(search);
   const banner = notice ?? urlNotice;
 
@@ -118,7 +122,8 @@ export function AuthForm({
       rememberAccount(user);
 
       const target = isStaff(user) && destination === "/" ? "/admin" : destination;
-      router.replace(target);
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      router.replace(target, { scroll: true });
     } catch (error) {
       if (error instanceof ApiRequestError) {
         const perField = error.fieldErrors();

@@ -1,6 +1,6 @@
 schema_version: 1
 module_path: ""
-title: Hunterz Car Accessories Platform
+title: Hunterz Platform Repository Root
 scope:
     - docs/
     - .gitignore

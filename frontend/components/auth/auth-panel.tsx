@@ -24,7 +24,12 @@ export function AuthPanel({ mode }: { mode: Mode }) {
   const isSignup = mode === "signup";
 
   const search = useUrlSearch();
-  const destination = safeNextPath(readNext(search) ?? "/", "/");
+  const rawDestination = safeNextPath(readNext(search) ?? "/", "/");
+  // Never loop back to an auth page or jump to a mid/footer section hash after auth.
+  const destination =
+    rawDestination.startsWith("/login") || rawDestination.startsWith("/signup")
+      ? "/"
+      : rawDestination.split("#")[0] || "/";
 
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -92,10 +97,12 @@ export function AuthPanel({ mode }: { mode: Mode }) {
       rememberAccount(user);
 
       // Staff and admin accounts enter the Admin Panel right after sign-in unless
-      // they explicitly requested another storefront destination.
+      // they explicitly requested another storefront destination. Jump scroll to top
+      // instantaneously before replacing the route so the page always opens at the
+      // Hero Navbar rather than restoring a scrolled/footer position.
       const target = isStaff(user) && destination === "/" ? "/admin" : destination;
-      router.replace(target);
-      router.refresh();
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      router.replace(target, { scroll: true });
     } catch (error) {
       if (error instanceof ApiRequestError) {
         const perField = error.fieldErrors();

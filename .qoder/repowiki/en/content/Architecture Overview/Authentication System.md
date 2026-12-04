@@ -12,7 +12,10 @@
 - [auth-server.ts](file://frontend/lib/auth-server.ts)
 - [session-cookie.ts](file://frontend/lib/session-cookie.ts)
 - [auth-form.tsx](file://frontend/components/auth/auth-form.tsx)
+- [auth-panel.tsx](file://frontend/components/auth/auth-panel.tsx)
+- [auth-shell.tsx](file://frontend/components/auth/auth-shell.tsx)
 - [auth-client.ts](file://frontend/lib/auth-client.ts)
+- [account-nav.tsx](file://frontend/components/auth/account-nav.tsx)
 - [types.ts](file://frontend/lib/types.ts)
 </cite>
 
@@ -23,6 +26,7 @@
 - Integrated expanded user model with role enforcement at both backend middleware and frontend guard levels.
 - Added comprehensive role validation in login/signup flows ensuring proper role assignment and verification.
 - Enhanced OAuth integration with role preservation for existing users linking Google accounts.
+- **Updated** Enhanced authentication components with improved auth forms, auth panels, and auth shell with better styling and user experience improvements across auth-form.tsx, auth-panel.tsx, and auth-shell.tsx.
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -36,16 +40,19 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the authentication system for the car accessories application with enhanced role-based access control. The system supports three distinct roles: ADMIN (full administrative access), STAFF (limited administrative access), and CUSTOMER (standard user access). It covers how users sign up, log in with email/password or Google, how sessions are issued and validated with role information, and how role-based access is enforced on both backend routes and frontend pages. The design emphasizes security (timing-safe login, session revocation), auditability (action logging), and a clean separation between public storefront and staff/admin areas. **Updated** to reflect the enhanced role-based access control system with expanded role types and improved middleware integration.
+This document explains the authentication system for the car accessories application with enhanced role-based access control. The system supports three distinct roles: ADMIN (full administrative access), STAFF (limited administrative access), and CUSTOMER (standard user access). It covers how users sign up, log in with email/password or Google, how sessions are issued and validated with role information, and how role-based access is enforced on both backend routes and frontend pages. The design emphasizes security (timing-safe login, session revocation), auditability (action logging), and a clean separation between public storefront and staff/admin areas. **Updated** to reflect the enhanced role-based access control system with expanded role types and improved middleware integration, plus enhanced authentication components with improved styling and user experience.
 
 ## Project Structure
-The authentication system spans backend Express modules, middleware, token utilities, Prisma schema, and Next.js server-side helpers plus client components with comprehensive role-based access control.
+The authentication system spans backend Express modules, middleware, token utilities, Prisma schema, and Next.js server-side helpers plus client components with comprehensive role-based access control and enhanced UI components.
 
 ```mermaid
 graph TB
 subgraph "Frontend (Next.js)"
 AF["Auth Form<br/>components/auth/auth-form.tsx"]
-AS["Server Session Reader<br/>lib/auth-server.ts"]
+AP["Auth Panel<br/>components/auth/auth-panel.tsx"]
+AS["Auth Shell<br/>components/auth/auth-shell.tsx"]
+AN["Account Navigation<br/>components/auth/account-nav.tsx"]
+ASS["Server Session Reader<br/>lib/auth-server.ts"]
 SC["Session Cookie Name<br/>lib/session-cookie.ts"]
 AC["Auth Client Hooks<br/>lib/auth-client.ts"]
 TT["Role Types & Guards<br/>lib/types.ts"]
@@ -59,7 +66,10 @@ ENV["Env Config<br/>config/env.ts"]
 PRIS["Prisma Schema<br/>prisma/schema.prisma"]
 end
 AF --> AR
-AS --> AR
+AP --> AR
+AS --> AF
+AN --> AF
+ASS --> AR
 SC -.-> AS
 AC --> AF
 TT --> AF
@@ -79,9 +89,12 @@ ENV --> TOK
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
 - [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
-- [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
+- [auth-form.tsx:1-338](file://frontend/components/auth/auth-form.tsx#L1-L338)
+- [auth-panel.tsx:1-395](file://frontend/components/auth/auth-panel.tsx#L1-L395)
+- [auth-shell.tsx:1-153](file://frontend/components/auth/auth-shell.tsx#L1-L153)
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
 - [auth-client.ts:1-54](file://frontend/lib/auth-client.ts#L1-L54)
+- [account-nav.tsx:1-397](file://frontend/components/auth/account-nav.tsx#L1-L397)
 - [session-cookie.ts:1-12](file://frontend/lib/session-cookie.ts#L1-L12)
 - [types.ts:1-322](file://frontend/lib/types.ts#L1-L322)
 
@@ -92,9 +105,12 @@ ENV --> TOK
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
 - [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
-- [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
+- [auth-form.tsx:1-338](file://frontend/components/auth/auth-form.tsx#L1-L338)
+- [auth-panel.tsx:1-395](file://frontend/components/auth/auth-panel.tsx#L1-L395)
+- [auth-shell.tsx:1-153](file://frontend/components/auth/auth-shell.tsx#L1-L153)
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
 - [auth-client.ts:1-54](file://frontend/lib/auth-client.ts#L1-L54)
+- [account-nav.tsx:1-397](file://frontend/components/auth/account-nav.tsx#L1-L397)
 - [session-cookie.ts:1-12](file://frontend/lib/session-cookie.ts#L1-L12)
 - [types.ts:1-322](file://frontend/lib/types.ts#L1-L322)
 
@@ -106,7 +122,11 @@ ENV --> TOK
 - Environment config: typed environment variables, feature flags (Google, storage).
 - Prisma schema: User model with Role enum (ADMIN, STAFF, CUSTOMER), OAuthAccount, AuditLog models and relationships.
 - Frontend server helper: reads session cookie and fetches current user with role validation on the server.
-- Frontend auth form: UI for login/signup, Google button, validation, redirects, role-based access control, and OAuth error handling.
+- **Enhanced Frontend Auth Components**: 
+  - Auth form: modern UI with motion animations, password visibility toggle, field-level validation, and role-based access control.
+  - Auth panel: full-screen authentication interface with frosted glassmorphism design, brand elements, and enhanced UX.
+  - Auth shell: reusable layout component providing consistent branding and visual hierarchy across authentication flows.
+  - Account navigation: sophisticated account management with staff/customer differentiation and smooth transitions.
 - Auth client hooks: React hooks for managing URL parameter handling and OAuth state without hydration mismatches.
 - Role types: shared Role enum, STAFF_ROLES constant, and isStaff utility for role checking.
 
@@ -118,12 +138,15 @@ ENV --> TOK
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
 - [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
-- [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
+- [auth-form.tsx:1-338](file://frontend/components/auth/auth-form.tsx#L1-L338)
+- [auth-panel.tsx:1-395](file://frontend/components/auth/auth-panel.tsx#L1-L395)
+- [auth-shell.tsx:1-153](file://frontend/components/auth/auth-shell.tsx#L1-L153)
+- [account-nav.tsx:1-397](file://frontend/components/auth/account-nav.tsx#L1-L397)
 - [auth-client.ts:1-54](file://frontend/lib/auth-client.ts#L1-L54)
 - [types.ts:1-322](file://frontend/lib/types.ts#L1-L322)
 
 ## Architecture Overview
-The system uses an HttpOnly, SameSite=Lax session cookie carrying a signed JWT with role information. On each request, middleware re-validates the user against the database to support immediate revocation (deactivation or tokenVersion bump) while preserving role information. Public routes accept optional sessions; protected routes require them with specific role checks. Google OAuth uses a full-page redirect flow through first-party proxy endpoints with a signed state payload for CSRF protection and safe next-path handling. **Updated** to reflect the enhanced role-based access control system with granular permission checking and role preservation across all authentication flows.
+The system uses an HttpOnly, SameSite=Lax session cookie carrying a signed JWT with role information. On each request, middleware re-validates the user against the database to support immediate revocation (deactivation or tokenVersion bump) while preserving role information. Public routes accept optional sessions; protected routes require them with specific role checks. Google OAuth uses a full-page redirect flow through first-party proxy endpoints with a signed state payload for CSRF protection and safe next-path handling. **Updated** to reflect the enhanced role-based access control system with granular permission checking and role preservation across all authentication flows, plus enhanced frontend components with improved user experience and visual design.
 
 ```mermaid
 sequenceDiagram
@@ -320,21 +343,83 @@ Best practices:
 **Section sources**
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
 
-### Frontend Auth Form
-- Handles login and signup modes with client-side validation feedback.
-- Displays Google button only when backend reports it enabled.
-- Supports allowedRoles to restrict admin panel access and logs out if mismatched.
-- Uses safe next-path handling and shows notices for OAuth failures.
+### Enhanced Frontend Auth Components
+
+#### Auth Form Component
+Modern authentication form with enhanced user experience:
+- Motion animations for smooth entry transitions with staggered animations.
+- Password visibility toggle with eye icons for better UX.
+- Field-level validation with real-time feedback and error display.
+- Google OAuth integration with conditional rendering based on backend configuration.
+- Role-based access control with allowedRoles prop for admin panel restrictions.
+- Safe next-path handling with proper URL encoding and validation.
+- Responsive design with mobile-first approach.
+
+UX enhancements:
+- Gradient backgrounds with flame orange accents matching brand identity.
+- Frosted glass effects with backdrop blur for modern aesthetic.
+- Loading states with animated spinners during form submission.
+- Accessible form controls with proper ARIA attributes.
 - **Updated** Enhanced error handling with proper message display and role-aware redirect parameters.
 
-UX details:
-- Password visibility toggle.
-- Field-level errors and banners.
-- Pending state during submission.
+**Section sources**
+- [auth-form.tsx:1-338](file://frontend/components/auth/auth-form.tsx#L1-L338)
+
+#### Auth Panel Component
+Full-screen authentication interface with premium design:
+- Complete standalone authentication experience with brand elements.
+- Warm charcoal background with grid pattern and flame orange refraction orbs.
+- Frosted glass card design with gradient borders and shadow effects.
+- Comprehensive form validation with inline error messages.
+- Google OAuth button with loading states and disabled states.
+- Forgot password functionality with mailto links.
+- Brand logo integration with hover effects.
+
+Visual design:
+- Consistent typography with display fonts and tracking adjustments.
+- Color scheme using flame orange gradients and white/gray tones.
+- Responsive layout that works across all screen sizes.
+- Smooth transitions and hover effects for interactive elements.
 - **Updated** Improved OAuth error messaging and role-based user feedback.
 
 **Section sources**
-- [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
+- [auth-panel.tsx:1-395](file://frontend/components/auth/auth-panel.tsx#L1-L395)
+
+#### Auth Shell Component
+Reusable layout component providing consistent branding:
+- Two-column layout with brand panel and form area.
+- Animated background with floating orbs and grid patterns.
+- Customizable content slots for title, description, and bullet points.
+- Mobile-responsive design with hidden brand panel on smaller screens.
+- Footer with copyright information and location details.
+- Consistent spacing and typography across all authentication flows.
+
+Design principles:
+- Maintains visual consistency across different authentication contexts.
+- Provides flexible customization through props while maintaining defaults.
+- Optimized for performance with minimal re-renders.
+- **Updated** Enhanced styling with improved animations and visual hierarchy.
+
+**Section sources**
+- [auth-shell.tsx:1-153](file://frontend/components/auth/auth-shell.tsx#L1-L153)
+
+#### Account Navigation Component
+Sophisticated account management system:
+- Module-scoped caching for immediate account chip updates without server round trips.
+- Differentiated UI for staff vs customer users with appropriate menu items.
+- Desktop dropdown menu with keyboard navigation and accessibility features.
+- Mobile-optimized navigation with touch-friendly interactions.
+- Sign out functionality with proper session cleanup and route refresh.
+- Initials-based avatar generation with fallback handling.
+
+Technical features:
+- useSyncExternalStore for URL search state without hydration mismatches.
+- Proper cleanup of event listeners and timers.
+- Error handling for API failures with graceful degradation.
+- **Updated** Enhanced role checking ensures proper menu item display and access control.
+
+**Section sources**
+- [account-nav.tsx:1-397](file://frontend/components/auth/account-nav.tsx#L1-L397)
 
 ### Auth Client Hooks
 - GOOGLE_LINK: generates first-party proxy URLs for Google OAuth start endpoint.
@@ -365,6 +450,7 @@ High-level dependencies:
 - Service depends on Prisma client and password hashing utilities.
 - Middleware depends on token verification, Prisma client, and role checking.
 - Frontend server reader depends on session cookie name, API endpoints, and role validation.
+- **Enhanced Frontend Dependencies**: Auth components depend on UI primitives, motion libraries, and icon libraries for enhanced user experience.
 - Frontend form depends on API endpoints, role types, and auth client hooks.
 - **Updated** Auth client hooks provide URL parameter handling and OAuth state management with role awareness.
 
@@ -378,7 +464,11 @@ ASV --> PRIS["schema.prisma"]
 AMS --> TOK
 AF["auth-form.tsx"] --> AR
 AF --> AC["auth-client.ts"]
-AS["auth-server.ts"] --> AR
+AF --> AN["account-nav.tsx"]
+AP["auth-panel.tsx"] --> AR
+AP --> AC
+AS["auth-shell.tsx"] --> AF
+ASS["auth-server.ts"] --> AR
 SC["session-cookie.ts"] --> AS
 TT["types.ts"] --> AF
 AC --> AF
@@ -391,9 +481,12 @@ AC --> AF
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
 - [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
-- [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
+- [auth-form.tsx:1-338](file://frontend/components/auth/auth-form.tsx#L1-L338)
+- [auth-panel.tsx:1-395](file://frontend/components/auth/auth-panel.tsx#L1-L395)
+- [auth-shell.tsx:1-153](file://frontend/components/auth/auth-shell.tsx#L1-L153)
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
 - [auth-client.ts:1-54](file://frontend/lib/auth-client.ts#L1-L54)
+- [account-nav.tsx:1-397](file://frontend/components/auth/account-nav.tsx#L1-L397)
 - [session-cookie.ts:1-12](file://frontend/lib/session-cookie.ts#L1-L12)
 - [types.ts:1-322](file://frontend/lib/types.ts#L1-L322)
 
@@ -404,9 +497,12 @@ AC --> AF
 - [tokens.ts:1-72](file://backend/src/lib/tokens.ts#L1-L72)
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
 - [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
-- [auth-form.tsx:1-329](file://frontend/components/auth/auth-form.tsx#L1-L329)
+- [auth-form.tsx:1-338](file://frontend/components/auth/auth-form.tsx#L1-L338)
+- [auth-panel.tsx:1-395](file://frontend/components/auth/auth-panel.tsx#L1-L395)
+- [auth-shell.tsx:1-153](file://frontend/components/auth/auth-shell.tsx#L1-L153)
 - [auth-server.ts:1-45](file://frontend/lib/auth-server.ts#L1-L45)
 - [auth-client.ts:1-54](file://frontend/lib/auth-client.ts#L1-L54)
+- [account-nav.tsx:1-397](file://frontend/components/auth/account-nav.tsx#L1-L397)
 - [session-cookie.ts:1-12](file://frontend/lib/session-cookie.ts#L1-L12)
 - [types.ts:1-322](file://frontend/lib/types.ts#L1-L322)
 
@@ -415,7 +511,11 @@ AC --> AF
 - Session validation includes a DB lookup per request; this is deliberate to support immediate revocation while preserving role integrity.
 - Frontend getCurrentUser is wrapped in cache() to avoid repeated API calls within a request.
 - Avoid large payloads; the public user shape excludes sensitive fields but includes role information.
-- **Updated** useSyncExternalStore hook provides efficient URL parameter reading without causing hydration mismatches or unnecessary re-renders.
+- **Enhanced Frontend Performance**: 
+  - useSyncExternalStore hook provides efficient URL parameter reading without causing hydration mismatches or unnecessary re-renders.
+  - Module-scoped caching in account navigation eliminates redundant API calls for account state.
+  - Motion animations use optimized transition properties for smooth performance.
+  - Lazy loading of Google OAuth button reduces initial bundle size.
 - **Updated** Role checking is performed efficiently with minimal overhead through centralized utility functions.
 
 ## Troubleshooting Guide
@@ -425,9 +525,13 @@ Common issues and resolutions:
 - Session not persisting: confirm the cookie is HttpOnly and SameSite=Lax; ensure the frontend proxies /api/v1/* to the backend.
 - Immediate logout after login: check allowedRoles on the admin login page; non-staff users are logged out intentionally.
 - Audit logs missing writes: audit failures are logged but do not break requests; investigate logger configuration if you rely on them.
-- **Updated** OAuth callback errors: check URL parameters for ?error=google_failed&message=... and ensure proper error handling in the auth form.
-- **Updated** Hydration mismatches: use the provided useUrlSearch hook instead of direct window.location.search access in useEffect.
-- **Updated** Role access issues: verify that users have appropriate roles (ADMIN/STAFF for admin access, CUSTOMER for storefront); check that role preservation works correctly when linking Google accounts.
+- **Enhanced Frontend Issues**: 
+  - OAuth callback errors: check URL parameters for ?error=google_failed&message=... and ensure proper error handling in the auth form.
+  - Hydration mismatches: use the provided useUrlSearch hook instead of direct window.location.search access in useEffect.
+  - Role access issues: verify that users have appropriate roles (ADMIN/STAFF for admin access, CUSTOMER for storefront); check that role preservation works correctly when linking Google accounts.
+  - Animation performance: ensure motion library is properly installed and imported for smooth transitions.
+  - Form validation errors: check field-level error handling and ensure proper ARIA attributes for accessibility.
+  - Brand styling inconsistencies: verify CSS classes and Tailwind configuration for consistent visual appearance.
 
 **Section sources**
 - [auth.routes.ts:100-212](file://backend/src/modules/auth/auth.routes.ts#L100-L212)
@@ -438,4 +542,4 @@ Common issues and resolutions:
 - [auth.ts:74-93](file://backend/src/middleware/auth.ts#L74-L93)
 
 ## Conclusion
-The authentication system combines robust backend validation, secure session handling, and clear frontend integration with enhanced role-based access control. It supports both email/password and Google OAuth, enforces three-tier role-based access (ADMIN, STAFF, CUSTOMER), and maintains an audit trail. Security measures such as timing-safe login, session revocation via tokenVersion, strict next-path validation, and granular role checking protect against common attack vectors while keeping the developer experience straightforward. **Updated** The enhanced role-based access control system provides flexible permission management with clear separation between administrative and customer roles, while maintaining backward compatibility and security best practices throughout the authentication pipeline.
+The authentication system combines robust backend validation, secure session handling, and clear frontend integration with enhanced role-based access control. It supports both email/password and Google OAuth, enforces three-tier role-based access (ADMIN, STAFF, CUSTOMER), and maintains an audit trail. Security measures such as timing-safe login, session revocation via tokenVersion, strict next-path validation, and granular role checking protect against common attack vectors while keeping the developer experience straightforward. **Updated** The enhanced role-based access control system provides flexible permission management with clear separation between administrative and customer roles, while maintaining backward compatibility and security best practices throughout the authentication pipeline. Additionally, the enhanced frontend authentication components deliver a premium user experience with modern design patterns, smooth animations, and comprehensive accessibility support, creating a cohesive and professional authentication flow across the entire application.

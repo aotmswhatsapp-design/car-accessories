@@ -35,15 +35,22 @@
 - [admin-orders.routes.ts](file://backend/src/modules/orders/admin-orders.routes.ts)
 - [admin-settings.routes.ts](file://backend/src/modules/settings/admin-settings.routes.ts)
 - [admin-enquiries.routes.ts](file://backend/src/modules/enquiries/admin-enquiries.routes.ts)
+- [AdminShell.module.css](file://frontend/components/admin/AdminShell.module.css)
+- [admin-ui.ts](file://frontend/components/admin/admin-ui.ts)
+- [admin-refresh-button.tsx](file://frontend/components/admin/admin-refresh-button.tsx)
+- [admin-nav.tsx](file://frontend/components/admin/admin-nav.tsx)
+- [summary.routes.ts](file://backend/src/modules/admin/summary.routes.ts)
 </cite>
 
 ## Update Summary
 **Changes Made**   
-- Added comprehensive Order Management System with manual order creation, customer search, and detailed order processing workflows
-- Enhanced Enquiry Management System with status tracking and staff workflow integration
-- Updated Overview Dashboard with real-time statistics, pending orders, and inventory alerts
-- Integrated all management interfaces with complete backend API connectivity
-- Added advanced filtering and search capabilities across all management modules
+- Major redesign of admin dashboard with new shell architecture featuring glass morphism effects and warm charcoal grey theme
+- Added comprehensive AdminShell.module.css for consistent styling across all admin components
+- Introduced admin-ui.ts for shared UI constants including glass card styles, buttons, badges, and form elements
+- Enhanced KPI tiles with improved visual hierarchy and real-time database connectivity
+- Added new refresh button functionality for live data synchronization
+- Improved status indicators with color-coded system for orders, enquiries, and inventory alerts
+- Updated overview dashboard with enhanced telemetry bar and live database health monitoring
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -95,6 +102,7 @@ Key layout decisions:
 - `/admin/*` is protected twice: an optimistic gate in the frontend proxy prevents rendering for anonymous users, and the server-side `requireStaff()` guard enforces roles against the API.
 - Admin routes use a `Suspense` boundary so the session cookie can be read as request data under Next 16's `cacheComponents`.
 - All management navigation is now fully functional with comprehensive CRUD operations.
+- **Updated**: New glass morphism shell architecture provides consistent visual styling across all admin components.
 
 **Section sources**
 - [PRD.md:73-79](file://docs/PRD.md#L73-L79)
@@ -108,7 +116,7 @@ The admin dashboard is built from a small set of focused components and services
 | Area | Responsibility | Current state |
 |---|---|---|
 | Admin layout | Session check, loading shell, staff-only routing | Implemented |
-| Admin chrome | Sidebar, logo, user badge, sign out, navigation | Implemented |
+| Admin chrome | Sidebar, logo, user badge, sign out, navigation | **Enhanced** |
 | Admin login page | Staff sign-in UI with allowed roles | Implemented |
 | Auth form | Email/password and Google sign-in flow | Implemented |
 | Auth shell | Shared branded frame for sign-in surfaces | Implemented |
@@ -128,6 +136,9 @@ The admin dashboard is built from a small set of focused components and services
 | Token helpers | JWT signing, verification, cookie options | Implemented |
 | Environment config | Zod-validated configuration and feature flags | Implemented |
 | Data model | Users, OAuth accounts, settings, audit log | Implemented |
+| **Glass morphism shell** | Consistent styling with frosted glass effects | **New** |
+| **UI constants** | Shared design tokens and component classes | **New** |
+| **Refresh button** | Live database synchronization control | **New** |
 
 **Section sources**
 - [layout.tsx:1-38](file://frontend/app/admin/(protected)/layout.tsx#L1-L38)
@@ -153,7 +164,7 @@ The admin dashboard is built from a small set of focused components and services
 - [schema.prisma:22-93](file://backend/prisma/schema.prisma#L22-L93)
 
 ## Architecture Overview
-The admin dashboard follows a layered architecture:
+The admin dashboard follows a layered architecture with a new glass morphism shell:
 
 ```mermaid
 sequenceDiagram
@@ -173,7 +184,7 @@ DB-->>Service : User record
 Service-->>API : Public user
 API-->>Helper : { user }
 Helper-->>Next : Return staff user
-Next-->>Visitor : Render AdminChrome
+Next-->>Visitor : Render AdminChrome with Glass Shell
 ```
 
 **Diagram sources**
@@ -188,6 +199,7 @@ The system uses:
 - A server-side session re-check against the database so deactivation or token revocation takes effect immediately.
 - Role-based guards for admin access.
 - A Next.js rewrite so the browser never talks directly to port 4000.
+- **Updated**: Glass morphism shell with warm charcoal grey theme and flame orange accents for consistent visual design.
 
 **Section sources**
 - [tokens.ts:18-72](file://backend/src/lib/tokens.ts#L18-72)
@@ -216,6 +228,7 @@ Chrome --> Children["Render page content"]
 Implementation notes:
 - The guard must run inside `Suspense` because cookies are request data under Next 16's component caching.
 - Customers are redirected to the storefront root rather than left on an empty admin page.
+- **Updated**: Loading shell now features glass morphism styling with animated spinner and branded typography.
 
 **Section sources**
 - [layout.tsx:5-23](file://frontend/app/admin/(protected)/layout.tsx#L5-L23)
@@ -229,6 +242,7 @@ Key responsibilities:
 - Show Products, Orders, Categories, Coupons, Customers, and Settings as functional navigation items.
 - Render the logged-in user's name, email, and role.
 - Provide a link back to the storefront.
+- **Updated**: Integrated with glass morphism shell architecture featuring warm charcoal grey backdrop, ambient light orbs, and frosted glass effects.
 
 **Section sources**
 - [admin-chrome.tsx:8-77](file://frontend/components/admin/admin-chrome.tsx#L8-L77)
@@ -480,6 +494,7 @@ The enhanced Category Manager provides comprehensive category organization with 
 - Stray category detection for orphaned products
 - Uncategorised product management
 - Direct product editing from category shelves
+- **Enhanced**: Glass morphism styling with consistent UI constants from admin-ui.ts
 
 ```mermaid
 flowchart TD
@@ -503,6 +518,7 @@ Key features:
 - **Uncategorised Products**: Dedicated section for products without categories
 - **Sort Order Management**: Numeric ordering for display sequence
 - **Status Indicators**: Visual feedback for drafts and product counts
+- **Visual Design**: Frosted glass cards with hover effects and consistent typography
 
 **Section sources**
 - [category-manager.tsx:1-697](file://frontend/components/admin/category-manager.tsx#L1-L697)
@@ -570,6 +586,7 @@ The enhanced Coupon Manager provides comprehensive discount code management with
 - Real-time validation with immediate feedback
 - Active/Paused status management
 - Minimum order requirements
+- **Enhanced**: Glass morphism styling with consistent UI components
 
 ```mermaid
 flowchart TD
@@ -593,6 +610,7 @@ Key features:
 - **Validation Engine**: Comprehensive input validation with field-specific errors
 - **Status Management**: Active/Paused states with visual indicators
 - **Minimum Order Requirements**: Configurable minimum subtotal thresholds
+- **Visual Design**: Frosted glass cards with hover animations and consistent typography
 
 **Section sources**
 - [coupon-manager.tsx:1-602](file://frontend/components/admin/coupon-manager.tsx#L1-L602)
@@ -662,6 +680,7 @@ The enhanced Customer Search provides comprehensive customer lookup and profile 
 - Search parameter persistence in URL
 - Clear search functionality
 - Integration with customer detail pages
+- **Enhanced**: Glass morphism styling with consistent UI components
 
 ```mermaid
 flowchart TD
@@ -674,7 +693,7 @@ F --> G["View Detail Page"]
 ```
 
 **Diagram sources**
-- [customer-search.tsx:12-55](file://frontend/components/admin/customer-search.tsx#L12-L55)
+- [customer-search.tsx:12-55](file://frontend/components/admin/customer-search.tsx#L12-55)
 
 Key features:
 - **Multi-field Search**: Searches across name, email, and phone simultaneously
@@ -682,6 +701,7 @@ Key features:
 - **Clear Functionality**: Easy removal of search filters
 - **Responsive Design**: Adapts to different screen sizes
 - **Accessibility**: Proper ARIA labels and keyboard navigation
+- **Visual Design**: Frosted glass input fields with focus states
 
 **Section sources**
 - [customer-search.tsx:1-55](file://frontend/components/admin/customer-search.tsx#L1-L55)
@@ -712,6 +732,7 @@ The enhanced Manual Order Form enables staff to create walk-in bookings with com
 - Status selection (NEW/CONFIRMED) with stock reservation
 - Internal notes for staff communication
 - Customer information capture
+- **Enhanced**: Glass morphism styling with consistent UI components
 
 ```mermaid
 flowchart TD
@@ -734,6 +755,7 @@ Key features:
 - **Status Management**: Choose between NEW enquiry and CONFIRMED booking
 - **Stock Reservation**: CONFIRMED status immediately reserves inventory
 - **Internal Notes**: Private staff communication field
+- **Visual Design**: Frosted glass form panels with consistent input styling
 
 **Section sources**
 - [manual-order-form.tsx:1-430](file://frontend/components/admin/manual-order-form.tsx#L1-L430)
@@ -747,6 +769,7 @@ The enhanced Order Status Select provides optimistic UI updates for order status
 - Color-coded status indicators
 - Error handling with rollback capability
 - Server-authoritative state management
+- **Enhanced**: Glass morphism styling with consistent badge components
 
 ```mermaid
 sequenceDiagram
@@ -770,6 +793,7 @@ Key features:
 - **Color Coding**: Distinct visual indicators for each status
 - **Loading States**: Prevents concurrent updates
 - **Error Handling**: Graceful error display and recovery
+- **Visual Design**: Frosted glass badges with status-specific colors
 
 **Section sources**
 - [order-status-select.tsx:1-75](file://frontend/components/admin/order-status-select.tsx#L1-L75)
@@ -822,6 +846,7 @@ The Enquiry Management System provides comprehensive enquiry tracking and workfl
 - Integration with the overview dashboard for latest enquiries
 - Staff workflow automation with status transitions
 - Search and filtering capabilities
+- **Enhanced**: Glass morphism styling with consistent UI components
 
 ```mermaid
 flowchart TD
@@ -844,6 +869,7 @@ Key features:
 - **Real-time Updates**: Immediate status changes with visual feedback
 - **Staff Communication**: Internal notes and customer interaction tracking
 - **Analytics**: Enquiry conversion rates and performance metrics
+- **Visual Design**: Frosted glass cards with status-specific color coding
 
 **Section sources**
 - [admin-enquiries.routes.ts:1-46](file://backend/src/modules/enquiries/admin-enquiries.routes.ts#L1-L46)
@@ -892,6 +918,7 @@ The enhanced Settings Form provides comprehensive store configuration management
 - Inventory alert threshold configuration
 - Real-time tax calculation preview
 - Field validation with immediate feedback
+- **Enhanced**: Glass morphism styling with consistent UI components
 
 ```mermaid
 flowchart TD
@@ -913,6 +940,7 @@ Key features:
 - **Inventory Thresholds**: Configurable low-stock alert levels (1-1000 units)
 - **Field Validation**: Comprehensive input validation with user-friendly error messages
 - **GSTIN Support**: Indian Goods and Services Tax Identification Number field
+- **Visual Design**: Frosted glass form panels with consistent input styling
 
 **Section sources**
 - [settings-form.tsx:1-313](file://frontend/components/admin/settings-form.tsx#L1-L313)
@@ -980,6 +1008,7 @@ The enhanced Product Manager component provides a comprehensive product manageme
 - Indian Rupees currency formatting for prices
 - Optimistic UI updates for better user experience
 - Direct integration with backend product APIs
+- **Enhanced**: Glass morphism styling with consistent UI components
 
 ```mermaid
 flowchart TD
@@ -1003,6 +1032,7 @@ Key features:
 - **Currency Formatting**: Automatic conversion between rupees and paise with proper INR formatting
 - **Optimistic Updates**: Immediate UI feedback before server confirmation
 - **Error Handling**: Comprehensive error display with user-friendly messages
+- **Visual Design**: Frosted glass cards with hover effects and consistent typography
 
 **Section sources**
 - [product-manager.tsx:1-514](file://frontend/components/admin/product-manager.tsx#L1-L514)
@@ -1150,6 +1180,8 @@ AdminChrome --> CustomerSearch["Customer Search"]
 AdminChrome --> ManualOrderForm["Manual Order Form"]
 AdminChrome --> OrderStatusSelect["Order Status Select"]
 AdminChrome --> SettingsForm["Settings Form"]
+AdminChrome --> AdminRefresh["Refresh Button"]
+AdminChrome --> GlassShell["Glass Morphism Shell"]
 CategoryManager --> CategoryAPI["Category API"]
 CouponManager --> CouponAPI["Coupon API"]
 ManualOrderForm --> OrderAPI["Order API"]
@@ -1171,6 +1203,7 @@ SettingsForm --> SettingsAPI["Settings API"]
 - [manual-order-form.tsx:1-430](file://frontend/components/admin/manual-order-form.tsx#L1-L430)
 - [order-status-select.tsx:1-75](file://frontend/components/admin/order-status-select.tsx#L1-L75)
 - [settings-form.tsx:1-313](file://frontend/components/admin/settings-form.tsx#L1-L313)
+- [admin-refresh-button.tsx:1-37](file://frontend/components/admin/admin-refresh-button.tsx#L1-L37)
 
 Coupling observations:
 - The frontend admin layout is tightly coupled to `requireStaff` and `AdminChrome`.
@@ -1178,11 +1211,14 @@ Coupling observations:
 - The auth service depends on Prisma and the logger but isolates business rules from HTTP concerns.
 - The admin chrome is intentionally decoupled from data fetching; it receives a validated user object.
 - **Enhanced**: All management components are now fully integrated with their respective backend APIs.
+- **New**: Glass morphism shell provides consistent visual styling across all components.
+- **New**: Refresh button provides live database synchronization functionality.
 
 Potential risks:
 - If the backend is unreachable, server components treat the user as signed out rather than crashing the route.
 - If Google credentials are missing, the Google button is hidden, but the rest of the auth flow remains usable.
 - **Updated**: All management features are now fully functional, eliminating placeholder navigation issues.
+- **New**: Glass morphism effects may impact performance on lower-end devices.
 
 **Section sources**
 - [auth-server.ts:28-41](file://frontend/lib/auth-server.ts#L28-L41)
@@ -1192,6 +1228,7 @@ Potential risks:
 - [coupon-manager.tsx:1-602](file://frontend/components/admin/coupon-manager.tsx#L1-L602)
 - [manual-order-form.tsx:1-430](file://frontend/components/admin/manual-order-form.tsx#L1-L430)
 - [settings-form.tsx:1-313](file://frontend/components/admin/settings-form.tsx#L1-L313)
+- [admin-refresh-button.tsx:1-37](file://frontend/components/admin/admin-refresh-button.tsx#L1-L37)
 
 ## Performance Considerations
 Current performance considerations for the admin dashboard:
@@ -1205,6 +1242,8 @@ Current performance considerations for the admin dashboard:
 - **Enhanced**: All management components use optimistic UI updates to provide immediate feedback while maintaining data consistency.
 - **New**: Category and coupon managers implement efficient filtering and search algorithms.
 - **New**: Order management uses pagination and lazy loading for large datasets.
+- **New**: Glass morphism effects use CSS backdrop-filter which may impact performance on older browsers.
+- **New**: Refresh button uses React transitions to prevent blocking the main thread during data synchronization.
 
 ## Troubleshooting Guide
 
@@ -1229,6 +1268,10 @@ Common issues and their likely causes:
 | Order status updates fail | Network issues or permission problems | Check order permissions and network connectivity |
 | Settings save fails | Invalid GSTIN format or threshold range | Verify GSTIN format and threshold values (1-1000) |
 | Enquiry status updates fail | Backend API connectivity or validation errors | Check enquiry endpoint and status validation rules |
+| **Glass morphism effects not displaying** | Browser compatibility issue | Check browser support for backdrop-filter CSS property |
+| **Refresh button not working** | Network connectivity or Next.js router issue | Check network tab and ensure router.refresh() is available |
+| **KPI tiles showing incorrect data** | Backend summary API error or stale cache | Check summary API endpoint and clear React cache |
+| **Database health indicator offline** | Backend health check failing | Verify database connection and backend service status |
 
 **Section sources**
 - [auth-server.ts:28-41](file://frontend/lib/auth-server.ts#L28-L41)
@@ -1242,6 +1285,8 @@ Common issues and their likely causes:
 - [manual-order-form.tsx:87-139](file://frontend/components/admin/manual-order-form.tsx#L87-L139)
 - [settings-form.tsx:34-72](file://frontend/components/admin/settings-form.tsx#L34-L72)
 - [admin-enquiries.routes.ts:17-46](file://backend/src/modules/enquiries/admin-enquiries.routes.ts#L17-L46)
+- [admin-refresh-button.tsx:1-37](file://frontend/components/admin/admin-refresh-button.tsx#L1-L37)
+- [AdminShell.module.css:1-226](file://frontend/components/admin/AdminShell.module.css#L1-L226)
 
 ## Conclusion
 The Admin Dashboard now provides a secure, role-gated entry point into the Hunterz commerce platform with comprehensive management capabilities across all major business areas. Staff can sign in with email/password or Google, receive a first-party session cookie, and access fully functional management interfaces for products, categories, coupons, customers, orders, enquiries, and settings.
@@ -1262,6 +1307,10 @@ The enhanced management systems represent significant advancements over the prev
 
 **Product Management**: Enhanced product management with real-time validation, image uploads, status management, and Indian Rupees currency formatting.
 
+**Visual Design**: New glass morphism shell architecture with warm charcoal grey theme, frosted glass effects, and consistent UI components.
+
+**Live Telemetry**: Enhanced overview dashboard with real-time KPI tiles, database health monitoring, and refresh functionality.
+
 All components integrate seamlessly with their respective backend APIs, providing robust error handling, optimistic UI updates, and comprehensive validation. The foundation is now solid for additional features like dashboard statistics, reporting, and advanced analytics while maintaining the established authentication and layout contract.
 
-The enhanced admin dashboard transforms the platform from a basic product management tool into a complete business management system, enabling staff to efficiently manage all aspects of the car accessories business without requiring technical expertise or direct database access.
+The enhanced admin dashboard transforms the platform from a basic product management tool into a complete business management system with professional visual design, enabling staff to efficiently manage all aspects of the car accessories business without requiring technical expertise or direct database access.

@@ -6,16 +6,17 @@
 - [Navbar.tsx](file://frontend/components/Navbar.tsx)
 - [SiteNavbar.tsx](file://frontend/components/SiteNavbar.tsx)
 - [WhatsAppButton.tsx](file://frontend/components/WhatsAppButton.tsx)
+- [admin-nav.tsx](file://frontend/components/admin/admin-nav.tsx)
+- [AdminShell.module.css](file://frontend/components/admin/AdminShell.module.css)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Updated architecture overview to reflect the new SiteNavbar component that wraps Navbar and WhatsAppButton
-- Added detailed documentation for the SiteNavbar component's server-side rendering benefits
-- Enhanced component hierarchy diagrams to show the new three-layer structure
-- Updated dependency analysis to include SiteNavbar as the integration layer
-- Added new section explaining the separation of concerns between components
-- Updated troubleshooting guide with SiteNavbar-specific considerations
+- Added comprehensive documentation for the enhanced admin navigation system with improved styling
+- Updated architecture overview to include admin navigation as a separate component
+- Added detailed documentation for admin navigation improvements including icon sizing, active states, badges, and typography
+- Enhanced troubleshooting guide with admin navigation-specific considerations
+- Updated dependency analysis to include admin navigation components
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -35,23 +36,27 @@ This document explains the enhanced navigation system for the car accessories we
 - **SiteNavbar**: Server-rendered wrapper component that handles session resolution and integrates account navigation slots
 - **Navbar**: Core responsive navigation with desktop dropdown menus and mobile hamburger panel
 - **WhatsAppButton**: Floating action button with intelligent footer detection
+- **AdminNav**: Enhanced administrative navigation with improved styling, better icon sizing, active state indicators, proper section labels, and improved badge styling with gradients
 - **Service Configuration**: Centralized service links that drive both desktop and mobile experiences
 
-The enhanced architecture provides better separation of concerns, improved server-side rendering performance, and maintains consistent behavior across all screen sizes while preventing hydration mismatches for authenticated users.
+The enhanced architecture provides better separation of concerns, improved server-side rendering performance, maintains consistent behavior across all screen sizes while preventing hydration mismatches for authenticated users, and includes a sophisticated admin interface with visual feedback and accessibility features.
 
 ## Project Structure
-The navigation logic is now organized into three primary components and one shared configuration file:
+The navigation logic is now organized into four primary components and one shared configuration file:
 
 - `frontend/lib/services.ts` defines the canonical list of services used by the navbar
 - `frontend/components/Navbar.tsx` implements the core responsive navigation, dropdown behavior, active section tracking, and mobile panel
 - `frontend/components/SiteNavbar.tsx` provides server-side rendering wrapper with account slot integration
 - `frontend/components/WhatsAppButton.tsx` provides the floating WhatsApp handoff with footer sentinel detection
+- `frontend/components/admin/admin-nav.tsx` provides enhanced administrative navigation with improved styling and visual feedback
+- `frontend/components/admin/AdminShell.module.css` contains advanced CSS modules for admin navigation styling
 
 ```mermaid
 graph TB
 Services["Service Configuration<br/>frontend/lib/services.ts"] --> SiteNavbar["Server Wrapper<br/>frontend/components/SiteNavbar.tsx"]
 SiteNavbar --> Navbar["Core Navigation<br/>frontend/components/Navbar.tsx"]
 SiteNavbar --> WhatsApp["Floating WhatsApp Button<br/>frontend/components/WhatsAppButton.tsx"]
+AdminNav["Admin Navigation<br/>frontend/components/admin/admin-nav.tsx"] --> AdminCSS["Admin Styling<br/>frontend/components/admin/AdminShell.module.css"]
 Navbar --> DesktopDropdown["Desktop Dropdown Menu"]
 Navbar --> MobilePanel["Mobile Hamburger Panel"]
 Navbar --> AnchorScroll["Anchor Scroll & Active Section"]
@@ -64,12 +69,16 @@ WhatsApp --> FooterSentinel["Footer Sentinel Element"]
 - [SiteNavbar.tsx:1-41](file://frontend/components/SiteNavbar.tsx#L1-L41)
 - [Navbar.tsx:1-735](file://frontend/components/Navbar.tsx#L1-L735)
 - [WhatsAppButton.tsx:1-163](file://frontend/components/WhatsAppButton.tsx#L1-L163)
+- [admin-nav.tsx:1-178](file://frontend/components/admin/admin-nav.tsx#L1-L178)
+- [AdminShell.module.css:1-226](file://frontend/components/admin/AdminShell.module.css#L1-L226)
 
 **Section sources**
 - [services.ts:1-23](file://frontend/lib/services.ts#L1-L23)
 - [SiteNavbar.tsx:1-41](file://frontend/components/SiteNavbar.tsx#L1-L41)
 - [Navbar.tsx:1-735](file://frontend/components/Navbar.tsx#L1-L735)
 - [WhatsAppButton.tsx:1-163](file://frontend/components/WhatsAppButton.tsx#L1-L163)
+- [admin-nav.tsx:1-178](file://frontend/components/admin/admin-nav.tsx#L1-L178)
+- [AdminShell.module.css:1-226](file://frontend/components/admin/AdminShell.module.css#L1-L226)
 
 ## Core Components
 
@@ -100,26 +109,38 @@ WhatsApp --> FooterSentinel["Footer Sentinel Element"]
 - Hides itself when a sentinel element in the footer becomes visible using IntersectionObserver
 - Integrated automatically through SiteNavbar wrapper
 
+### AdminNav (`admin-nav.tsx`)
+- Enhanced administrative sidebar navigation with improved visual design
+- Features consistent icon sizing with standardized dimensions (h-5 w-5)
+- Provides active state indicators with gradient backgrounds, borders, and glow effects
+- Includes proper section labels with improved typography and spacing
+- Supports badge notifications with gradient styling for different tones (flame/amber)
+- Implements accessible navigation with proper ARIA attributes and keyboard support
+- Responsive design that adapts between horizontal and vertical layouts
+
 **Section sources**
 - [services.ts:1-23](file://frontend/lib/services.ts#L1-L23)
 - [Navbar.tsx:1-735](file://frontend/components/Navbar.tsx#L1-L735)
 - [SiteNavbar.tsx:1-41](file://frontend/components/SiteNavbar.tsx#L1-L41)
 - [WhatsAppButton.tsx:1-163](file://frontend/components/WhatsAppButton.tsx#L1-L163)
+- [admin-nav.tsx:1-178](file://frontend/components/admin/admin-nav.tsx#L1-L178)
 
 ## Architecture Overview
-The enhanced navigation architecture separates responsibilities across three layers:
+The enhanced navigation architecture separates responsibilities across multiple layers:
 
 - **Data Layer**: `serviceLinks` in `services.ts` provides centralized service configuration
 - **Integration Layer**: `SiteNavbar.tsx` handles server-side rendering, session resolution, and component composition
 - **Presentation Layer**: `Navbar.tsx` renders both desktop and mobile UIs and consumes service data
 - **Interaction Layer**: `Navbar.tsx` handles scroll events, keyboard interactions, pointer events, and route changes
 - **External Integration**: `WhatsAppButton.tsx` integrates with WhatsApp and observes the footer sentinel to hide itself
+- **Administrative Interface**: `AdminNav.tsx` provides enhanced admin navigation with visual feedback and accessibility
 
 ```mermaid
 sequenceDiagram
 participant User as "User"
 participant SiteNavbar as "SiteNavbar.tsx"
 participant Navbar as "Navbar.tsx"
+participant AdminNav as "AdminNav.tsx"
 participant DOM as "Document"
 participant Router as "Next.js Router"
 participant WA as "WhatsAppButton.tsx"
@@ -141,6 +162,9 @@ Navbar->>DOM : Release body lock, scroll to section
 User->>WA : Opens WhatsApp dialog
 WA->>WA : Observe footer sentinel
 WA-->>User : Hide button when sentinel visible
+User->>AdminNav : Navigate admin sections
+AdminNav->>AdminNav : Update active state with gradient
+AdminNav-->>User : Visual feedback with icons and badges
 ```
 
 **Diagram sources**
@@ -148,6 +172,7 @@ WA-->>User : Hide button when sentinel visible
 - [Navbar.tsx:148-191](file://frontend/components/Navbar.tsx#L148-L191)
 - [Navbar.tsx:221-249](file://frontend/components/Navbar.tsx#L221-L249)
 - [WhatsAppButton.tsx:37-50](file://frontend/components/WhatsAppButton.tsx#L37-L50)
+- [admin-nav.tsx:135-171](file://frontend/components/admin/admin-nav.tsx#L135-L171)
 
 ## Detailed Component Analysis
 
@@ -344,6 +369,40 @@ Show --> End
 **Section sources**
 - [WhatsAppButton.tsx:1-163](file://frontend/components/WhatsAppButton.tsx#L1-L163)
 
+### AdminNav (`admin-nav.tsx`)
+
+#### Enhanced Styling and Visual Feedback
+- **Consistent Icon Sizing**: All navigation icons use standardized dimensions (`h-5 w-5`) with consistent stroke properties for uniform appearance
+- **Active State Indicators**: Active navigation items feature gradient backgrounds (`rgba(255, 106, 18, 0.24)` to `rgba(255, 143, 69, 0.12)`), colored borders, box shadows, and text glow effects
+- **Improved Badge Styling**: Notification badges use gradient backgrounds with flame orange colors (`from-[#ff6a12] to-[#ff8f45]`) and amber tones for different alert levels
+- **Typography Enhancements**: Navigation label uses proper uppercase tracking (`tracking-[0.24em]`) and appropriate font weights for clear hierarchy
+- **Spacing Improvements**: Consistent padding (`px-4 py-3`), gaps (`gap-3`), and margins create visual rhythm throughout the navigation
+
+#### Accessibility and Interaction
+- Proper ARIA attributes for screen readers (`aria-label`, `aria-current`)
+- Keyboard navigation support with focus management
+- Semantic HTML structure with `<nav>` and `<ul>` elements
+- Color contrast compliance for accessibility
+
+```mermaid
+flowchart TD
+NavItem["Navigation Item"] --> Icon["Icon (h-5 w-5)"]
+NavItem --> Label["Label with Typography"]
+NavItem --> Badge["Badge with Gradient"]
+Active["Active State"] --> GradientBg["Gradient Background"]
+Active --> ColoredBorder["Colored Border"]
+Active --> GlowEffect["Glow Effect"]
+Active --> Underline["Underline Decoration"]
+```
+
+**Diagram sources**
+- [admin-nav.tsx:135-171](file://frontend/components/admin/admin-nav.tsx#L135-L171)
+- [AdminShell.module.css:187-225](file://frontend/components/admin/AdminShell.module.css#L187-L225)
+
+**Section sources**
+- [admin-nav.tsx:1-178](file://frontend/components/admin/admin-nav.tsx#L1-178)
+- [AdminShell.module.css:1-226](file://frontend/components/admin/AdminShell.module.css#L1-226)
+
 ## Dependency Analysis
 The enhanced navigation system has clear dependency relationships:
 
@@ -362,6 +421,11 @@ The enhanced navigation system has clear dependency relationships:
   - DOM sentinel elements to determine when to hide
   - WhatsApp web API via `wa.me` links
 
+- `AdminNav.tsx` depends on:
+  - `AdminShell.module.css` for advanced styling and animations
+  - Next.js router for active state detection
+  - Utility functions for conditional styling
+
 ```mermaid
 graph LR
 ServicesTS["services.ts"] --> NavbarTSX["Navbar.tsx"]
@@ -370,6 +434,8 @@ SiteNavbarTSX --> WhatsAppTSX["WhatsAppButton.tsx"]
 AccountComponents["Account Components"] --> SiteNavbarTSX
 NavbarTSX --> BrowserAPIs["Browser APIs"]
 WhatsAppTSX --> BrowserAPIs
+AdminNavTSX["AdminNav.tsx"] --> AdminCSS["AdminShell.module.css"]
+AdminNavTSX --> Router["Next.js Router"]
 ```
 
 **Diagram sources**
@@ -377,12 +443,16 @@ WhatsAppTSX --> BrowserAPIs
 - [SiteNavbar.tsx:1-41](file://frontend/components/SiteNavbar.tsx#L1-L41)
 - [Navbar.tsx:1-735](file://frontend/components/Navbar.tsx#L1-L735)
 - [WhatsAppButton.tsx:1-163](file://frontend/components/WhatsAppButton.tsx#L1-L163)
+- [admin-nav.tsx:1-178](file://frontend/components/admin/admin-nav.tsx#L1-178)
+- [AdminShell.module.css:1-226](file://frontend/components/admin/AdminShell.module.css#L1-226)
 
 **Section sources**
 - [services.ts:1-23](file://frontend/lib/services.ts#L1-L23)
 - [SiteNavbar.tsx:1-41](file://frontend/components/SiteNavbar.tsx#L1-L41)
 - [Navbar.tsx:1-735](file://frontend/components/Navbar.tsx#L1-L735)
 - [WhatsAppButton.tsx:1-163](file://frontend/components/WhatsAppButton.tsx#L1-L163)
+- [admin-nav.tsx:1-178](file://frontend/components/admin/admin-nav.tsx#L1-178)
+- [AdminShell.module.css:1-226](file://frontend/components/admin/AdminShell.module.css#L1-226)
 
 ## Performance Considerations
 - Scroll handlers use `requestAnimationFrame` to batch updates and reduce layout thrashing
@@ -393,6 +463,8 @@ WhatsAppTSX --> BrowserAPIs
 - Server-side session resolution prevents hydration mismatches and improves initial render performance
 - Suspense boundaries ensure account components don't block page prerendering
 - SiteNavbar passes currentPath prop to avoid URL reads during prerendering
+- Admin navigation uses CSS modules for optimized styling and minimal runtime overhead
+- Icon components are defined once and reused for consistent performance
 
 ## Troubleshooting Guide
 
@@ -431,15 +503,33 @@ WhatsAppTSX --> BrowserAPIs
   - Check that the component is mounted through SiteNavbar
   - Verify CSS classes are not being overridden by custom styles
 
+### AdminNav Issues
+- Icons appear inconsistent:
+  - Verify iconProps object is properly defined with consistent dimensions
+  - Check that all SVG icons use the same viewBox and stroke properties
+  - Ensure CSS classes are applied correctly to icon containers
+
+- Active state not showing:
+  - Confirm pathname comparison logic matches expected routes
+  - Verify AdminShell.module.css classes are properly imported
+  - Check that cn utility function is available for conditional styling
+
+- Badge styling issues:
+  - Ensure badgeTone prop is correctly set ("flame" or "amber")
+  - Verify gradient classes are applied based on badge tone
+  - Check that shadow and border styles are not being overridden
+
 **Section sources**
 - [SiteNavbar.tsx:21-40](file://frontend/components/SiteNavbar.tsx#L21-L40)
 - [Navbar.tsx:148-177](file://frontend/components/Navbar.tsx#L148-L177)
 - [Navbar.tsx:106-146](file://frontend/components/Navbar.tsx#L106-L146)
 - [Navbar.tsx:76-104](file://frontend/components/Navbar.tsx#L76-L104)
 - [WhatsAppButton.tsx:37-50](file://frontend/components/WhatsAppButton.tsx#L37-L50)
+- [admin-nav.tsx:135-171](file://frontend/components/admin/admin-nav.tsx#L135-L171)
+- [AdminShell.module.css:187-225](file://frontend/components/admin/AdminShell.module.css#L187-L225)
 
 ## Conclusion
-The enhanced navigation system provides a robust, scalable architecture that separates concerns across three specialized components. The addition of SiteNavbar as a server-side wrapper ensures proper session handling and prevents hydration mismatches, while maintaining clean separation between navigation logic, presentation, and external integrations. The system continues to provide robust dropdown and accordion interactions, accurate active section highlighting, safe anchor navigation with consistent offsets, and a friendly WhatsApp handoff that gracefully hides near the footer. Extending the system involves updating the service configuration and optionally adding new sections or routes, following the established patterns described here.
+The enhanced navigation system provides a robust, scalable architecture that separates concerns across specialized components. The addition of SiteNavbar as a server-side wrapper ensures proper session handling and prevents hydration mismatches, while maintaining clean separation between navigation logic, presentation, and external integrations. The system continues to provide robust dropdown and accordion interactions, accurate active section highlighting, safe anchor navigation with consistent offsets, and a friendly WhatsApp handoff that gracefully hides near the footer. The enhanced admin navigation adds professional visual feedback with consistent icon sizing, active state indicators, improved badge styling with gradients, and proper typography. Extending the system involves updating the service configuration and optionally adding new sections or routes, following the established patterns described here.
 
 ## Appendices
 
@@ -490,3 +580,14 @@ The enhanced navigation system provides a robust, scalable architecture that sep
 
 **Section sources**
 - [SiteNavbar.tsx:21-40](file://frontend/components/SiteNavbar.tsx#L21-L40)
+
+### How to Customize Admin Navigation Styling
+- Modify icon dimensions in the `iconProps` object for consistent sizing
+- Update active state styles in `AdminShell.module.css` for visual feedback
+- Adjust badge colors and gradients based on notification importance
+- Customize typography and spacing for better readability
+- Add new navigation items with proper ARIA attributes and accessibility
+
+**Section sources**
+- [admin-nav.tsx:9-16](file://frontend/components/admin/admin-nav.tsx#L9-L16)
+- [AdminShell.module.css:187-225](file://frontend/components/admin/AdminShell.module.css#L187-L225)

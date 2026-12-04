@@ -28,16 +28,15 @@
 - [admin-settings.routes.ts](file://backend/src/modules/settings/admin-settings.routes.ts)
 - [uploads.routes.ts](file://backend/src/modules/uploads/uploads.routes.ts)
 - [schema.prisma](file://backend/prisma/schema.prisma)
+- [admin-api.ts](file://frontend/lib/admin-api.ts)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Added comprehensive documentation for new modules: customers, settings, and uploads
-- Enhanced authentication middleware documentation with role-based access control
-- Updated rate limiting middleware documentation with multiple endpoint-specific limits
-- Expanded admin endpoints documentation covering orders, coupons, categories, enquiries, customers, and settings
-- Updated project structure diagram to reflect all new modules
-- Added detailed diagrams for customer management, settings administration, and file upload workflows
+- Added documentation for the new `/health` endpoint that provides real-time backend and Prisma database connectivity status
+- Updated health check section to include DatabaseHealth type and getDatabaseHealth function from frontend admin API
+- Enhanced troubleshooting guide with health endpoint diagnostics
+- Updated project structure diagram to reflect the health endpoint integration
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -51,10 +50,10 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the backend API modules for the car accessories application. It covers the Express server setup, middleware pipeline, routing layer, and feature modules such as authentication, products, orders, categories, enquiries, coupons, customers, settings, uploads, and comprehensive admin endpoints. The system now includes enhanced security with rate limiting middleware and role-based access control. The goal is to make the system understandable for both developers and non-technical readers by combining clear explanations with diagrams that map directly to source files.
+This document explains the backend API modules for the car accessories application. It covers the Express server setup, middleware pipeline, routing layer, and feature modules such as authentication, products, orders, categories, enquiries, coupons, customers, settings, uploads, and comprehensive admin endpoints. The system now includes enhanced security with rate limiting middleware and role-based access control. A dedicated health endpoint provides real-time backend and Prisma database connectivity status for operational monitoring. The goal is to make the system understandable for both developers and non-technical readers by combining clear explanations with diagrams that map directly to source files.
 
 ## Project Structure
-The backend is an Express 5 application using TypeScript, Prisma, and Supabase Postgres. Configuration is validated at boot, routes are grouped by domain under modules, and shared concerns (security, validation, error handling) live in middleware. A health endpoint provides liveness and readiness checks. The system now features a complete admin panel with dedicated endpoints for managing all business entities.
+The backend is an Express 5 application using TypeScript, Prisma, and Supabase Postgres. Configuration is validated at boot, routes are grouped by domain under modules, and shared concerns (security, validation, error handling) live in middleware. A health endpoint provides liveness and readiness checks with database connectivity verification. The system now features a complete admin panel with dedicated endpoints for managing all business entities and comprehensive operational monitoring capabilities.
 
 ```mermaid
 graph TB
@@ -91,6 +90,7 @@ end
 subgraph "Config & DB"
 C["config/env.ts"]
 P["prisma/schema.prisma"]
+H["Health Check (/health)"]
 end
 S --> A --> R
 R --> D1
@@ -108,6 +108,7 @@ R --> A5
 R --> A6
 R --> A7
 R --> A8
+R --> H
 A --> M1
 A --> M2
 A --> M3
@@ -128,6 +129,7 @@ A5 --> P
 A6 --> P
 A7 --> P
 A8 --> P
+H --> P
 ```
 
 **Diagram sources**
@@ -166,14 +168,15 @@ A8 --> P
 - Server bootstrap and lifecycle management
 - Application configuration and environment validation
 - Enhanced middleware pipeline (security, logging, session loading, validation, error handling, rate limiting)
-- Route registry and health check
+- Route registry and health check with database connectivity verification
 - Comprehensive feature modules (auth, products, orders, categories, enquiries, coupons, customers, settings, uploads)
 - Complete admin panel with role-based access control
+- Real-time operational monitoring through health endpoint
 
 Key responsibilities:
 - server.ts starts the HTTP server, logs startup info, handles graceful shutdown, and registers global unhandled errors.
 - app.ts configures Express with helmet, CORS, cookies, request logger, origin guard, body parsing, session loading, route mounting, and terminal error handlers.
-- routes.ts mounts all feature routers and exposes a /health endpoint that also probes the database.
+- routes.ts mounts all feature routers and exposes a /health endpoint that probes the database for connectivity status.
 - env.ts validates all environment variables at boot and exports flags like production mode and storage availability.
 - auth.ts provides session loading, authorization guards, and role-based access control with admin/staff permissions.
 - rateLimit.ts implements endpoint-specific rate limiting for login, signup, OAuth, enquiries, orders, and coupon validation.
@@ -191,11 +194,11 @@ Key responsibilities:
 - [validate.ts:1-46](file://backend/src/middleware/validate.ts#L1-L46)
 
 ## Architecture Overview
-The API follows a layered architecture with enhanced security:
+The API follows a layered architecture with enhanced security and operational monitoring:
 - Transport layer: Express server with security and parsing middleware including rate limiting.
-- Routing layer: Domain routers mounted under /api/v1 with separate public and admin endpoints.
+- Routing layer: Domain routers mounted under /api/v1 with separate public and admin endpoints, plus a health endpoint.
 - Service layer: Module-specific logic (not shown here) accessed via services.
-- Data layer: Prisma client over Supabase Postgres.
+- Data layer: Prisma client over Supabase Postgres with health monitoring.
 
 ```mermaid
 sequenceDiagram
@@ -203,16 +206,24 @@ participant Client as "Client"
 participant App as "Express App"
 participant MW as "Middleware"
 participant Router as "Routes"
+participant Health as "Health Check"
 participant Mod as "Module Router"
 participant DB as "Prisma/Postgres"
 Client->>App : HTTP Request
 App->>MW : helmet, cors, cookieParser, requestLogger, originGuard, loadSession
 MW-->>App : Parsed req + optional session
 App->>Router : Mount under "/api/v1"
+alt Health Check
+Router->>Health : GET /health
+Health->>DB : SELECT 1
+DB-->>Health : Query result or error
+Health-->>Router : {ok, service, database, uptimeSeconds, time}
+else Feature Request
 Router->>Mod : Dispatch to module router (with rate limit if needed)
 Mod->>DB : Query or mutation
 DB-->>Mod : Result
 Mod-->>Router : Response payload
+end
 Router-->>App : JSON response
 App-->>Client : HTTP Response
 ```
@@ -238,6 +249,25 @@ App-->>Client : HTTP Response
 - [schema.prisma:1-295](file://backend/prisma/schema.prisma#L1-L295)
 
 ## Detailed Component Analysis
+
+### Health Check Endpoint
+Provides real-time backend and Prisma database connectivity status. Returns service information, database state, uptime, and timestamp for operational monitoring.
+
+```mermaid
+flowchart TD
+Start(["GET /health"]) --> Probe["Execute prisma.$queryRaw SELECT 1"]
+Probe --> Success{"Query successful?"}
+Success --> |Yes| Up["database = 'up'"]
+Success --> |No| Down["database = 'down'<br/>log warning"]
+Up --> Response["Return 200 { ok: true, service, database, uptimeSeconds, time }"]
+Down --> Response2["Return 503 { ok: false, service, database, uptimeSeconds, time }"]
+```
+
+**Diagram sources**
+- [routes.ts:28-47](file://backend/src/routes.ts#L28-L47)
+
+**Section sources**
+- [routes.ts:28-47](file://backend/src/routes.ts#L28-L47)
 
 ### Authentication Module
 Handles login, signup, logout, session introspection, and Google OAuth redirect flow. It uses rate limiting, schema validation, and session cookies.
@@ -606,6 +636,30 @@ Assemble --> End(["Return JSON"])
 **Section sources**
 - [summary.routes.ts:1-182](file://backend/src/modules/admin/summary.routes.ts#L1-L182)
 
+### Frontend Admin API Integration
+The frontend admin API includes the DatabaseHealth type and getDatabaseHealth function for consuming the health endpoint. This enables the admin interface to display real-time backend and database connectivity status.
+
+```mermaid
+sequenceDiagram
+participant AdminUI as "Admin Interface"
+participant AdminAPI as "admin-api.ts"
+participant Backend as "Backend /health"
+participant DB as "Prisma/Postgres"
+AdminUI->>AdminAPI : getDatabaseHealth()
+AdminAPI->>Backend : GET /health
+Backend->>DB : SELECT 1
+DB-->>Backend : Query result
+Backend-->>AdminAPI : {ok, service, database, uptimeSeconds, time}
+AdminAPI-->>AdminUI : DatabaseHealth object
+```
+
+**Diagram sources**
+- [admin-api.ts:155-167](file://frontend/lib/admin-api.ts#L155-L167)
+- [routes.ts:28-47](file://backend/src/routes.ts#L28-L47)
+
+**Section sources**
+- [admin-api.ts:155-167](file://frontend/lib/admin-api.ts#L155-L167)
+
 ### Database Schema Overview
 The Prisma schema defines core entities including users, roles, products, orders, order items, categories, coupons, enquiries, settings, audit log, and OAuth accounts. Money is stored as integer paise to avoid floating-point rounding issues.
 
@@ -773,6 +827,7 @@ Routes --> SetR["settings.routes.ts"]
 Routes --> AdminSetR["admin-settings.routes.ts"]
 Routes --> UploadR["uploads.routes.ts"]
 Routes --> SumR["summary.routes.ts"]
+Routes --> Health["Health Check"]
 App --> Env["config/env.ts"]
 Routes --> Prisma["Prisma Client"]
 AuthR --> AuthM["middleware/auth.ts"]
@@ -789,6 +844,7 @@ AdminCoupR --> AuthM
 AdminCustR --> AuthM
 AdminSetR --> AuthM
 UploadR --> AuthM
+Health --> Prisma
 ```
 
 **Diagram sources**
@@ -847,12 +903,15 @@ Operational tips:
 - For Google sign-in failures, check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET presence and validity.
 - Check rate limiting headers when debugging throttling issues.
 - Verify trust proxy configuration for correct IP resolution behind proxies.
+- Monitor the health endpoint response for database connectivity issues - a 503 status indicates database problems while the service itself is running.
+- Use the DatabaseHealth type from the frontend admin API to programmatically check backend status in admin interfaces.
 
 **Section sources**
 - [errorHandler.ts:1-117](file://backend/src/middleware/errorHandler.ts#L1-L117)
 - [env.ts:1-108](file://backend/src/config/env.ts#L1-L108)
 - [routes.ts:1-72](file://backend/src/routes.ts#L1-L72)
 - [rateLimit.ts:1-80](file://backend/src/middleware/rateLimit.ts#L1-L80)
+- [admin-api.ts:155-167](file://frontend/lib/admin-api.ts#L155-L167)
 
 ## Conclusion
-The backend API is organized around clear separation of concerns: secure transport, robust middleware with rate limiting, modular feature routers with comprehensive admin capabilities, and a well-defined data model. Consistent validation and error handling simplify client integration, while health checks and structured logs aid operations. The enhanced security model with role-based access control and endpoint-specific rate limiting provides protection against abuse while maintaining performance. The design supports extensibility for future features such as payments and advanced analytics.
+The backend API is organized around clear separation of concerns: secure transport, robust middleware with rate limiting, modular feature routers with comprehensive admin capabilities, and a well-defined data model. Consistent validation and error handling simplify client integration, while health checks and structured logs aid operations. The enhanced security model with role-based access control and endpoint-specific rate limiting provides protection against abuse while maintaining performance. The addition of the health endpoint with real-time database connectivity monitoring provides critical operational visibility for administrators. The design supports extensibility for future features such as payments and advanced analytics.

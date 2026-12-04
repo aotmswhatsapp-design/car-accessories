@@ -386,6 +386,20 @@ export default function Herosection() {
     setActiveIndex((current) => (current + delta + FEATURES.length) % FEATURES.length);
   }, []);
 
+  // Always open at the top Hero Navbar on route entry (e.g. after login or
+  // sign-up redirecting to `/`), overriding smooth scroll and preventing any
+  // jump down to the Footer section unless an explicit URL hash is targeted.
+  React.useEffect(() => {
+    if (window.location.hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const frame = window.requestAnimationFrame(() => {
+      if (!window.location.hash) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
   React.useEffect(() => {
     if (copyIndex === activeIndex) return;
     const timer = window.setTimeout(() => setCopyIndex(activeIndex), 170);
@@ -795,6 +809,9 @@ export default function Herosection() {
                     {accountInitial}
                   </span>
                   <span className={styles["profile-name"]}>{accountFirst}</span>
+                  <span className={styles["profile-chevron"]} aria-hidden="true">
+                    ▾
+                  </span>
                 </button>
 
                 <div className={styles["profile-menu"]} role="menu" aria-label="Your account">
@@ -812,7 +829,16 @@ export default function Herosection() {
                     >
                       Admin dashboard
                     </Link>
-                  ) : null}
+                  ) : (
+                    <Link
+                      href="/account"
+                      role="menuitem"
+                      className={styles["profile-item"]}
+                      onClick={() => setProfileOpen(false)}
+                    >
+                      My orders
+                    </Link>
+                  )}
 
                   <button
                     type="button"
@@ -1077,6 +1103,47 @@ export default function Herosection() {
         </ul>
 
         <div className={styles["drawer-footer"]}>
+          {user ? (
+            <div className={styles["drawer-account"]}>
+              <div className={styles["drawer-account-row"]}>
+                <span className={styles["profile-avatar"]} aria-hidden="true">
+                  {accountInitial}
+                </span>
+                <div className={styles["drawer-account-meta"]}>
+                  <span className={styles["profile-id-name"]}>{user.name || accountName}</span>
+                  <span className={styles["profile-id-email"]}>{user.email}</span>
+                </div>
+              </div>
+              <div className={styles["drawer-account-actions"]}>
+                <Link
+                  href={isStaff(user) ? "/admin" : "/account"}
+                  className={styles["drawer-account-btn"]}
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  {isStaff(user) ? "Admin dashboard" : "My orders"}
+                </Link>
+                <button
+                  type="button"
+                  className={styles["drawer-account-btn"]}
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    void signOut();
+                  }}
+                >
+                  Sign out
+                </button>
+              </div>
+            </div>
+          ) : (
+            <Link
+              href="/login?next=%2F"
+              className={styles["drawer-account-btn"]}
+              onClick={() => setDrawerOpen(false)}
+            >
+              Sign in
+            </Link>
+          )}
+
           <p className={styles["drawer-meta-label"]}>SHOWROOM &amp; MOD BAY</p>
           <p className={styles["drawer-meta-val"]}>MG Road / Benz Circle, Vijayawada, AP</p>
           <Link href="/#enquiry" className={styles["drawer-cta"]} onClick={() => setDrawerOpen(false)}>

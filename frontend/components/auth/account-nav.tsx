@@ -23,6 +23,22 @@ import { cn } from "@/lib/utils";
  * module instance serves every visitor — never observes a value.
  */
 let cachedAccount: PublicUser | null | undefined;
+const accountListeners = new Set<() => void>();
+
+function subscribeAccount(listener: () => void): () => void {
+  accountListeners.add(listener);
+  return () => {
+    accountListeners.delete(listener);
+  };
+}
+
+function getClientAccountSnapshot(): PublicUser | null {
+  return cachedAccount ?? null;
+}
+
+function getServerAccountSnapshot(): PublicUser | null {
+  return null;
+}
 
 /** Last account the server resolved, or `undefined` before the first one. */
 export function readCachedAccount(): PublicUser | null | undefined {
@@ -30,14 +46,13 @@ export function readCachedAccount(): PublicUser | null | undefined {
 }
 
 /**
- * Seeds the cache from a sign-in response. Called from the auth form just
- * before it navigates, so the destination navbar paints the chip instead of
- * the signed-out pill this tab cached while signed out. Client-only by
- * construction: effects and click handlers never run on the server, where one
- * module instance serves every visitor.
+ * Seeds the cache from a sign-in / sign-up / sign-out action and notifies every
+ * mounted client navbar listener (`useAccountUser`) immediately, so the login
+ * button disappears and the signed-in session chip appears on frame 1.
  */
 export function rememberAccount(user: PublicUser | null): void {
   cachedAccount = user;
+  accountListeners.forEach((listener) => listener());
 }
 
 function useRememberAccount(user: PublicUser | null) {
@@ -47,26 +62,24 @@ function useRememberAccount(user: PublicUser | null) {
 }
 
 /**
- * Clears the cookie server-side, then asks the server components to re-render
- * so the navbar, the admin guard and every other server-rendered surface agree
- * in one pass.
+ * Clears the cookie server-side, notifies client navbars immediately, and asks
+ * server components to re-render so every surface agrees in one pass.
  */
 export function useSignOut(): () => Promise<void> {
   const router = useRouter();
 
   return React.useCallback(async () => {
     await apiFetch("/auth/logout", { method: "POST" }).catch(() => undefined);
-    cachedAccount = null;
+    rememberAccount(null);
     router.refresh();
   }, [router]);
 }
 
 /**
- * The hero draws its own account chip, outside the server-rendered navbar, so
- * it has no `user` prop to read. It starts signed out — the state the server
- * rendered — then asks `/auth/session` who the visitor is. That endpoint
- * answers 200 with a null user for anonymous visitors, unlike `/auth/me`, which
- * would log a failed request in the console of every anonymous page view.
+ * Resolves the visitor's session for client-rendered navbars (such as the Hero
+ * header). Uses `useSyncExternalStore` so SSR renders `null` cleanly while
+ * client navigations immediately read any account seeded by login/signup with
+ * zero flash, and stays live across sign-in/sign-out and `/auth/session` checks.
  */
 export function useAccountUser(): {
   user: PublicUser | null;
@@ -74,19 +87,23 @@ export function useAccountUser(): {
 } {
   const pathname = usePathname();
   const signOut = useSignOut();
-  const [user, setUser] = React.useState<PublicUser | null>(null);
+  const user = React.useSyncExternalStore(
+    subscribeAccount,
+    getClientAccountSnapshot,
+    getServerAccountSnapshot,
+  );
 
-  // Re-resolve on every route change: a successful sign-in replaces the route,
-  // so the first paint after landing already knows who the visitor is.
   React.useEffect(() => {
     let cancelled = false;
 
     apiFetch<{ user: PublicUser | null }>("/auth/session", { cache: "no-store" })
       .then((data) => {
-        if (!cancelled) setUser(data.user ?? null);
+        if (cancelled) return;
+        rememberAccount(data.user ?? null);
       })
       .catch(() => {
-        if (!cancelled) setUser(null);
+        if (cancelled) return;
+        if (readCachedAccount() === undefined) rememberAccount(null);
       });
 
     return () => {
